@@ -1,0 +1,117 @@
+// Explanations in Dutch: rule lines and the lines of the reference cards that explain an answer.
+(function () {
+  "use strict";
+  const VL = (window.VL = window.VL || {});
+  const M = () => VL.morph;
+  // Latin in explanations follows the macron setting.
+  const D = (mac) => (VL.u ? VL.u.la(M().strip(mac), mac) : mac);
+  const dot = (s) => s.replace(/\.\s*$/, "");
+
+  // Kaart 1, stap 1: ending -> meaning, per school class.
+  const ENDINGS = {
+    1: { a: "nom. enk. v. · abl. enk. v. · nom./acc. mv. o.", ae: "gen. enk. · dat. enk. · nom. mv.", am: "acc. enk. v.", as: "acc. mv. v.",
+      us: "nom. enk. m.", um: "acc. enk. m. · nom./acc. enk. o.", i: "gen. enk. m./o. · nom. mv. m.", o: "dat. enk. · abl. enk. m./o.",
+      os: "acc. mv. m.", orum: "gen. mv.", arum: "gen. mv.", is: "dat. mv. · abl. mv.", e: "voc. enk. m." },
+    2: { a: "nom./acc. mv. o.", us: "nom./acc. enk. o.", um: "gen. mv.", i: "dat. enk. · abl. enk. adjectief", is: "gen. enk. · soms nom. enk.",
+      e: "abl. enk. · nom./acc. enk. o. adjectief", em: "acc. enk. m./v.", es: "nom. mv. · acc. mv. m./v.", ibus: "dat. mv. · abl. mv." },
+    3: { us: "nom. enk. · gen. enk. · nom. mv. · acc. mv.", um: "acc. enk. · gen. mv.", ui: "dat. enk.", i: "gen./dat. enk. (rei)",
+      rum: "gen. mv. (rerum)", e: "abl. enk.", em: "acc. enk.", es: "nom. enk. · nom. mv. · acc. mv.", ibus: "dat. mv. · abl. mv.",
+      bus: "dat. mv. · abl. mv. (rebus)", u: "abl. enk." },
+  };
+  function ending(klasse, form) {
+    const f = M().plain(form);
+    const keys = Object.keys(ENDINGS[klasse] || {}).sort((a, b) => b.length - a.length);
+    const k = keys.find((x) => f.endsWith(x));
+    return k ? { end: k, meaning: ENDINGS[klasse][k] } : null;
+  }
+
+  const CARD1_FN = {
+    nom: "nominatief = O · NWD (bij esse)",
+    gen: "genitief = BVB bij een substantief (van wie? van wat?)",
+    dat: "datief = MV (aan wie? voor wie?)",
+    acc: "accusatief zonder voorzetsel = LV; in, ad + acc. = BWB van richting; per + acc. = BWB van tijdsduur",
+    abl: "ablatief zonder voorzetsel = BWB van middel, wijze, oorzaak, tijdstip; in + abl. = plaats; a/ab + abl. + passief = handelend persoon; cum + abl. = begeleiding",
+    voc: "vocatief = aanspreking",
+  };
+
+  // "Kaart 1: rex, regis, m. → 2e klasse; -is = gen. enk. · soms nom. enk."
+  function caseLine(t) {
+    const e = t.id && M().byId(t.id);
+    if (!e) return `${t.t} = ${M().CASE_LABEL[t.cas]} ${t.num}.`;
+    if (e.pos === "vnw") return `Kaart 3: ${t.t} is een vorm van ${D(e.mac)} = ${M().CASE_LABEL[t.cas]} ${t.num}.`;
+    if (e.pos === "naam" && e.table) return `${t.t} = ${M().CASE_LABEL[t.cas]} ${t.num}. van ${D(e.mac)}.`;
+    const kl = e.klasse;
+    const end = ending(kl, t.form || t.t);
+    const head = D(e.head || `${e.mac}, ${e.genMac || ""}`);
+    return `Kaart 1: ${head} → ${kl}e klasse${end ? `; -${end.end} = ${dot(end.meaning)}` : ""}. Hier: ${M().CASE_LABEL[t.cas]} ${t.num}.`;
+  }
+
+  function verbLine(t) {
+    const KAART2 = {
+      praes: "praesens: stam + (bindvocaal) + uitgang",
+      imperf: "imperfectum: kenmerk -ba-",
+      fs: "futurum simplex: -b- + bindvocaal bij amare/monere; -a- / -e- bij tegere, audire, capere",
+      perf: "perfectum: 2e stamtijd + -i, -isti, -it, -imus, -istis, -erunt",
+    };
+    const e = t.id && M().byId(t.id);
+    let s = `Kaart 2: ${KAART2[t.tijd] || ""}.`;
+    if (t.vox === "passief") s += " Passief: -r, -ris, -tur, -mur, -mini, -ntur.";
+    const r = M().analyse(t.form || t.t).find((x) => x.lemma === t.lemma && x.tijd === t.tijd && x.pers === t.pers && x.num === t.num);
+    if (r && r.split) s += ` ${r.split.join("-")}.`;
+    if (e) s += ` = ${M().determineVerb({ vox: t.vox, tijd: t.tijd, pers: t.pers, num: t.num, lemma: e.la })}`;
+    return s;
+  }
+
+  // Dutch key word for a case/function (step 4).
+  function keyWord(t, tokens) {
+    const p = t.prep != null && tokens ? tokens[t.prep] : null;
+    if (p) {
+      const pe = p.id && M().byId(p.id);
+      if (pe && pe.nl && pe.nl[t.cas]) {
+        if (pe.la === "a" && t.rol === "handelend persoon") return "door";
+        return pe.nl[t.cas][0];
+      }
+    }
+    switch (t.fn) {
+      case "BVB": return "van";
+      case "MV": return "aan / voor";
+      case "aanspreking": return "o …!";
+      case "NWD": return "is / zijn …";
+      case "BWB":
+        return { middel: "met", wijze: "met / op", oorzaak: "door / uit", tijdstip: "in / op", tijdsduur: "gedurende", "handelend persoon": "door",
+          begeleiding: "met", plaats: "in / op", richting: "naar", verwijdering: "van / uit", waarover: "over" }[t.rol] || "";
+      default: return "";
+    }
+  }
+
+  const hasPrepIn = (t, T) => t.prep != null && T[t.prep] && ["in", "sub"].includes(T[t.prep].lemma);
+  // Which rule does a wrong case choice break? Returns { rule, line }.
+  function caseMistake(t, chosen, T) {
+    const e = t.id && M().byId(t.id);
+    let rule = null;
+    if (hasPrepIn(t, T)) rule = "R5";
+    else if (t.rol === "handelend persoon") rule = "R8";
+    else if (t.cas === "abl" && e && e.klasse === 2 && /e$/i.test(t.t)) rule = "R6";
+    else if (chosen === "voc" && t.cas === "abl") rule = "R6";
+    else if (t.cas === "abl" && t.prep == null) rule = "R7";
+    else if (["nom", "acc"].includes(chosen) && ["nom", "acc"].includes(t.cas)) rule = "R1";
+    return { rule, line: caseLine(t) };
+  }
+  function fnMistake(t, T) {
+    let rule = null;
+    if (hasPrepIn(t, T)) rule = "R5";
+    else if (t.rol === "handelend persoon") rule = "R8";
+    else if (t.cas === "abl" && t.prep == null && t.fn === "BWB") rule = "R7";
+    else if (t.fn === "aanspreking" || (t.cas === "abl" && /e$/i.test(t.t))) rule = "R6";
+    else if (t.fn === "O" || t.fn === "NWD") rule = "R1";
+    return { rule, line: "Kaart 1, stap 2: " + CARD1_FN[t.cas] + "." };
+  }
+
+  function subjectPronoun(pers, num) {
+    return { "1enk": "ik", "2enk": "jij", "3enk": "hij/zij", "1mv": "wij", "2mv": "jullie", "3mv": "zij" }[pers + num];
+  }
+
+  const rule = (id) => (VL.ruleById || {})[id] || null;
+
+  VL.teach = { D, ENDINGS, ending, caseLine, verbLine, keyWord, caseMistake, fnMistake, subjectPronoun, rule, CARD1_FN };
+})();

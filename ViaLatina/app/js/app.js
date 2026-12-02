@@ -1,0 +1,107 @@
+// Router and app shell. Screens register themselves in VL.screens; the hash selects one.
+(function () {
+  "use strict";
+  const VL = (window.VL = window.VL || {});
+  const { el } = VL.u;
+  VL.screens = VL.screens || {};
+
+  const TABS = [
+    ["home", "🏛️", "Kaart"], ["hydra", "🐉", "Hydra"], ["arena", "⚔️", "Arena"], ["kaarten", "📜", "Kaarten"], ["winkel", "🪙", "Winkel"], ["instellingen", "⚙️", "Instellingen"],
+  ];
+
+  function route() {
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, "").replace(/\?.*$/, ""));
+    const [name, ...args] = h.split("/");
+    return { name: name || "home", args };
+  }
+
+  function chrome(main, r, opts) {
+    const st = VL.store.state;
+    const top = el("div", { class: "topbar" });
+    if (opts.back) top.append(el("a", { class: "iconbtn", href: opts.back, "aria-label": "Terug", style: "display:inline-flex;align-items:center;text-decoration:none" }, "←"));
+    top.append(el("div", { class: "title" }, opts.title || "Via Latina"));
+    if (VL.game) {
+      top.append(el("span", { class: "pill", title: "Vuur van Vesta", id: "pill-fire" }, "🔥 " + st.streak.count));
+      top.append(el("span", { class: "pill", title: "XP", id: "pill-xp" }, "⭐ " + st.xp));
+    }
+    main.append(top);
+    if (!opts.noTabs) {
+      const bar = el("nav", { class: "tabbar", "aria-label": "Menu" });
+      TABS.forEach(([n, ic, lab]) => bar.append(el("a", { href: "#/" + n, class: r.name === n ? "on" : "" }, el("span", { class: "ic", "aria-hidden": "true" }, ic), lab)));
+      main.append(bar);
+    }
+  }
+
+  let current = null;
+  function render() {
+    const r = route();
+    const main = document.getElementById("app");
+    if (current && current.leave) try { current.leave(); } catch (e) { /* ignore */ }
+    main.innerHTML = "";
+    VL.ui.setOptions([]);
+    VL.ui.setPrimary(null);
+    const st = VL.store.state;
+    if (!st.profile && r.name !== "welkom" && r.name !== "debug" && VL.screens.welkom) { location.hash = "#/welkom"; return; }
+    const screen = VL.screens[r.name] || VL.screens.home || VL.screens.debug;
+    const body = el("div", { class: "screen" });
+    const opts = (screen.chrome && screen.chrome(r.args)) || {};
+    chrome(main, r, opts);
+    main.append(body);
+    current = screen.render(body, r.args) || null;
+    window.scrollTo(0, 0);
+    if (VL.game && VL.game.tickMinutes) VL.game.tickMinutes();
+  }
+
+  // ---- debug screen: every exercise type, playable on its own ----
+  VL.screens.debug = {
+    chrome: () => ({ title: "Debug: alle oefentypes", back: "#/home" }),
+    render(body, args) {
+      if (args[0] === "t1") return playT1(body, args[1], args[2]);
+      if (args[0] === "ex" && VL.ex) return VL.ex.playStandalone(body, args[1], args.slice(2));
+      body.append(el("h2", null, "T1 Ontleding"));
+      const modes = ["stap", "snel", "meester"];
+      const list = el("div", { class: "card" });
+      VL.bank.all().slice(0, 400).forEach((s) => {
+        list.append(el("div", { class: "row", style: "padding:4px 0;border-bottom:1px solid var(--line)" },
+          el("span", { class: "lat grow" }, `${s.id} · ${s.la}`),
+          modes.map((m) => el("a", { class: "btn small ghost", href: `#/debug/t1/${s.id}/${m}`, title: VL.ontleding.MODES[m].name }, VL.ontleding.MODES[m].icon))));
+      });
+      if (VL.ex) {
+        body.append(el("h2", null, "T2 tot T22"));
+        const grid = el("div", { class: "lessons" });
+        Object.entries(VL.ex.types).forEach(([id, t]) => { if (id !== "T1") grid.append(el("a", { class: "lessonbtn", href: `#/debug/ex/${id}` }, el("span", null, el("b", null, id), " · ", t.name), el("span", null, "▶"))); });
+        body.append(grid);
+      }
+      body.append(list);
+    },
+  };
+
+  function playT1(body, sid, mode) {
+    const host = el("div");
+    body.append(host);
+    VL.ontleding.play(host, { sid, mode }, {
+      done(res) {
+        if (VL.game && VL.game.recordItem) VL.game.recordItem({ type: "T1", id: "T1:" + sid }, res);
+        VL.store.save();
+        host.innerHTML = "";
+        host.append(VL.ui.feedback(res.firstTry ? "good" : "info", {
+          title: res.firstTry ? "Foutloos! Knap gedaan." : "Klaar. Fouten op: " + (res.rules.join(", ") || "volgorde"),
+        }), el("a", { class: "btn", href: "#/debug" }, "Terug naar de lijst"));
+      },
+    });
+  }
+
+  function refresh() {
+    const st = VL.store.state;
+    const f = document.getElementById("pill-fire"), x = document.getElementById("pill-xp");
+    if (f) f.textContent = "🔥 " + st.streak.count;
+    if (x) x.textContent = "⭐ " + st.xp;
+  }
+  VL.app = { render, route, refresh };
+  window.addEventListener("hashchange", render);
+  window.addEventListener("DOMContentLoaded", () => {
+    VL.store.load();
+    if (VL.game && VL.game.onStart) VL.game.onStart();
+    render();
+  });
+})();
