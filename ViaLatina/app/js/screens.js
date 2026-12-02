@@ -1,0 +1,333 @@
+// Screens (SPEC section 13): welcome, home map, node, Hydra, Arena, Kaarten, Winkel,
+// Instellingen, Ouders. Lesson, boss and exam screens are in lesson.js.
+(function () {
+  "use strict";
+  const VL = (window.VL = window.VL || {});
+  const { el } = VL.u;
+  const G = () => VL.game;
+  VL.screens = VL.screens || {};
+  const S = () => VL.store.state;
+  const pct = (v) => Math.max(0, Math.min(100, Math.round(v || 0)));
+
+  // ---------------------------------------------------------------------------
+  VL.screens.welkom = {
+    chrome: () => ({ title: "Welkom bij Via Latina", noTabs: true }),
+    render(body) {
+      const name = el("input", { class: "typed", type: "text", placeholder: "Je voornaam", "aria-label": "Je voornaam", style: "font-family:var(--sans)" });
+      const def = VL.u.addDays(VL.u.today(), 10);
+      const date = el("input", { class: "typed", type: "date", value: def, "aria-label": "Datum van je examen", style: "font-family:var(--sans)" });
+      const c3 = el("input", { type: "checkbox", checked: true, id: "c3" });
+      const go = el("button", { class: "btn wide", type: "button" }, "Ave! We beginnen");
+      body.append(el("div", { class: "card", style: "text-align:center" }, VL.ui.lupa("happy", 110), el("h1", null, "Salve! Ik ben Lupa."),
+        el("p", null, "Ik help je om Latijnse zinnen te lezen zoals een echte Romein: eerst de uitgang, dan de vertaling.")),
+        el("div", { class: "card" },
+          el("label", { for: "nm" }, el("b", null, "Hoe heet je?")), name,
+          el("p", null), el("label", null, el("b", null, "Wanneer is je examen Latijn?")), date,
+          el("p", { class: "row" }, c3, el("label", { for: "c3" }, "Caput 3 hoort bij mijn examen"))),
+        go);
+      name.id = "nm";
+      const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden", "aria-label": "Back-up kiezen" });
+      file.addEventListener("change", () => {
+        const f = file.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => { try { VL.store.importJson(rd.result); VL.game.applySkin(); VL.ui.toast("Voortgang hersteld!"); location.hash = "#/home"; } catch (e) { VL.ui.toast("Dit bestand kan ik niet lezen."); } };
+        rd.readAsText(f);
+      });
+      body.append(el("p", { class: "small", style: "text-align:center" }, "Heb je al een back-up? ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, "Importeer je voortgang"), file));
+      VL.ui.setPrimary(go);
+      go.addEventListener("click", () => {
+        const st = S();
+        st.profile = { name: name.value.trim() || "Maia", examDate: date.value || def, created: new Date().toISOString() };
+        st.settings.caput3 = c3.checked;
+        VL.store.save(true);
+        G().ensureQuests();
+        location.hash = "#/home";
+      });
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  function nodeCard(n, suggested) {
+    const s = G().nodeStatus(n);
+    const L = S().lessons[n.id] || {};
+    const starTxt = n.kind === "boss" ? (S().badges["boss-" + n.region] ? "verslagen ✓" : "⚔️ baas") : `${"★".repeat(Math.min(3, Math.round(s.starSum / 4)))}${"☆".repeat(3 - Math.min(3, Math.round(s.starSum / 4)))} ${s.done}/4`;
+    const href = n.kind === "boss" ? "#/boss/" + n.id : "#/knoop/" + n.id;
+    return el("a", { class: `node${s.gold ? " gold" : ""}${n.kind === "boss" ? " boss" : ""}`, href, "aria-label": n.name },
+      suggested ? el("span", { class: "sug" }, "volgende") : null,
+      el("div", { style: "font-size:1.4rem" }, n.icon || (n.kind === "words" ? "📖" : n.kind === "boss" ? n.boss.icon : "📘")),
+      el("div", { class: "nm" }, n.name),
+      el("div", { class: "st" }, starTxt),
+      n.kind === "boss" ? null : el("div", { class: "bar", title: `meesterschap ${s.avg}%` }, el("i", { style: `width:${pct(s.avg)}%` })));
+  }
+
+  VL.screens.home = {
+    chrome: () => ({ title: "Via Latina" }),
+    render(body) {
+      const st = S();
+      const q = G().ensureQuests();
+      const r = G().rank(st.xp);
+      const days = G().daysToExam();
+      const today = G().lessonsToday();
+      const examLine = days == null ? "" : days > 1 ? `Nog ${days} dagen tot je examen.` : days === 1 ? "Morgen is je examen!" : days === 0 ? "Vandaag is je examen. Succes!" : "Je examen is voorbij. Blijf oefenen!";
+      const goal = days != null && days > 0 && days <= 7 ? 2 : 1;
+      body.append(el("div", { class: "card hero" }, VL.ui.lupa(today >= goal ? "happy" : "think", 76),
+        el("div", { class: "grow" }, el("h1", null, `Salve, ${st.profile ? st.profile.name : "discipula"}!`), el("p", null, examLine),
+          el("p", { class: "small" }, `Dagdoel: ${Math.min(today, goal)}/${goal} les${goal > 1 ? "sen" : ""} ${today >= goal ? "✓" : ""}`))));
+      const fireOn = st.streak.last === VL.u.today();
+      body.append(el("div", { class: "stats" },
+        el("div", { class: "stat" }, el("b", null, `🔥 ${st.streak.count}`), fireOn ? "vuur brandt" : st.streak.count ? "doe 1 les!" : "vuur van Vesta"),
+        el("div", { class: "stat" }, el("b", null, r.name), r.next ? `nog ${r.toNext} XP tot ${r.next}` : "hoogste rang"),
+        el("div", { class: "stat" }, el("b", null, `🪙 ${st.denarii}`), "denarii")));
+      const qc = el("div", { class: "card" }, el("h3", null, "Dagopdrachten"));
+      q.list.forEach((x) => qc.append(el("div", { class: "quest" }, el("span", null, x.done ? "✅" : "📜"), el("span", { class: "grow small" }, x.text), el("span", { class: "qbar" }, el("i", { style: `width:${pct((100 * x.progress) / x.target)}%` })), el("span", { class: "small" }, `${Math.min(x.progress, x.target)}/${x.target}`))));
+      qc.append(el("div", { class: "quest" }, el("span", null, q.oracle.done ? "✅" : "🔮"), el("span", { class: "grow small" }, "Orakel van de dag: één nieuwe zin in Meester-modus (+30 XP)"),
+        q.oracle.done ? el("span", { class: "small" }, "klaar") : el("a", { class: "btn small", href: "#/les/orakel" }, "Speel")));
+      body.append(qc);
+      const due = G().hydraDue().length;
+      if (due) body.append(el("a", { class: "lessonbtn", href: "#/hydra", style: "margin:8px 0" }, el("span", null, `🐉 De Hydra heeft ${due} kop${due > 1 ? "pen" : ""} die wachten`), el("span", null, "→")));
+      // map
+      const nodes = VL.curriculum.nodes;
+      const sug = nodes.find((n) => n.kind !== "boss" && (st.settings.caput3 || n.region !== "itinera") && G().nodeStatus(n).done < 4);
+      VL.curriculum.regions.forEach((reg) => {
+        const off = reg.optional && !st.settings.caput3;
+        const box = el("section", { class: `region ${reg.id}${off ? " off" : ""}`, "aria-label": reg.name },
+          el("h2", null, reg.icon, " ", reg.name, el("span", { class: "small muted" }, " · ", reg.sub)));
+        if (off) box.append(el("p", { class: "small" }, "Caput 3 staat uit. Zet het aan bij Instellingen als het bij je examen hoort."));
+        else box.append(el("div", { class: "nodes" }, nodes.filter((n) => n.region === reg.id).map((n) => nodeCard(n, n === sug))));
+        body.append(box);
+      });
+      body.append(el("section", { class: "region arena" }, el("h2", null, "⚔️ Arena"), el("p", null, "Gemengd oefenen, het Proefexamen en de eindbaas Scylla."), el("a", { class: "btn", href: "#/arena" }, "Naar de Arena")));
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  VL.screens.knoop = {
+    chrome(args) { const n = VL.curriculum.byId[args[0]]; return { title: n ? n.name : "Knoop", back: "#/home" }; },
+    render(body, args) {
+      const n = VL.curriculum.byId[args[0]];
+      if (!n) { body.append(el("p", null, "Onbekende knoop.")); return; }
+      if (n.kind === "boss") { location.hash = "#/boss/" + n.id; return; }
+      const s = G().nodeStatus(n);
+      const L = S().lessons[n.id] || {};
+      const desc = { words: "Leer de hele regel: betekenis, genitief en genus, of de stamtijden. Met zinnen die deze woorden gebruiken.", grammar: "Oefen deze leerstof en pas ze toe in zinnen.", text: "Lees de tekst, beantwoord de vragen en ontleed de zinnen.", culture: "Wat weet je over de cultuur?" }[n.kind];
+      body.append(el("div", { class: "card" }, el("div", { style: "font-size:2rem" }, n.icon || "📖"), el("h2", null, n.name), el("p", null, desc),
+        el("p", { class: "small" }, s.gold ? "🥇 Deze knoop is goud!" : `Meesterschap: ${s.avg}%. Goud bij 85% op elke regel en elk onderwerp.`)));
+      const bars = el("div", { class: "card bars" }, el("h3", null, "Meesterschap"));
+      n.rules.forEach((r) => { const v = G().mastery("rules", r); bars.append(el("div", { class: "barrow" }, el("span", null, VL.ui.ruleChip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))); });
+      (n.topics || []).forEach((t) => { const v = G().mastery("topics", t); bars.append(el("div", { class: "barrow" }, el("span", { class: "small" }, topicName(t)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))); });
+      body.append(bars);
+      const list = el("div", { class: "lessons" });
+      for (let k = 0; k < 4; k++) {
+        const rec = L[k] || {};
+        list.append(el("a", { class: "lessonbtn", href: `#/les/${n.id}/${k}` },
+          el("span", null, el("b", null, k < 3 ? `Les ${k + 1}` : "Les 4: controle"), el("span", { class: "small muted" }, k < 3 ? " · ±12 vragen" : " · zonder Hydra")),
+          el("span", null, rec.done ? "⭐".repeat(rec.best) + "☆".repeat(3 - rec.best) : "▶")));
+      }
+      body.append(list);
+    },
+  };
+
+  const TOPIC_NAMES = { klasse1: "1e klasse", klasse2: "2e klasse", klasse3: "3e klasse", congruentie: "congruentie", functies: "functies", voorzetsels: "voorzetsels", voornaamwoorden: "voornaamwoorden",
+    signaalwoorden: "signaalwoorden", praes: "praesens", imperf: "imperfectum", fs: "futurum simplex", passief: "passief", "esse-posse": "esse en posse", perf: "perfectum", stamtijden: "stamtijden",
+    "verhalend-mededelend": "verhalend of mededelend", reflexief: "reflexief", "vis-vir": "vis en vir", "cultuur-voorspellen": "cultuur: voorspellen", t1: "tekst De Paride 1", t1b: "tekst De Paride 2", t3: "tekst De equo Troiano", ontleding: "ontleding", woorden: "woorden" };
+  function topicName(t) { return TOPIC_NAMES[t] || (t.startsWith("sec") ? "woorden " + t.slice(3) : t); }
+
+  // ---------------------------------------------------------------------------
+  VL.screens.hydra = {
+    chrome: () => ({ title: "De Hydra" }),
+    render(body) {
+      const heads = G().hydraHeads();
+      const cutMap = S().hydraCut || {};
+      const due = G().hydraDue();
+      const open = Object.values(S().hydra).length;
+      body.append(el("div", { class: "card", style: "text-align:center" }, el("div", { style: "font-size:3rem" }, "🐉"),
+        el("p", null, open ? `Elke fout wordt een kop van de Hydra. Versla een kop door de vraag later opnieuw juist te beantwoorden (na 0, 1, 2, 4 en 7 dagen).` : "De Hydra heeft geen koppen. Fouten maken mag: ze komen hier terecht."),
+        el("div", { class: "hydra-heads" }, VL.game.RULES.map((r) => {
+          const n = heads[r] || 0;
+          const size = n ? Math.min(78, 34 + n * 8) : 30;
+          return el("div", { class: "head" + (!n && cutMap[r] ? " cut" : ""), title: VL.ruleById[r].short },
+            el("div", { class: "hd", style: `width:${size}px;height:${size}px;${!n && !cutMap[r] ? "opacity:.25" : ""}` }, n ? String(n) : cutMap[r] ? "✂️" : ""), r);
+        })),
+        due.length ? el("a", { class: "btn", href: "#/les/hydra" }, `Versla de Hydra (${due.length} vandaag)`) : el("p", { class: "small muted" }, open ? "Vandaag geen koppen meer: kom morgen terug." : "")));
+      if (open) {
+        const list = el("div", { class: "card" }, el("h3", null, "Open fouten"));
+        Object.entries(S().hydra).sort((a, b) => a[1].rule.localeCompare(b[1].rule)).slice(0, 40).forEach(([id, e]) => {
+          const it = VL.ex.fromId(id);
+          const tname = it && VL.ex.types[it.type] ? VL.ex.types[it.type].name.toLowerCase() : "overig";
+          list.append(el("div", { class: "lexrow small" }, /^R/.test(e.rule) ? VL.ui.ruleChip(e.rule) : el("span", { class: "rule", style: "background:var(--olive)" }, tname), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · vak ${e.box + 1}/5 · ${e.due <= VL.u.today() ? "vandaag" : e.due}`)));
+        });
+        body.append(list);
+      }
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  VL.screens.arena = {
+    chrome: () => ({ title: "Arena" }),
+    render(body) {
+      const ex = S().exams;
+      body.append(el("div", { class: "lessons" },
+        el("a", { class: "lessonbtn", href: "#/les/arena" }, el("span", null, "⚔️ ", el("b", null, "Gemengde oefening"), el("span", { class: "small muted" }, " · uit alle regio's")), el("span", null, "▶")),
+        el("a", { class: "lessonbtn", href: "#/examen" }, el("span", null, "🎓 ", el("b", null, "Proefexamen"), el("span", { class: "small muted" }, ` · 20 min, op 20${ex.length ? ` · laatste: ${ex[ex.length - 1].score}/20` : ""}`)), el("span", null, "▶")),
+        ex.length ? el("a", { class: "lessonbtn", href: "#/examen/rapport" }, el("span", null, "📋 Rapport van je laatste proefexamen"), el("span", null, "→")) : null,
+        el("a", { class: "lessonbtn", href: "#/boss/t-boss" }, el("span", null, "🐍 ", el("b", null, "Eindbaas: Scylla"), el("span", { class: "small muted" }, " · zes koppen, zes stappen")), el("span", null, S().badges["boss-troia"] ? "✓" : "▶")),
+        el("a", { class: "lessonbtn", href: "#/les/orakel" }, el("span", null, "🔮 ", el("b", null, "Orakel van de dag")), el("span", null, S().quests.oracle && S().quests.oracle.done ? "✓" : "▶"))));
+      const rc = el("div", { class: "card bars" }, el("h3", null, "Oefen één regel"));
+      G().RULES.forEach((r) => {
+        const v = G().mastery("rules", r);
+        rc.append(el("a", { class: "barrow", href: "#/les/regel/" + r, style: "text-decoration:none;color:inherit" }, el("span", null, VL.ui.ruleChip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%")));
+      });
+      body.append(rc);
+      body.append(el("div", { class: "card" }, el("h3", null, "Insignes"), el("div", { class: "badges" }, G().BADGES.map((b) => el("div", { class: "badge" + (S().badges[b.id] ? "" : " off"), title: b.desc }, el("span", { class: "bi" }, b.icon), b.name)))));
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  VL.screens.kaarten = {
+    chrome: () => ({ title: "Kaarten en woordenlijst" }),
+    render(body, args) {
+      const tabs = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"], ["cultuur", "Cultuur"], ["woorden", "Woordenlijst"]];
+      const cur = args[0] || "k1";
+      body.append(el("div", { class: "row", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id }, lab))));
+      const card = el("div", { class: "card cardhtml" });
+      body.append(card);
+      if (/^k[123]$/.test(cur)) {
+        const c = VL.seeds.cards[+cur[1] - 1];
+        card.append(el("h2", null, c.title), el("div", { class: "tablewrap", html: c.html }));
+      } else if (cur === "regels") {
+        card.append(el("h2", null, "Jouw 12 klassieke fouten"));
+        VL.seeds.rules.forEach((r) => card.append(el("div", { class: "lexrow" }, VL.ui.ruleChip(r.id), " ", el("span", { html: r.text }), el("div", { class: "small muted", html: "Op je toets: " + r.mistake }))));
+      } else if (cur === "paren") {
+        card.append(el("h2", null, "Verwarringsparen"));
+        VL.seeds.Cstudy.forEach(([g, n]) => card.append(el("div", { class: "lexrow" }, el("div", { html: g }), n ? el("div", { class: "small muted", html: n }) : null)));
+      } else if (cur === "cultuur") {
+        card.append(el("h2", null, "Cultuur"));
+        [["voorspellen", "Voorspellen in de oudheid"], ["paris", "Paris en Troje"], ["troje", "Het paard van Troje"], ["odysseus", "Odysseus (Ulixes)"]].forEach(([t, h]) => {
+          card.append(el("h3", null, h), el("ul", null, VL.culture.filter((c) => c.topic === t).map((c) => el("li", null, `${c.q} `, el("b", null, c.a)))));
+        });
+      } else {
+        lexicon(card);
+      }
+    },
+  };
+  function lexicon(card) {
+    const q = el("input", { class: "typed", type: "search", placeholder: "Zoek in het Latijn of het Nederlands", "aria-label": "Zoek een woord", style: "font-family:var(--sans)" });
+    const secs = VL.u.uniq(VL.lexicon.map((e) => e.sec)).sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
+    const sel = el("select", { class: "typed", "aria-label": "Sectie", style: "font-family:var(--sans);margin-top:6px" }, el("option", { value: "" }, "Alle secties"), secs.map((s) => el("option", { value: s }, "Sectie " + s)));
+    const list = el("div");
+    card.append(el("h2", null, "Woordenlijst"), q, sel, list);
+    const H = VL.ex.helpers;
+    const draw = () => {
+      const t = VL.u.norm(q.value);
+      list.innerHTML = "";
+      const rows = VL.lexicon.filter((e) => (!sel.value || e.sec === sel.value) && (!t || VL.u.norm(e.la).includes(t) || VL.u.norm(H.nlStr(e)).includes(t)));
+      rows.slice(0, 150).forEach((e) => list.append(el("div", { class: "lexrow" },
+        el("span", { class: "muted small" }, e.nr != null ? `#${e.nr} · ${e.sec} ` : `kader ${e.sec} `), el("span", { class: "h" }, H.D(e.head || e.mac)), " – ", H.nlStr(e),
+        e.note ? el("div", { class: "small muted" }, e.note) : null, e.afl ? el("div", { class: "small muted" }, e.afl) : null)));
+      if (rows.length > 150) list.append(el("p", { class: "small muted" }, `… en nog ${rows.length - 150}. Zoek verder.`));
+      if (!rows.length) list.append(el("p", { class: "muted" }, "Niets gevonden."));
+    };
+    q.addEventListener("input", draw);
+    sel.addEventListener("change", draw);
+    draw();
+  }
+
+  // ---------------------------------------------------------------------------
+  VL.screens.winkel = {
+    chrome: () => ({ title: "Winkel" }),
+    render(body) {
+      const st = S();
+      const draw = () => {
+        body.innerHTML = "";
+        body.append(el("div", { class: "card hero" }, VL.ui.lupa("happy", 76), el("div", null, el("h2", null, `🪙 ${st.denarii} denarii`), el("p", { class: "small" }, `Vestaalse: ${st.streak.freezes} in voorraad. Je verdient denarii met lessen en dagopdrachten.`))));
+        body.append(el("div", { class: "shopgrid" }, G().SHOP.map((it) => {
+          const owned = st.inv.owned.includes(it.id);
+          const on = Object.values(st.inv.equip).includes(it.id);
+          const btn = it.kind !== "freeze" && owned
+            ? el("button", { class: "btn small " + (on ? "olive" : "ghost"), type: "button", onclick: () => { G().equip(it.id); draw(); } }, on ? "Aan" : "Gebruik")
+            : el("button", { class: "btn small", type: "button", disabled: st.denarii < it.price, onclick: () => { if (G().buy(it.id)) { VL.sound.play("win"); VL.ui.toast(`${it.name} gekocht!`); draw(); } } }, `${it.price} 🪙`);
+          return el("div", { class: "shopitem" }, el("div", { class: "ico" }, it.icon), el("b", null, it.name), el("p", { class: "small" }, it.desc), btn);
+        })));
+      };
+      draw();
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  VL.screens.instellingen = {
+    chrome: () => ({ title: "Instellingen" }),
+    render(body) {
+      const st = S();
+      const toggle = (key, label, hint) => {
+        const c = el("input", { type: "checkbox", checked: st.settings[key], id: "set-" + key });
+        c.addEventListener("change", () => { st.settings[key] = c.checked; VL.store.save(true); if (key === "caput3") { VL.lessons.reset(); } VL.ui.toast("Opgeslagen"); });
+        return el("div", { class: "row", style: "padding:8px 0;border-bottom:1px solid var(--line)" }, c, el("label", { for: "set-" + key, class: "grow" }, el("b", null, label), hint ? el("div", { class: "small muted" }, hint) : null));
+      };
+      const name = el("input", { class: "typed", type: "text", value: st.profile ? st.profile.name : "", "aria-label": "Naam", style: "font-family:var(--sans)" });
+      const date = el("input", { class: "typed", type: "date", value: st.profile ? st.profile.examDate : "", "aria-label": "Examendatum", style: "font-family:var(--sans)" });
+      const saveProf = () => { st.profile = Object.assign(st.profile || {}, { name: name.value.trim() || "Maia", examDate: date.value }); VL.store.save(true); VL.ui.toast("Opgeslagen"); };
+      name.addEventListener("change", saveProf);
+      date.addEventListener("change", saveProf);
+      const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden" });
+      file.addEventListener("change", () => {
+        const f = file.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => { try { VL.store.importJson(rd.result); VL.ui.toast("Voortgang hersteld!"); VL.game.applySkin(); location.hash = "#/home"; } catch (e) { VL.ui.toast("Dit bestand kan ik niet lezen."); } };
+        rd.readAsText(f);
+      });
+      body.append(
+        el("div", { class: "card" }, el("h3", null, "Over jou"), el("label", null, "Naam"), name, el("p"), el("label", null, "Datum van je examen"), date),
+        el("div", { class: "card" }, el("h3", null, "Weergave"),
+          toggle("macrons", "Toon lengtetekens (ā, ē, ī)", "Op je toetsen staan ze niet. Zet ze aan om de uitspraak te leren."),
+          toggle("sound", "Geluid", "Korte piepjes bij juist en fout."),
+          toggle("caput3", "Caput 3 hoort bij mijn examen", "Zet de regio Itinera en de woorden 3.2 en 3.3 aan of uit.")),
+        el("div", { class: "card" }, el("h3", null, "Voortgang"),
+          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Maak een kopie om over te zetten naar een ander toestel."),
+          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Exporteer (JSON)"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Importeer"), file),
+          el("p"),
+          el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Exporteer eerst als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/welkom"; } }]) }, "Opnieuw beginnen (reset)")),
+        el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes")));
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  VL.screens.ouders = {
+    chrome: () => ({ title: "Voor ouders", back: "#/instellingen" }),
+    render(body) {
+      const st = S();
+      const totalMin = Object.values(st.minutes).reduce((a, b) => a + b, 0);
+      const acc = st.stats.answers ? Math.round((100 * st.stats.firstTry) / st.stats.answers) : 0;
+      body.append(el("div", { class: "card" }, el("h2", null, st.profile ? st.profile.name : "Leerling"),
+        el("p", null, `Examen: ${st.profile ? st.profile.examDate : "?"} (${G().daysToExam() != null ? G().daysToExam() + " dagen" : "?"}). ${st.stats.lessons} lessen, ${st.stats.answers} vragen, ${acc}% in één keer juist, ${Math.round(totalMin)} ${Math.round(totalMin) === 1 ? "minuut" : "minuten"} geoefend.`),
+        el("p", null, `${G().wordsMastered()} woorden volledig gekend · ${Object.keys(st.hydra).length} open fouten in de Hydra · ${st.exams.length} proefexamens${st.exams.length ? ` (laatste ${st.exams[st.exams.length - 1].score}/20)` : ""}.`)));
+      const rb = el("div", { class: "card bars" }, el("h3", null, "Meesterschap per regel"));
+      G().RULES.forEach((r) => { const v = G().mastery("rules", r); rb.append(el("div", { class: "barrow" }, el("span", null, VL.ui.ruleChip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%"))); });
+      body.append(rb);
+      const tb = el("div", { class: "card bars" }, el("h3", null, "Meesterschap per onderwerp"));
+      const topics = Object.entries(st.mastery.topics).sort((a, b) => a[1] - b[1]);
+      if (!topics.length) tb.append(el("p", { class: "muted" }, "Nog geen gegevens."));
+      topics.forEach(([t, v]) => tb.append(el("div", { class: "barrow" }, el("span", { class: "small" }, topicName(t)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))));
+      body.append(tb);
+      const mb = el("div", { class: "card bars" }, el("h3", null, "Minuten per dag (laatste 14 dagen)"));
+      const maxM = Math.max(10, ...Object.values(st.minutes));
+      for (let i = 13; i >= 0; i--) {
+        const d = VL.u.addDays(VL.u.today(), -i);
+        const m = st.minutes[d] || 0;
+        mb.append(el("div", { class: "barrow" }, el("span", { class: "small" }, d.slice(5)), el("span", { class: "b" }, el("i", { style: `width:${pct((100 * m) / maxM)}%;background:var(--gold)` })), el("span", { class: "small" }, Math.round(m) + "′")));
+      }
+      body.append(mb);
+      const wk = el("div", { class: "card" }, el("h3", null, "De tien zwakste items"));
+      const weak = Object.entries(st.items).filter(([, x]) => x.wrong).sort((a, b) => b[1].wrong - a[1].wrong || (b[1].wrong / b[1].seen) - (a[1].wrong / a[1].seen)).slice(0, 10);
+      if (!weak.length) wk.append(el("p", { class: "muted" }, "Nog geen fouten."));
+      weak.forEach(([id, x]) => { const it = VL.ex.fromId(id); wk.append(el("div", { class: "lexrow small" }, (it ? it.rules : []).map((r) => VL.ui.ruleChip(r)), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · ${x.wrong} fout / ${x.seen} keer · ${id.split(":")[0]}`))); });
+      body.append(wk);
+      const fl = el("div", { class: "card" }, el("h3", null, `Gemelde items (Klopt dit niet?): ${st.flags.length}`));
+      if (!st.flags.length) fl.append(el("p", { class: "muted" }, "Geen meldingen."));
+      st.flags.slice().reverse().forEach((f) => fl.append(el("div", { class: "lexrow small" }, el("b", null, f.id), " · ", el("span", { class: "lat" }, f.what || ""), el("div", null, f.note ? `“${f.note}”` : el("span", { class: "muted" }, "(geen toelichting)"), el("span", { class: "muted" }, " · " + f.date.slice(0, 16).replace("T", " "))))));
+      if (st.flags.length) fl.append(el("button", { class: "btn small ghost", type: "button", onclick: () => { st.flags = []; VL.store.save(true); location.reload(); } }, "Meldingen wissen"));
+      body.append(fl);
+    },
+  };
+})();
