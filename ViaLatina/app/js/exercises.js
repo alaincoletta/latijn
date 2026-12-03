@@ -84,20 +84,23 @@
     let pfn = null;
     primary.addEventListener("click", () => { if (pfn && !primary.disabled) pfn(); });
     const f = {
-      item, body, fb, mistakes: [], ended: false,
+      item, body, fb, mistakes: [], ended: false, _qn: 0, _missQ: -1, _missN: 0,
       setPrimary(label, fn, enabled) { primary.textContent = label; pfn = fn; primary.disabled = !enabled; primary.classList.toggle("hidden", !fn); },
       miss(rule, line, node, title) {
         f.mistakes.push(rule || null);
         VL.sound.play("bad");
         VL.ui.shake(node);
+        // Second miss on the same question: open the most specific reference of the hint.
+        if (f._missQ === f._qn) f._missN++; else { f._missQ = f._qn; f._missN = 1; }
         fb.innerHTML = "";
-        fb.append(VL.ui.feedback("bad", { title: title || "Nog niet juist.", rule, line }));
+        fb.append(VL.ui.feedback("bad", { title: title || "Nog niet juist.", rule, line, autoOpen: f._missN >= 2 }));
       },
       good(title, line) { VL.sound.play("good"); fb.innerHTML = ""; fb.append(VL.ui.feedback("good", { title: title || "Juist!", line })); },
       info(title, line) { fb.innerHTML = ""; fb.append(VL.ui.feedback("info", { title, line })); },
       clear() { fb.innerHTML = ""; },
       stage(title, latin) {
         if (f.ended) return el("div");
+        f._qn++;
         body.innerHTML = "";
         const box = el("div", { class: "stage pop" });
         if (title) box.append(el("p", { class: "question" }, title));
@@ -119,6 +122,7 @@
       // Multiple choice. spec: { into, q, lat, options: [{label, value}], correct, wrong(v) -> {rule, line, title}, cols, then }
       mc(spec) {
         if (f.ended) return el("div");
+        f._qn++;
         const box = spec.into || f.stage(spec.q, spec.lat);
         if (spec.into && spec.q) box.append(el("p", { class: "question" }, spec.q));
         let locked = false;
@@ -145,6 +149,7 @@
       // Typed answer. spec: { into, q, lat, answers: [..], accept(v) -> bool, placeholder, wrong(v) -> {...}, reveal, then }
       typed(spec) {
         if (f.ended) return el("div");
+        f._qn++;
         const box = spec.into || f.stage(spec.q, spec.lat);
         if (spec.into && spec.q) box.append(el("p", { class: "question" }, spec.q));
         const inp = el("input", { class: "typed", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: spec.placeholder || "Typ je antwoord", "aria-label": spec.q || "antwoord" });
@@ -179,6 +184,7 @@
       // Segmented rows. spec: { into, q, rows: [[key, label, [[value, text]...]]], check(pick) -> {ok, wrongKeys, rule, line}, then }
       seg(spec) {
         if (f.ended) return el("div");
+        f._qn++;
         const box = spec.into || f.stage(spec.q, spec.lat);
         const pickd = {};
         const segs = {};
