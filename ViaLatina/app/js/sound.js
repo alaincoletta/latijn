@@ -18,7 +18,7 @@
   const ROLES = [
     { role: "toggle", sel: 'input[type="checkbox"]', sound: { on: "tonal-on", off: "tonal-off" }, volume: 0.35 },
     { role: "primary", sel: ".btn:not(.ghost), .lessonbtn", sound: "hi75-space", volume: 0.40 },
-    { role: "option", sel: ".opt, .seg button, .btn.ghost, .chip, .flag", sound: "uhk-soft", volume: 0.35 },
+    { role: "option", sel: ".opt, .seg button, .btn.ghost, .chip, .flag, .refbtn, .rp-word", sound: "uhk-soft", volume: 0.35 },
     { role: "tile", sel: ".tile, .cut, .sentence .w, .passage .pw, .bucket", sound: "sd-clicky", volume: 0.30 },
     { role: "nav", sel: ".tabbar a, .node, .iconbtn, a.barrow", sound: "mx-master-3", volume: 0.30 },
     { role: "saved", sound: "lock-closed", volume: 0.45, event: true },

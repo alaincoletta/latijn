@@ -92,7 +92,7 @@
     VL.ui.setPrimary(primary);
     let primaryFn = null;
     primary.addEventListener("click", () => { if (primaryFn) primaryFn(); });
-    hintBtn.addEventListener("click", () => { st.hints++; showFb("info", { title: "Hint", extra: hintText() }); });
+    hintBtn.addEventListener("click", () => { st.hints++; showFb("info", { title: "Hint", line: hintText() }); });
     const ro = window.ResizeObserver ? new ResizeObserver(() => drawLinks()) : null;
     if (ro) ro.observe(sent);
 
@@ -137,7 +137,10 @@
       st.mistakes.push({ step: stepKey, rule: rule || null });
       VL.sound.play("bad");
       VL.ui.shake(node);
-      showFb("bad", { title: title || "Nog niet juist.", rule, line });
+      // Second miss on the same question: open the most specific reference of the hint.
+      const qk = st.si + "|" + q.textContent;
+      if (st.missQ === qk) st.missN++; else { st.missQ = qk; st.missN = 1; }
+      showFb("bad", { title: title || "Nog niet juist.", rule, line, autoOpen: st.missN >= 2 });
     }
     function good(msg) { VL.sound.play("good"); showFb("good", { title: msg || "Juist!" }); }
     function focus(idxs) { chips.forEach((b, i) => b.classList.toggle("focus", idxs.includes(i))); }
@@ -727,7 +730,7 @@
       q.append("Bekijk je ontleding nog even.");
       clearFb();
       const nlBox = el("div", { class: "card" }, el("h3", null, "Vertaling"), el("p", { style: "font-size:1.15rem" }, s.nlFull),
-        el("p", { class: "small muted" }, "Regels in deze zin: ", s.rules.map((r) => VL.ui.ruleChip(r))));
+        el("p", { class: "small muted", "data-refhost": "" }, "Regels in deze zin: ", s.rules.map((r) => VL.refs.chip(r))));
       const laBox = el("div", { class: "card" }, el("h3", null, "Latijn"), el("p", { class: "lat", style: "font-size:1.2rem" }, s.la));
       const timer = el("div", { class: "timer" }, el("i"));
       panel.append(el("div", { class: "review" }, laBox, nlBox), timer);

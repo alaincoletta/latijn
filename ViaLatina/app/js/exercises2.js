@@ -641,7 +641,7 @@
           const wrongKeys = it.rows.map((e, i) => (p[String(i)] !== e.genus ? String(i) : null)).filter((x) => x != null);
           if (!wrongKeys.length) return { ok: true, title: "Alles juist!" };
           const e = it.rows[+wrongKeys[0]];
-          return { ok: false, wrongKeys, rule: "R2", line: `Woordenlijst: ${H.lexLine(e)}.${e.note ? " " + e.note : ""}` };
+          return { ok: false, wrongKeys, rule: "R2", line: `${H.lexLine(e)}.` };
         },
       });
     },
