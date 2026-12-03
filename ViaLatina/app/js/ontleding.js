@@ -573,7 +573,6 @@
       };
       const put = (i, lab) => {
         if (placed[i].has(lab)) placed[i].delete(lab); else placed[i].add(lab);
-        VL.sound.play("tap");
         render();
       };
       st.onTap = (i) => {
@@ -657,7 +656,7 @@
       panel.append(line, bank);
       const tileBtns = order.map((ti) => {
         const b = el("button", { class: "tile", type: "button" }, tiles[ti].w);
-        b.addEventListener("click", () => { placedIdx.push(ti); VL.sound.play("tap"); render(); });
+        b.addEventListener("click", () => { placedIdx.push(ti); render(); });
         bank.append(b);
         return [ti, b];
       });

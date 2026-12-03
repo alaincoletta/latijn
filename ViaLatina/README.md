@@ -6,7 +6,7 @@ Latin trainer for Maia (see `SPEC.md`). Open `app/index.html` by double-clicking
 ## Layout
 
 - `app/` – the app: `index.html`, `css/app.css`, `js/` (modules), `js/data/` (lexicon, names,
-  rules, werkboek seeds, sentence bank, texts, curriculum).
+  rules, werkboek seeds, sentence bank, texts, curriculum, `sounds/`).
 - `tools/` – Node and Playwright tools (not needed to run the app).
 - `qa/` – screenshots of every screen at 390×844 and 1280×800 (`qa/slice2-4/` hold earlier checks).
 
@@ -24,6 +24,8 @@ Latin trainer for Maia (see `SPEC.md`). Open `app/index.html` by double-clicking
 | `uv run --with playwright python tools/qa_types.py [runs]` | T2-T22: wrong answers name a rule or a card line |
 | `uv run --with playwright python tools/qa_flow.py` | Fresh profile, lesson, reopen, export and import |
 | `uv run --with playwright python tools/qa_screens.py` | All screens, both sizes, Proefexamen, boss, no errors, no network |
+| `node tools/build-sounds.js /path/to/button-sounds` | Rebuilds `app/js/data/sounds/` from a clone of button-sounds (see Geluid) |
+| `uv run --with playwright python tools/qa_sound.py` | Click sounds on `file://`: lazy loading, one click per role, silent with Geluid off |
 
 Run `node tools/validate.js` after every change to the lexicon or the sentence bank.
 
@@ -31,3 +33,39 @@ Run `node tools/validate.js` after every change to the lexicon or the sentence b
 
 Sentences are written in a compact notation (see the header of `app/js/bank.js`) and expanded
 at load time into the sentence objects of SPEC §6. The app and the validator use the same code.
+
+## Geluid
+
+Two kinds of sound, through one WebAudio context in `app/js/sound.js`, both muted by the setting
+"Geluid" in Instellingen:
+
+- **Tones** for answers (`good`, `bad`, `combo`, `win`, `level`): synthesised, `VL.sound.play(name)`.
+- **Clicks** for buttons: recordings from [button-sounds](https://github.com/joshwcomeau/button-sounds)
+  by Josh Comeau, MIT licence (`app/js/data/sounds/LICENSE-button-sounds.txt`). Each sound is an MP3
+  sprite with 4 to 8 pairs of samples ("down" at k×1000 ms for 190 ms, "up" at k×1000+200 ms for
+  790 ms). A press plays the down sample of a random pair, its release the up sample of the same
+  pair, with ±4% pitch, so repeated clicks never sound identical. Keyboard clicks play down and up
+  90 ms apart.
+
+The sprites are base64 script files in `app/js/data/sounds/<name>.js` (`fetch` fails on
+`file://`). They load only after the first tap and are decoded then; a press before that is
+silent. One delegated `pointerdown` listener on `document` picks the role of the pressed element
+(the first matching role wins; disabled elements and `[data-nosound]` stay silent).
+
+| Role | Elements | Sound | Volume |
+|---|---|---|---|
+| primary | `.btn` that is not `.ghost`, `.lessonbtn` (including Controleer / Verder) | `hi75-space` | 0.40 |
+| option | `.opt`, `.seg button`, `.btn.ghost`, `.chip`, `.flag` | `uhk-soft` | 0.35 |
+| tile | `.tile`, `.cut`, Latin words in the ontleding and in text passages, sort buckets | `sd-clicky` | 0.30 |
+| nav | `.tabbar a`, map nodes, `.iconbtn`, rule links in the Arena | `mx-master-3` | 0.30 |
+| toggle | checkboxes (on / off) | `tonal-on` / `tonal-off` | 0.35 |
+| saved | event: back-up saved, back-up imported | `lock-closed` | 0.45 |
+
+The table lives in `ROLES` at the top of `sound.js`. The debug screen (`#/debug`, "Geluid testen")
+plays each role.
+
+**Swap a sound:** change its name in `ROLES` (`sound.js`) and in `SOUNDS` (`tools/build-sounds.js`),
+then rebuild. **Rebuild:** clone button-sounds outside this repository and run
+`node tools/build-sounds.js /path/to/button-sounds`. The script reads the number of pairs from
+`package/src/core/sprite-data.ts`, copies the licence, and stops when the seven files pass
+1.3 MB.

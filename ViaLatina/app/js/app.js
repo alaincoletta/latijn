@@ -64,6 +64,7 @@
     render(body, args) {
       if (args[0] === "t1") return playT1(body, args[1], args[2]);
       if (args[0] === "ex" && VL.ex) return VL.ex.playStandalone(body, args[1], args.slice(2));
+      body.append(soundTest());
       body.append(el("h2", null, "T1 Ontleding"));
       const modes = ["stap", "snel", "meester"];
       const list = el("div", { class: "card" });
@@ -81,6 +82,36 @@
       body.append(list);
     },
   };
+
+  // Sound test: one button per role, to judge the click sounds by ear.
+  function soundTest() {
+    const S = VL.sound;
+    const status = el("p", { class: "small muted", "aria-live": "polite" });
+    const upd = () => {
+      const st = S.status();
+      status.textContent = !VL.store.state.settings.sound ? "Geluid staat uit (Instellingen)." :
+        st.ready >= st.names ? `Alle ${st.names} geluiden zijn klaar.` : st.injected ? `Geluiden laden: ${st.ready}/${st.names}…` : "De geluiden laden na je eerste tik.";
+      return st.ready >= st.names;
+    };
+    const iv = setInterval(() => { if (!document.body.contains(status) || upd()) clearInterval(iv); }, 400);
+    upd();
+    const play = (role, state) => {
+      S.load();
+      if (role === "saved") return S.event("saved");
+      const pair = S.press(role, state);
+      if (pair == null) return VL.ui.toast(VL.store.state.settings.sound ? "Nog niet geladen: probeer zo opnieuw." : "Geluid staat uit.");
+      setTimeout(() => S.release(role, pair, state), 120);
+    };
+    const rows = [];
+    S.ROLES.forEach((r) => {
+      const states = typeof r.sound === "string" ? [undefined] : Object.keys(r.sound);
+      states.forEach((state) => rows.push(el("div", { class: "row", style: "padding:6px 0;border-bottom:1px solid var(--line)" },
+        el("button", { class: "btn small", type: "button", "data-nosound": "", onclick: () => play(r.role, state) }, "▶ " + r.role + (state ? " " + state : "")),
+        el("span", { class: "lat" }, S.soundOf(r.role, state)), el("span", { class: "small muted" }, `volume ${r.volume.toFixed(2)}${r.event ? " · gebeurtenis" : ""}`))));
+    });
+    return el("div", { class: "card" }, el("h2", null, "Geluid testen"),
+      el("p", { class: "small" }, "Eén knop per rol. Een knop speelt een 'down'- en een 'up'-klik van een willekeurig paar, met ±4% toonhoogte."), status, rows);
+  }
 
   function playT1(body, sid, mode) {
     const host = el("div");
