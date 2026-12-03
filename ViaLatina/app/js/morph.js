@@ -27,7 +27,7 @@
 
   const CASE_LABEL = { nom: "nom.", acc: "acc.", gen: "gen.", dat: "dat.", abl: "abl.", voc: "voc." };
   const CASE_NAME = { nom: "nominatief", acc: "accusatief", gen: "genitief", dat: "datief", abl: "ablatief", voc: "vocatief" };
-  const TIJD_LABEL = { praes: "praes.", imperf: "imperf.", fs: "F.S.", perf: "perf." };
+  const TIJD_LABEL = { praes: "praes.", imperf: "imperf.", fs: "F.S.", perf: "perf.", plqperf: "plqperf." }; // plqperf: only for glossed text words
   const TIJD_NAME = { praes: "praesens", imperf: "imperfectum", fs: "futurum simplex", perf: "perfectum" };
   const PERS_LABEL = { 1: "1ste", 2: "2de", 3: "3de" };
   const GENUS_LABEL = { m: "m.", v: "v.", o: "o.", "m/v": "m./v." };
@@ -480,7 +480,7 @@
   // ---------------------------------------------------------------------------
   function determineVerb(r) {
     if (r.inf) return `infinitief praes. (${r.lemma})`;
-    return `${r.vox} ind. ${TIJD_LABEL[r.tijd]} ${PERS_LABEL[r.pers]} p. ${r.num}. (${r.lemma})`;
+    return `${r.vox} ind. ${TIJD_LABEL[r.tijd]} ${PERS_LABEL[r.pers]} p. ${r.num}.` + (r.lemma ? ` (${r.lemma})` : "");
   }
   function caseLabel(r) { return `${CASE_LABEL[r.cas]} ${r.num}.` + (r.genus && r.pos !== "subst" ? ` ${GENUS_LABEL[r.genus]}` : ""); }
   function splitLabel(form) {

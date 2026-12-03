@@ -27,7 +27,7 @@
   function caseOptions(cas, num, form) {
     const right = `${cas}.${num}`;
     const readings = form ? uniq(M.analyse(form).filter((r) => r.cas && r.cas !== "voc").map((r) => `${r.cas}.${r.num}`)) : [];
-    const all = ["nom", "gen", "dat", "acc", "abl"].flatMap((c) => ["enk", "mv"].map((n) => `${c}.${n}`));
+    const all = ["nom", "acc", "gen", "dat", "abl"].flatMap((c) => ["enk", "mv"].map((n) => `${c}.${n}`));
     const d = uniq(readings.filter((x) => x !== right).concat(shuffle(all.filter((x) => x !== right)))).slice(0, 3);
     return shuffle([right].concat(d)).map((k) => ({ label: `${M.CASE_LABEL[k.split(".")[0]]} ${k.split(".")[1]}.`, value: k }));
   }
@@ -61,10 +61,10 @@
       bEls[k] = d;
       area.append(d);
     });
-    tiles.forEach((b, i) => b.addEventListener("dblclick", () => { delete placed[i]; pool.append(b); }));
+    tiles.forEach((b, i) => b.addEventListener("dblclick", () => { delete placed[i]; pool.append(b); f.setPrimary("Controleer", check, Object.keys(placed).length === words.length); }));
     box.append(el("p", { class: "small muted" }, "Tik op een woord en daarna op het juiste vak."), pool, area);
     const check = () => { if (check.solved) return;
-      const wrong = words.map((w, i) => (placed[i] !== w.k ? i : -1)).filter((i) => i >= 0);
+      const wrong = words.map((w, i) => (placed[i] !== w.k && !(w.alt || []).includes(placed[i]) ? i : -1)).filter((i) => i >= 0);
       if (!wrong.length) { check.solved = true; f.good("Alles staat juist!"); return done(); }
       const i = wrong[0];
       const ex = explain(words[i], placed[i]);
@@ -81,7 +81,7 @@
   function tenseExplain(w, put) {
     if (w.k === "geen") return { rule: "R12", line: `${w.w} is geen werkwoord${w.why ? ": " + w.why : ""}.` };
     if (w.k === "perf" || put === "perf") return { rule: "R9", line: `${w.w}: ${w.det || "kijk naar de 2e stamtijd"}. Kaart 2: perfectum = 2e stamtijd + -i, -isti, -it, -imus, -istis, -erunt.` };
-    return { rule: "R10", line: `${w.w}: ${w.det || ""}. Kaart 2: imperfectum -ba-; futurum -b- of -a-/-e-; praesens: stam + uitgang.` };
+    return { rule: "R10", line: `${w.w}${w.det ? ": " + w.det : ""}. Kaart 2: imperfectum -ba-; futurum -b- of -a-/-e-; praesens: stam + uitgang.` };
   }
 
   // ---------------------------------------------------------------------------
@@ -111,7 +111,9 @@
       if (!ss.length) return null;
       const words = [];
       ss.forEach((s) => s.tokens.forEach((t) => {
-        if (t.pv && !t.gloss && t.tijd) words.push({ w: t.t, mac: t.mac, k: t.tijd, det: M.determineVerb(t) });
+        // occidit, incendit: praes. and perf. look the same; both buckets are right.
+        const alt = uniq(M.analyse(t.form || t.t).filter((r) => r.id === t.id && r.tijd && r.tijd !== t.tijd).map((r) => r.tijd));
+        if (t.pv && !t.gloss && t.tijd) words.push({ w: t.t, mac: t.mac, k: t.tijd, alt, det: M.determineVerb(t) });
       }));
       const decoys = ss.flatMap((s) => s.tokens.filter((t) => !t.pv && !t.inf && (t.pos === "voorz" || t.pos === "bijw" || (t.cas && /(t|nt|s|m|tur|bus)$/.test(t.t)))));
       sample(decoys, 2).forEach((t) => words.push({ w: t.t, mac: t.mac, k: "geen", why: t.pos === "voorz" ? `${t.t} is een voorzetsel` : t.cas ? `${t.t} is ${M.CASE_LABEL[t.cas]} ${t.num}. van ${t.lemma}` : `${t.t} is een bijwoord` }));
@@ -196,7 +198,7 @@
     },
     render(f, it) {
       const box = f.stage("Bij welke naamval hoort elke functie?");
-      const rows = it.rows.map(([txt, cas], i) => [String(i), txt, ["nom", "gen", "dat", "acc", "abl", "voc"].map((c) => [c, M.CASE_LABEL[c]])]);
+      const rows = it.rows.map(([txt, cas], i) => [String(i), txt, ["nom", "acc", "gen", "dat", "abl", "voc"].map((c) => [c, M.CASE_LABEL[c]])]);
       f.seg({
         into: box, rows,
         solution: () => Object.fromEntries(it.rows.map(([, c], i) => [String(i), c])),
@@ -265,11 +267,18 @@
   // ---------------------------------------------------------------------------
   // T15 Voornaamwoorden
   // ---------------------------------------------------------------------------
+  // Who can a pronoun point to: the nouns of the sentence; with only one noun also the other
+  // pronouns (Cassandra vera dicit, sed nemo ei credit: Cassandra / nemo), never a one-button question.
+  function refChoices(s, i) {
+    const nouns = uniq(s.tokens.filter((u, j) => j !== i && u.cas && !u.adj && ["subst", "naam"].includes(u.pos)).map((u) => u.t));
+    if (nouns.length >= 2) return nouns;
+    return uniq(nouns.concat(s.tokens.filter((u, j) => j !== i && u.cas && u.pos === "vnw").map((u) => u.t)));
+  }
   reg("T15", {
     name: "Voornaamwoorden",
     keys() {
       const out = VL.seeds.F1.map((_, k) => "F1|" + k).concat(VL.seeds.F2.map((_, k) => "F2|" + k));
-      VL.bank.all().forEach((s) => s.tokens.forEach((t, i) => { if (typeof t.ref === "number") out.push(`ref|${s.id}|${i}`); }));
+      VL.bank.all().forEach((s) => s.tokens.forEach((t, i) => { if (typeof t.ref === "number" && refChoices(s, i).length >= 2) out.push(`ref|${s.id}|${i}`); }));
       return out;
     },
     make(key) {
@@ -287,7 +296,7 @@
         const box = f.stage("Bepaal deze vorm van is, ea, id.", D(rs[0] ? rs[0].mac : form));
         return f.seg({
           into: box,
-          rows: [["cas", "Naamval", ["nom", "gen", "dat", "acc", "abl"].map((c) => [c, M.CASE_LABEL[c]])], ["num", "Getal", [["enk", "enk."], ["mv", "mv."]]], ["genus", "Genus", [["m", "m."], ["v", "v."], ["o", "o."]]]],
+          rows: [["cas", "Naamval", ["nom", "acc", "gen", "dat", "abl"].map((c) => [c, M.CASE_LABEL[c]])], ["num", "Getal", [["enk", "enk."], ["mv", "mv."]]], ["genus", "Genus", [["m", "m."], ["v", "v."], ["o", "o."]]]],
           solution: () => ({ cas: rs[0].cas, num: rs[0].num, genus: rs[0].genus }),
           check(p) {
             const ok = rs.some((r) => r.cas === p.cas && r.num === p.num && r.genus === p.genus);
@@ -316,8 +325,7 @@
       } else {
         const { s, t } = it;
         latHtml = sentenceHtml(s, [it.i]);
-        const nounToks = s.tokens.filter((u, j) => j !== it.i && u.cas && !u.adj && ["subst", "naam"].includes(u.pos));
-        words = uniq(nounToks.map((u) => u.t));
+        words = refChoices(s, it.i);
         correctIdx = words.indexOf(s.tokens[t.ref].t);
         refl = !!t.refl;
         transl = s.nlFull;
@@ -420,6 +428,9 @@
           const prep = toks.find((t) => t.pos === "voorz");
           if (!prep || toks.length < 2 || toks.length > 3) return;
           if (!toks.every((t) => t.pos === "voorz" || t.prep != null || t.adj)) return;
+          if (toks.some((t) => t.gloss)) return; // untaught text words
+          const at = c.src.slice().sort((a, b) => a - b);
+          if (at.some((x, k) => k && x !== at[k - 1] + 1)) return; // not one group in the sentence
           out.push(`${s.id}|${ci}`);
         });
       });
@@ -440,15 +451,18 @@
       const noun = toks.find((t) => t.prep != null);
       const rules = noun && ["in", "sub"].includes(p.lemma) ? ["R5"] : noun && noun.rol === "handelend persoon" ? ["R8"] : [];
       const extra = (c.alt || []).flatMap((a) => a.w.replace(/[,.!]/g, "").split(" "));
-      return { rules, topics: ["woordgroep", "voorzetsels"], la: toks.map((t) => t.t).join(" "), nl: c.w.replace(/[,.!]$/, ""), extra, prep: M.byId(p.id), noun, desc: key };
+      const ctx = s.tokens.map((t, i) => (c.src.includes(i) ? `<b><u>${esc(t.t)}</u></b>` : esc(t.t))).join(" ");
+      return { rules, topics: ["woordgroep", "voorzetsels"], la: toks.map((t) => t.t).join(" "), nl: c.w.replace(/[,.!]$/, ""), extra, prep: M.byId(p.id), noun, ctx, desc: key };
     },
     render(f, it) {
       const words = it.nl.split(" ");
-      let extra = uniq((it.extra || []).filter((w) => w && !words.includes(w)));
-      if (it.prep) extra = extra.concat(Object.values(it.prep.nl).flat().filter((m) => !it.nl.includes(m)).slice(0, 2));
-      extra = uniq(extra).slice(0, 3);
+      // Wrong tiles come only from the known mistakes; other meanings of the preposition (naar / bij,
+      // van / door) can be right in another sentence, so they are never offered as wrong.
+      const low = new Set(words.map((w) => w.toLowerCase()));
+      const extra = uniq((it.extra || []).filter((w) => w && !low.has(w.toLowerCase())), (w) => w.toLowerCase()).slice(0, 3);
       const tiles = shuffle(words.map((w) => ({ w, ok: true })).concat(extra.map((w) => ({ w, ok: false }))));
       const box = f.stage("Vertaal de woordgroep met de tegels.", it.la);
+      if (it.ctx) box.append(el("p", { class: "small muted", style: "text-align:center", html: "In de zin: " + it.ctx }));
       const line = el("div", { class: "answer-line", "data-empty": "Tik op de tegels." });
       const bank = el("div", { class: "tile-bank" });
       box.append(line, bank);
@@ -576,7 +590,8 @@
         const p = passageEl(tx, {
           onTap: (w) => {
             if (got.has(w.dataset.w)) return;
-            if (need.has(w.dataset.w)) { w.classList.add("right"); got.add(w.dataset.w); VL.sound.play("good"); if (got.size === need.size) { f.good("Juist: " + q.answer.join(" ")); f.finish(); } return; }
+            // The word must be on the asked line(s): 'sex' in 'sex comites' (r. 25) is not Scylla's six heads.
+            if (need.has(w.dataset.w) && (!q.lines || q.lines.includes(+w.dataset.line))) { w.classList.add("right"); got.add(w.dataset.w); VL.sound.play("good"); if (got.size === need.size) { f.good("Juist: " + q.answer.join(" ")); f.finish(); } return; }
             w.classList.add("wrong"); setTimeout(() => w.classList.remove("wrong"), 900);
             f.miss(q.rules ? q.rules[0] : "R12", `Tekst '${tx.title}'${q.lines ? ", r. " + q.lines.join(", ") : ""}: lees die regel nog eens. Kleine woorden tellen mee.`, w, "Dat woord is het niet.");
           },
@@ -668,6 +683,8 @@
   function aflParts(e) {
     return (e.afl || "").split(" / ").map((x) => x.trim()).map((x) => { const m = x.match(/^(Fr\.|Ndl\.|Lat\.|Eng\.)\s+(.+)$/); return m ? { lang: m[1], word: m[2].replace(/[()]/g, "").trim() } : null; }).filter(Boolean);
   }
+  const STAMVERWANT = { iactare: "iacere#231" };
+  const FAMILIES = [["rex", "regina", "regnum", "regnare", "regia", "regio"], ["magnus", "maior", "maximus", "maxime", "magis"], ["bonus", "melior", "optimus", "melius"]];
   reg("T21", {
     name: "Afleiding en stamverwant",
     keys(opts) {
@@ -690,9 +707,16 @@
           wrong: () => ({ line }), rightLine: `${D(e.mac)} = ${H.nlStr(e)}` });
       }
       const target = it.lat.word.replace(/[,;].*$/, "");
-      const relEntry = M.candidates(M.plain(target))[0] || null;
+      // iactare < iacere 'werpen' (#231), not iacere 'liggen' (#191): with two candidates, take the one
+      // whose macrons match, else the one the word list names as related (STAMVERWANT).
+      const cands = M.candidates(M.plain(target));
+      const relEntry = cands.find((x) => x.mac === target) || cands.find((x) => STAMVERWANT[e.la] === x.id) || cands[0] || null;
       const right = relEntry ? D(relEntry.mac) : target;
-      const others = H.similar(relEntry || e, 3, (x) => x.la !== e.la && (!relEntry || x.pos === relEntry.pos) && D(x.mac) !== right).map((x) => D(x.mac));
+      // Never offer a true relative as a wrong answer (regnare: rex, regia; maxime: magnus).
+      const named = new Set(aflParts(e).filter((p) => p.lang === "Lat.").flatMap((p) => p.word.split(/,\s*/)).map((w) => M.plain(w)));
+      const fam = FAMILIES.find((g) => g.includes(M.plain(target)) || g.includes(e.la)) || [];
+      const related = (x) => named.has(x.la) || fam.includes(x.la) || x.la.slice(0, 3) === M.plain(target).slice(0, 3) || x.la.slice(0, 3) === e.la.slice(0, 3);
+      const others = H.similar(relEntry || e, 3, (x) => x.la !== e.la && !related(x) && (!relEntry || x.pos === relEntry.pos) && D(x.mac) !== right).map((x) => D(x.mac));
       f.mc({ q: `Welk Latijns woord is stamverwant met ${D(e.mac)} (${H.nlStr(e)})?`, options: shuffle([right].concat(others)).map((x) => ({ label: x, value: x })), correct: right,
         wrong: () => ({ line: `${line}. Stamverwant: ${target}.` }) });
     },

@@ -111,7 +111,7 @@ window.VL.bankSrc = (window.VL.bankSrc || []).concat([
     nl: "Gedurende vele dagen=0,1,2 | streden=7 ~strijden:R10 | de Grieken=3 | vóór de stadsmuren=4,5 | van Troje=6" },
   { id: "c2-12", la: "Achilles Hectorem hasta occidit.",
     tok: "Achilles.nom.enk:O Hector.acc.enk:LV hasta.abl.enk:BWB-middel occidere.3.enk.perf",
-    nl: "Achilles=0 | doodde=3 ~doodt:R9 | Hector=1 ~Hector doodde:R1 | met een lans=2 ~lange:R7" },
+    nl: "Achilles=0 | doodde=3 | Hector=1 ~Hector doodde:R1 | met een lans=2 ~lange:R7" },
   { id: "c2-13", la: "Corpus Hectoris ad patrem eius redditur.",
     tok: "corpus.nom.enk:O Hector.gen.enk:BVB^0 ad pater.acc.enk:BWB-richting is.gen.enk:BVB^3>1 reddere.3.enk.praes.pass",
     nl: "Het lichaam=0 | van Hector=1 | wordt=5 ~geeft:R8 | aan zijn vader=2,3,4 ~aan hun vader:R11 | teruggegeven=5" },
