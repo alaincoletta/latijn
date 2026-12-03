@@ -66,8 +66,8 @@ ok(JSON.stringify(ro) === JSON.stringify(["dat.enk", "gen.enk", "nom.mv"]), `ros
 [
   ["ama-t", "amare", "praes", "actief"], ["mone-t", "monere", "praes", "actief"], ["teg-i-t", "tegere", "praes", "actief"],
   ["audi-t", "audire", "praes", "actief"], ["teg-u-nt", "tegere", "praes", "actief"], ["audi-u-nt", "audire", "praes", "actief"],
-  ["ama-ba-t", "amare", "imperf", "actief"], ["mone-ba-t", "monere", "imperf", "actief"], ["teg-e-ba-t", "tegere", "imperf", "actief"],
-  ["audi-e-ba-t", "audire", "imperf", "actief"], ["ama-b-o", "amare", "fs", "actief"], ["ama-b-i-t", "amare", "fs", "actief"],
+  ["ama-ba-t", "amare", "imperf", "actief"], ["mone-ba-t", "monere", "imperf", "actief"], ["teg-eba-t", "tegere", "imperf", "actief"],
+  ["audi-eba-t", "audire", "imperf", "actief"], ["ama-b-o", "amare", "fs", "actief"], ["ama-b-i-t", "amare", "fs", "actief"],
   ["mone-b-u-nt", "monere", "fs", "actief"], ["teg-a-m", "tegere", "fs", "actief"], ["teg-e-s", "tegere", "fs", "actief"],
   ["teg-e-t", "tegere", "fs", "actief"], ["audi-e-mus", "audire", "fs", "actief"], ["capi-e-nt", "capere", "fs", "actief"],
   ["amav-it", "amare", "perf", "actief"], ["monu-it", "monere", "perf", "actief"], ["tex-it", "tegere", "perf", "actief"],
@@ -75,8 +75,9 @@ ok(JSON.stringify(ro) === JSON.stringify(["dat.enk", "gen.enk", "nom.mv"]), `ros
   ["ama-b-i-tur", "amare", "fs", "passief"], ["teg-u-ntur", "tegere", "praes", "passief"],
   // SPEC section 4 splitting examples
   ["mone-ba-t", "monere", "imperf", "actief"], ["clama-b-i-tur", "clamare", "fs", "passief"], ["mane-b-u-nt", "manere", "fs", "actief"],
-  ["duc-u-ntur", "ducere", "praes", "passief"], ["dormi-a-m", "dormire", "fs", "actief"], ["rapi-e-ba-tis", "rapere", "imperf", "actief"],
-  ["capi-u-ntur", "capere", "praes", "passief"], ["fac-i-t", "facere", "praes", "actief"],
+  ["duc-u-ntur", "ducere", "praes", "passief"], ["dormi-a-m", "dormire", "fs", "actief"], ["rapi-eba-tis", "rapere", "imperf", "actief"],
+  ["capi-u-ntur", "capere", "praes", "passief"], ["faci-t", "facere", "praes", "actief"], ["am-or", "amare", "praes", "passief"], ["teg-or", "tegere", "praes", "passief"],
+  ["ama-b-or", "amare", "fs", "passief"], ["capi-eba-m", "capere", "imperf", "actief"], ["teg-e-ris", "tegere", "praes", "passief"],
 ].forEach(([sp, l, t, v]) => hasSplit(sp, l, t, v));
 // viv-e-t: vivere is not in the lexicon; check with an ad-hoc tegere-type entry.
 const viv = M.conjugate({ pos: "ww", la: "vivere", mac: "vīvere", model: "tegere" }, "fs", "actief");

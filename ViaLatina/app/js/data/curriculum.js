@@ -26,6 +26,10 @@ window.VL = window.VL || {};
       mix: [["T13", 2], ["T12", 6], ["T1", 4, { rules: ["R6", "R7", "R8"] }]] }),
     N("c-vz", "castra", "Voorzetsels", { kind: "grammar", topics: ["voorzetsels"], rules: ["R5"], icon: "➡️",
       mix: [["T14", 4], ["T17", 4], ["T1", 4, { rules: ["R5"] }]] }),
+    N("c-genus", "castra", "Genus: m., v. of o.?", { kind: "grammar", topics: ["genus"], rules: ["R2"], icon: "🎭",
+      mix: [["T23", 6], ["T4", 6]] }),
+    N("c-theorie", "castra", "Theorie uit je grammatica", { kind: "grammar", topics: ["theorie"], rules: [], icon: "📖",
+      mix: [["T20", 12, { topic: "grammatica" }]] }),
     N("c-boss", "castra", "Baas: de Minotaurus", { kind: "boss", boss: { monster: "Minotaurus", icon: "🐂", sentences: { texts: null, src: "toets" } }, rules: ["R1", "R3", "R4"] }),
 
     // ---- Oraculum (Caput 1) ----
