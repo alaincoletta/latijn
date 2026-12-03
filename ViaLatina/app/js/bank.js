@@ -159,7 +159,8 @@
     tokens.forEach((t) => {
       const e = t.id ? M().byId(t.id) : null;
       const adjLike = t.pos === "adj" || (e && e.pos === "vnw" && (e.adjLike || ["aanw"].includes(e.soort)) && t.bij != null);
-      if (adjLike && t.bij != null) t.adj = true;
+      // An NWD keeps its function: step 4 and T12 ask it (Hostes atroces sunt: atroces = NWD).
+      if (adjLike && t.bij != null && t.fn !== "NWD") t.adj = true;
       if (e && (e.la === "se" || e.la === "suus")) t.refl = true;
       if (e && e.la === "is" && t.ref != null) t.refl = false;
     });

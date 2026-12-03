@@ -316,11 +316,18 @@
     };
     const mkIrr = (m) => (m ? { mac: m, form: strip(m), split: null } : null);
 
+    // The perfectum is regular for every verb: perfectumstam + uitgang (grammar sheet: "studeren +
+    // splitsen", amāv-it, cep-it), so fu-it, potu-it, tul-it, redi-ērunt split too. Contracted forms
+    // of ire (īstī, redīstis) have no clean stem and stay whole.
+    const PERF_END = ["ī", "istī", "it", "imus", "istis", "ērunt"];
     if (tijd === "perf") {
-      if (IRREG[e.la] && IRREG[e.la].perf) return IRREG[e.la].perf.map(mkIrr);
+      if (IRREG[e.la] && IRREG[e.la].perf) {
+        const ps = IRREG[e.la].perf[0].slice(0, -1); // iī -> i, rediī -> redi
+        return IRREG[e.la].perf.map((m, k) => (m && m === ps + PERF_END[k] ? mk([ps, PERF_END[k]]) : mkIrr(m)));
+      }
       if (e.model === "onregelmatig" && e.perf) {
         const ps = e.perf.slice(0, -1);
-        return ["ī", "istī", "it", "imus", "istis", "ērunt"].map((x) => mkIrr(ps + x));
+        return PERF_END.map((x) => mk([ps, x]));
       }
       if (e.impers) return [null, null, mk([e.perf.slice(0, -2), "it"]), null, null, null];
       if (!e.perf) return null;
