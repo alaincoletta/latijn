@@ -92,7 +92,7 @@
     keys(opts) {
       const out = ["t3"];
       if (opts.only === "t3") return out;
-      const pool = VL.bank.all().filter((s) => !s.text && s.tokens.some((t) => t.pv) && (!opts.cap || s.cap === opts.cap));
+      const pool = VL.bank.active().filter((s) => !s.text && s.tokens.some((t) => t.pv) && (!opts.cap || s.cap === opts.cap));
       for (let k = 0; k < Math.min(40, pool.length); k++) out.push("bank|" + sample(pool, 3).map((s) => s.id).join(","));
       return out;
     },
@@ -133,7 +133,7 @@
     name: "Naamval en functie",
     keys(opts) {
       const out = opts.klasse || opts.lemmas || opts.texts || opts.rules ? [] : (VL.caseItems || []).map((c) => `${c.s}|${c.i}`);
-      VL.bank.all().forEach((s) => {
+      VL.bank.active().forEach((s) => {
         if (opts.cap && s.cap !== opts.cap) return;
         if (opts.texts ? !opts.texts.includes(s.text) : (s.text && !opts.withTexts)) return;
         s.tokens.forEach((t, i) => {
@@ -220,7 +220,7 @@
     name: "Voorzetsels",
     keys(opts) {
       const out = H.lexPool(opts, (e) => e.pos === "voorz").map((e) => "prep|" + e.id);
-      VL.bank.all().forEach((s) => s.tokens.forEach((t, i) => {
+      VL.bank.active().forEach((s) => s.tokens.forEach((t, i) => {
         if (t.prep != null && ["in", "sub"].includes(s.tokens[t.prep].lemma) && !t.gloss) out.push(`${s.id}|${i}`);
       }));
       return out;
@@ -278,7 +278,7 @@
     name: "Voornaamwoorden",
     keys() {
       const out = VL.seeds.F1.map((_, k) => "F1|" + k).concat(VL.seeds.F2.map((_, k) => "F2|" + k));
-      VL.bank.all().forEach((s) => s.tokens.forEach((t, i) => { if (typeof t.ref === "number" && refChoices(s, i).length >= 2) out.push(`ref|${s.id}|${i}`); }));
+      VL.bank.active().forEach((s) => s.tokens.forEach((t, i) => { if (typeof t.ref === "number" && refChoices(s, i).length >= 2) out.push(`ref|${s.id}|${i}`); }));
       return out;
     },
     make(key) {
@@ -355,7 +355,7 @@
   // ---------------------------------------------------------------------------
   function confusionItems() {
     const out = VL.seeds.C.map(([la, nl]) => ({ la, nl }));
-    VL.lexicon.filter((e) => e.pos === "ww" && e.stamt && e.perf && /^(vincere|vincire|iacere|cedere|caedere|accidere|occidere|tollere|tangere|ferre|referre|reddere|redire)$/.test(e.la))
+    VL.lexicon.filter((e) => e.pos === "ww" && e.stamt && e.perf && H.inScope(e) && /^(vincere|vincire|iacere|cedere|caedere|accidere|occidere|tollere|tangere|ferre|referre|reddere|redire)$/.test(e.la))
       .forEach((e) => out.push({ la: M.strip(e.perf).replace(/i$/, "it"), nl: `hij ${VL.dutch.verb(e, "perf", "actief", 3, "enk", { ovt: true, subject: "" }).trim()} (${e.la})` }));
     return out;
   }
@@ -421,7 +421,7 @@
     name: "Woordgroep",
     keys(opts) {
       const out = VL.woordgroepen.map((_, k) => "wg|" + k);
-      VL.bank.all().forEach((s) => {
+      VL.bank.active().forEach((s) => {
         if (opts.cap && s.cap !== opts.cap) return;
         s.nl.forEach((c, ci) => {
           const toks = c.src.map((i) => s.tokens[i]);
@@ -727,7 +727,8 @@
   // ---------------------------------------------------------------------------
   reg("T22", {
     name: "Verhalend of mededelend",
-    keys() { return VL.perfItems.map((_, k) => String(k)); },
+    // Without Caput 3: no items whose verb is a Caput 3 word (accepi).
+    keys() { return VL.perfItems.map((p, k) => (M.analyse(p.form).some((r) => { const e = M.byId(r.id); return e && !H.inScope(e); }) ? null : String(k))).filter(Boolean); },
     make(key) { const p = VL.perfItems[+key]; return p ? { rules: ["R9"], topics: ["perfectum", "verhalend-mededelend"], p, desc: p.la } : null; },
     render(f, it) {
       const p = it.p;

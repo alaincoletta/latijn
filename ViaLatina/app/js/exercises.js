@@ -17,6 +17,7 @@
     opts = opts || {};
     if (VL.store.state && !VL.store.state.settings.caput3 && /^3\./.test(e.sec) && !opts.ignoreCaput) return false;
     if (opts.secs && !opts.secs.includes(e.sec)) return false;
+    if (opts.maxCap && parseInt(e.sec, 10) > opts.maxCap) return false; // Oraculum nodes: Caput 1 words only
     if (opts.nrMin != null && !(e.nr != null && e.nr >= opts.nrMin)) return false;
     if (opts.nrMax != null && !(e.nr != null && e.nr <= opts.nrMax)) return false;
     if (opts.ids && !opts.ids.includes(e.id)) return false;
@@ -75,7 +76,7 @@
   }
   function similar(e, n, pred) {
     const conf = new Set(confusables(e.la).flatMap((g) => g.words));
-    const cands = LEX().filter((x) => x.id !== e.id && x.la !== e.la && pred(x) && nlStr(x) !== nlStr(e));
+    const cands = LEX().filter((x) => x.id !== e.id && x.la !== e.la && inScope(x) && pred(x) && nlStr(x) !== nlStr(e));
     const scored = cands.map((x) => ({ x, s: (conf.has(x.la) ? 6 : 0) + (x.la.slice(0, 2) === e.la.slice(0, 2) ? 2 : 0) + (x.sec === e.sec ? 1 : 0) + VL.u.rand() * 2 }));
     scored.sort((a, b) => b.s - a.s);
     return scored.slice(0, n).map((z) => z.x);
@@ -313,10 +314,13 @@
         if (opts.rules && !opts.rules.some((r) => s.rules.includes(r))) return false;
         if (opts.topics && !opts.topics.some((t) => s.topics.includes(t))) return false;
         if (opts.cap && s.cap !== opts.cap) return false;
+        if (opts.maxCap && s.cap > opts.maxCap) return false;
         if (opts.secs) {
           const nrs = s.tokens.map((t) => t.lexNr).filter((n) => n != null);
           const secOf = (n) => (M.byNr(n) || {}).sec;
           if (!nrs.some((n) => opts.secs.includes(secOf(n)))) return false;
+          // No sentences from a later Caput (Woorden 1.0 is not a Caput 3 sentence).
+          if (s.cap > Math.max(...opts.secs.map((x) => parseInt(x, 10) || 3))) return false;
         }
         if (opts.maxUnlock && s.unlock > opts.maxUnlock) return false;
         return true;
@@ -509,7 +513,7 @@
     name: "Uitgangenradar",
     keys(opts) {
       const out = [];
-      VL.bank.all().forEach((s) => s.tokens.forEach((t, i) => {
+      VL.bank.active().forEach((s) => s.tokens.forEach((t, i) => {
         if (!t.cas || t.adj || !["subst", "naam"].includes(t.pos) || !t.id) return;
         const e = M.byId(t.id);
         if (!e || !inScope(e, Object.assign({}, opts, { secs: null }))) return;
@@ -591,7 +595,7 @@
     keys(opts) {
       // Not in a table to fill in until the teacher confirms they are taught (see the teacher report):
       // i-stems (urbium, civium), vis, the exceptions dives / vetus / celer and the -ius adjectives.
-      const nouns = lexPool(opts, (e) => e.pos === "subst" && !e.pl && e.gen && !e.istem && !e.sgOnly);
+      const nouns = lexPool(opts, (e) => e.pos === "subst" && !e.pl && (e.gen || e.la === "vis") && !e.istem && !e.sgOnly);
       const adjs = LEX().filter((e) => e.pos === "adj" && !e.pl && !T7_ADJ_SKIP.has(e.la) && inScope(e, { ignoreCaput: false }));
       const out = opts.pair ? [] : nouns.map((e) => e.id);
       if (opts.single) return out;
@@ -678,6 +682,7 @@
       M.TIJDEN.forEach((tijd) => ["actief", "passief"].forEach((vox) => {
         if (vox === "passief" && (!M.canPassive(e) || tijd === "perf")) return;
         if (opts.tijd && tijd !== opts.tijd) return;
+        if ((opts.maxCap === 1 || opts.noPerf) && tijd === "perf") return; // the perfectum comes in Caput 2
         if (opts.vox && vox !== opts.vox) return;
         const rows = M.conjugate(e, tijd, vox);
         if (!rows) return;
