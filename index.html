@@ -242,18 +242,81 @@
     tr { page-break-inside: avoid; }
   }
 </style>
+<link rel="stylesheet" href="assets/looseleaf-lite.css">
+<style>
+  /* Looseleaf look for this page. The block above keeps the layout; this one changes the skin. */
+  body { background: var(--ll-desk); color: var(--ll-ink); }
+  code, .lat-kern, td, .flash-lat { font-family: var(--ll-print); }
+  header { background: var(--ll-desk); color: var(--ll-ink); padding: 26px 20px 22px; }
+  header .container { gap: 18px 28px !important; }
+  header h1 { font-family: var(--ll-hand); font-size: 2.1rem; letter-spacing: 0; }
+  header p { font-family: var(--ll-hand); font-size: 1.05rem; opacity: 1; color: var(--ll-ink-soft); margin-top: 6px; }
+  .ll-notes { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 8px; }
+
+  .toolbar { background: var(--ll-paper); border-bottom: 2px solid var(--ll-ink); box-shadow: 0 3px 0 var(--ll-shadow); }
+  .tab-btn, .toggle-btn, select, .search-input { font-family: var(--ll-hand); color: var(--ll-ink); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); background: var(--ll-paper); }
+  .tab-btn { font-size: 1rem; font-weight: 700; padding: 6px 13px; box-shadow: 2px 2px 0 var(--ll-ink); transition: transform .1s ease, box-shadow .1s ease; }
+  .tab-btn:hover { border-color: var(--ll-ink); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ll-ink); }
+  .tab-btn.active { background: var(--ll-hi); color: var(--ll-ink); border-color: var(--ll-ink); transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ll-ink); }
+  .toggle-btn, select { font-size: .95rem; padding: 6px 11px; }
+  .toggle-btn.on { background: var(--ll-sticky-orange); border-color: var(--ll-ink); color: var(--ll-ink); }
+  .search-input { font-size: 1rem; padding: 7px 12px; }
+  .search-input::placeholder { color: var(--ll-pencil); }
+  .tab-btn:focus-visible, .toggle-btn:focus-visible, select:focus-visible, .search-input:focus-visible { outline: 3px solid var(--ll-ink-you); outline-offset: 2px; }
+
+  .section-card { background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r1); box-shadow: 4px 5px 0 var(--ll-shadow); }
+  .section-card h2 { font-family: var(--ll-hand); font-size: 1.5rem; }
+  .section-card h3 { font-family: var(--ll-hand); font-size: 1.18rem; color: var(--ll-ink); border-bottom: 2px solid var(--ll-pencil-mark); border-radius: 0 0 40% 60% / 0 0 3px 2px; }
+  .count-pill { font-family: var(--ll-hand); font-size: .9rem; background: var(--ll-sticky-green); color: var(--ll-ink); border: 1.5px solid var(--ll-ink); border-radius: var(--ll-r2); }
+  .tip-box { background: var(--ll-sticky-yellow); border-left: 0; border-radius: 2px 3px 12px 3px / 3px 2px 14px 3px; box-shadow: 2px 3px 0 rgba(58, 44, 30, .16), 4px 7px 10px rgba(58, 44, 30, .18); transform: rotate(-.25deg); font-family: var(--ll-hand); font-size: 1rem; }
+
+  th { font-family: var(--ll-hand); font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--ll-ink); background: transparent; border-bottom: 2px solid var(--ll-ink); }
+  td { border-bottom: 1px solid rgba(143, 176, 212, .55); }  /* ruled paper */
+  tr:hover td { background: rgba(248, 220, 76, .22); }
+  .badge { border: 1.5px solid var(--ll-ink); border-radius: var(--ll-r2); font-family: var(--ll-hand); font-size: .85rem; color: var(--ll-ink); }
+  .b-m { background: var(--ll-sticky-blue); color: var(--ll-ink); } .b-v { background: var(--ll-sticky-pink); color: var(--ll-ink); } .b-o { background: var(--ll-sticky-green); color: var(--ll-ink); }
+  .b-mv { background: #dccdf3; color: var(--ll-ink); } .b-acc { background: var(--ll-sticky-orange); color: var(--ll-ink); } .b-abl { background: #cfc6f3; color: var(--ll-ink); } .b-dat { background: #bfe7df; color: var(--ll-ink); }
+  body.hide-vert td.vert-cell, body.hide-mid td.mid-cell { background: repeating-linear-gradient(-45deg, var(--ll-paper-shade) 0 6px, #e2dccf 6px 8px); border-radius: var(--ll-r2); }
+  body.hide-vert td.vert-cell.revealed, body.hide-mid td.mid-cell.revealed { background: rgba(207, 230, 168, .55); }
+  .decl-box { background: var(--ll-card); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); }
+  .decl-box h4 { font-family: var(--ll-hand); font-size: 1.05rem; color: var(--ll-ink); }
+
+  /* the flashcard is an index card: red margin line, blue rules */
+  .flashcard { background: linear-gradient(var(--ll-card) 43px, var(--ll-rule-red) 43px, var(--ll-rule-red) 45px, transparent 45px), repeating-linear-gradient(var(--ll-card) 0 29px, rgba(143, 176, 212, .6) 29px 30px); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 5px 6px 0 var(--ll-shadow); transform: rotate(-.6deg); }
+  .flashcard.flipped { transform: rotate(.4deg); }
+  .flash-answer { border-top: 2px dashed var(--ll-pencil-mark); }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.7rem; }
+    /* phone: the three notes become full-width strips, the tabs one scrolling row */
+    .ll-notes { flex-direction: column; gap: 14px; width: 100%; padding-top: 12px; }
+    .ll-note { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 56px; padding: 14px 40px 12px 16px; }
+    .ll-note b, .ll-note small { white-space: nowrap; }
+    .ll-note .ll-go { bottom: 12px; }
+    .toolbar { position: static; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; padding: 2px 4px 8px 2px; -webkit-overflow-scrolling: touch; }
+    .tab-btn { flex: 0 0 auto; white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tab-btn { transition: none; } .tip-box, .flashcard, .flashcard.flipped, .ll-note { transform: none; } }
+  @media print {
+    body, header, .section-card, .tip-box { background: #fff; box-shadow: none; transform: none; }
+    header h1, header p, .section-card h2, .section-card h3, th { font-family: var(--ll-print); }
+    .ll-hi { background: none; padding: 0; margin: 0; }
+    .section-card { border: 1px solid #ccc; }
+  }
+</style>
 </head>
 <body>
 <header>
   <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
     <div>
-      <h1>Latijn Examen — Woordenschat Overzicht</h1>
+      <h1><span class="ll-hi">Latijn examen</span> woordenschat</h1>
       <p>Caput 1 (Oraculum), Caput 2 (Troia) &amp; Caput 3 t/m 3.3 (Itinera) • Alle 358 woorden + alle extra kaders</p>
     </div>
-    <nav class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a href="ViaLatina/app/" style="background:rgba(255,255,255,0.18);color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:0.86rem;font-weight:600;border:1px solid rgba(255,255,255,0.35);">Via Latina Oefenapp &rarr;</a>
-      <a href="Studieplan/samenvatting.html" style="background:rgba(255,255,255,0.18);color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:0.86rem;font-weight:600;border:1px solid rgba(255,255,255,0.35);">Samenvatting &rarr;</a>
-      <a href="Studieplan/werkboek.html" style="background:rgba(255,255,255,0.18);color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:0.86rem;font-weight:600;border:1px solid rgba(255,255,255,0.35);">Examenwerkboek &rarr;</a>
+    <nav class="no-print ll-notes" aria-label="De andere delen van de bundel">
+      <a class="ll-note ll-yellow ll-tilt-1" href="ViaLatina/app/"><b>🎮 Via Latina</b><small>de oefenapp</small><span class="ll-go" aria-hidden="true">&rarr;</span></a>
+      <a class="ll-note ll-pink ll-tilt-2" href="Studieplan/samenvatting.html"><b>📄 Samenvatting</b><small>om te printen</small><span class="ll-go" aria-hidden="true">&rarr;</span></a>
+      <a class="ll-note ll-blue ll-tilt-3" href="Studieplan/werkboek.html"><b>📝 Werkboek</b><small>oefenen met sleutel</small><span class="ll-go" aria-hidden="true">&rarr;</span></a>
     </nav>
   </div>
 </header>
