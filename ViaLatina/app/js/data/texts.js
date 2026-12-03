@@ -262,7 +262,7 @@ window.VL.culture = [
   {"q": "'Avus ante villam sedet.' Wat is 'ante villam'?", "a": "BWB van plaats: accusatief na een voorzetsel", "w": ["BWB van richting", "LV", "BWB van tijdstip"], "topic": "grammatica"},
   {"q": "'Post tertiam horam venit.' Wat is 'post tertiam horam'?", "a": "BWB van tijdstip: accusatief na een voorzetsel", "w": ["BWB van tijdsduur", "BWB van plaats", "LV"], "topic": "grammatica"},
   {"q": "'Romam eo.' Wat is 'Romam'?", "a": "BWB van richting, zonder voorzetsel", "w": ["LV", "BWB van plaats", "MV"], "topic": "grammatica"},
-  {"q": "Hoe noemt je leerboek de handelend persoon bij een passief gezegde?", "a": "HV: handelend voorwerp", "w": ["MV: meewerkend voorwerp", "LV: lijdend voorwerp", "NWD: naamwoordelijk deel"], "topic": "grammatica"},
+  {"q": "Welke functie heeft 'a servo' in: Amphitheatrum a servo aedificatur?", "a": "BWB van handelend persoon", "w": ["MV: meewerkend voorwerp", "LV: lijdend voorwerp", "BWB van middel"], "topic": "grammatica"},
   {"q": "Wat betekent a/ab bij een actief werkwoord?", "a": "van: BWB van verwijdering", "w": ["door: handelend persoon", "met: begeleiding", "naar: richting"], "topic": "grammatica"},
   {"q": "'Cum iter facio, gaudeo.' Wat is 'cum' hier?", "a": "een voegwoord: wanneer", "w": ["een voorzetsel: met", "een bijwoord: toen", "een voornaamwoord"], "topic": "grammatica"},
   {"q": "Ezelsbruggetje van de leerkracht: datief = …, ablatief = …", "a": "datief = personen, ablatief = dingen", "w": ["datief = dingen, ablatief = personen", "datief = plaats, ablatief = tijd", "datief = onderwerp, ablatief = voorwerp"], "topic": "grammatica"},
