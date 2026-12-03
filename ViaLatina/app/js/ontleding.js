@@ -137,7 +137,10 @@
       st.mistakes.push({ step: stepKey, rule: rule || null });
       VL.sound.play("bad");
       VL.ui.shake(node);
-      showFb("bad", { title: title || "Nog niet juist.", rule, line });
+      // Second miss on the same question: open the most specific reference of the hint.
+      const qk = st.si + "|" + q.textContent;
+      if (st.missQ === qk) st.missN++; else { st.missQ = qk; st.missN = 1; }
+      showFb("bad", { title: title || "Nog niet juist.", rule, line, autoOpen: st.missN >= 2 });
     }
     function good(msg) { VL.sound.play("good"); showFb("good", { title: msg || "Juist!" }); }
     function focus(idxs) { chips.forEach((b, i) => b.classList.toggle("focus", idxs.includes(i))); }
