@@ -29,7 +29,7 @@ def data(page, sid):
 
 
 CASE = {"nom": "nominatief", "gen": "genitief", "dat": "datief", "acc": "accusatief", "abl": "ablatief", "voc": "vocatief"}
-TIJD = {"praes": "praes.", "imperf": "imperf.", "fs": "F.S.", "perf": "perf."}
+TIJD = {"praes": "praes.", "imperf": "imperf.", "fs": "F.S.", "perf": "perf.", "plqperf": "plqperf."}
 
 
 def chip(page, i):
@@ -74,16 +74,17 @@ def drive(page, sid, shots, tag, mistakes=()):
             continue
         if q.startswith("Bepaal"):
             t = T[cur_pv]
-            segs = page.locator(".seg")
-            want = [str(t["pers"]) + ("ste" if t["pers"] == 1 else "de"), t["num"] + ".", TIJD[t["tijd"]]]
+            # Rows in school order: (Vorm) – Wijs – Tijd – Persoon – Getal; find each by its label.
+            seg = lambda lab: page.locator(f'.seg[aria-label="{lab}"]')
+            want = {"Wijs": "ind.", "Tijd": TIJD[t["tijd"]], "Persoon": str(t["pers"]) + ("ste" if t["pers"] == 1 else "de"), "Getal": t["num"] + "."}
             if "s1-tijd" in mistakes:
                 mistakes.remove("s1-tijd")
-                wrong = "praes." if t["tijd"] != "praes" else "imperf."
-                want[2] = wrong
-            for k, w in enumerate(want):
-                segs.nth(k).get_by_role("button", name=w, exact=True).click()
-            if segs.count() > 3:
-                segs.nth(3).get_by_role("button", name=t["vox"], exact=True).click()
+                # imperf. never shares a form with another tense (praes./perf. can: occidit).
+                want["Tijd"] = "imperf." if t["tijd"] != "imperf" else "F.S."
+            if seg("Vorm").count():
+                want["Vorm"] = t["vox"]
+            for lab, w in want.items():
+                seg(lab).get_by_role("button", name=w, exact=True).click()
             page.locator(".actions .btn.primary").click()
             page.wait_for_timeout(300)
             if "Juist" in page.inner_text(".fb") if page.locator(".fb").count() else False:
@@ -106,7 +107,7 @@ def drive(page, sid, shots, tag, mistakes=()):
             page.wait_for_timeout(700)
             continue
         if q.startswith("Stap 3"):
-            pvw = q.split("Wie of wat wordt ")[1].split("?")[0].strip()
+            pvw = q.split("lijdend voorwerp bij ")[1].split(".")[0].split(" / ")[0].strip()
             c = next(t["cl"] for t in T if t["pv"] and t["t"] == pvw)
             need = [i for i, t in enumerate(T) if t["cl"] == c and t["fn"] == "LV" and "LV" not in labels(page, i)]
             if need:

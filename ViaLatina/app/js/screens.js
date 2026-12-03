@@ -31,7 +31,7 @@
         const f = file.files[0];
         if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { try { VL.store.importJson(rd.result); VL.game.applySkin(); VL.ui.toast("Voortgang hersteld!"); location.hash = "#/home"; } catch (e) { VL.ui.toast("Dit bestand kan ik niet lezen."); } };
+        rd.onload = () => VL.sync.confirmLoad(String(rd.result));
         rd.readAsText(f);
       });
       body.append(el("p", { class: "small", style: "text-align:center" }, "Heb je al een back-up? ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, "Importeer je voortgang"), file));
@@ -188,12 +188,15 @@
   // #/kaarten/paren/hl/3, #/kaarten/cultuur/hl/<topic>~<n>, #/kaarten/teksten/t4/hl/23.24,
   // #/kaarten/woorden/49 (or a lexicon id). The highlighted part scrolls into view.
   VL.screens.kaarten = {
-    chrome: () => ({ title: "Kaarten en woordenlijst" }),
+    chrome: () => ({ title: "Kaarten" }),
     render(body, args) {
       const tabs = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"], ["cultuur", "Cultuur"], ["teksten", "Teksten"], ["woorden", "Woordenlijst"], ["bundel", "Om te printen"]];
       const cur = args[0] || "k1";
       const hl = args[1] === "hl" ? args[2] : args[2] === "hl" ? args[3] : null;
-      body.append(el("div", { class: "row", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id }, lab))));
+      const tabRow = el("div", { class: "row kaartentabs", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id, "aria-current": id === cur ? "page" : null }, lab)));
+      body.append(tabRow);
+      // Phone: the tabs are one scrolling row; keep the open tab in view.
+      requestAnimationFrame(() => { const on = tabRow.querySelector("[aria-current]"); if (on && tabRow.scrollWidth > tabRow.clientWidth) tabRow.scrollLeft = on.offsetLeft - tabRow.offsetLeft - 12; });
       const card = el("div", { class: "card cardhtml" });
       body.append(card);
       if (/^k[123]$/.test(cur)) {
@@ -239,6 +242,8 @@
   };
   // Woordenlijst: search, section and a group filter (genus, word class). With a group
   // chosen the words are sorted and headed per klasse or per vervoeging.
+  // Everything on the word's line is searchable: genitive, stamtijden, other forms (atque, neque), derivations.
+  const lexHay = (e) => VL.u.norm([e.la.replace(/#.*$/, ""), e.head, e.genMac, e.perf, e.sup, (e.alts || []).join(" "), e.afl, VL.ex.helpers.nlStr(e)].filter(Boolean).join(" "));
   const LEX_GROUPS = [["", "Alles"], ["m", "Mannelijk"], ["v", "Vrouwelijk"], ["o", "Onzijdig"], ["adj", "Adjectieven"], ["ww", "Werkwoorden"],
     ["vnw", "Voornaamwoorden"], ["voorz", "Voorzetsels"], ["klein", "Bijwoorden en voegwoorden"]];
   const WW_MODEL = { amare: "zoals amare (-are, ~o)", monere: "zoals monere (-ere, ~eo)", tegere: "zoals tegere (-ere, ~o)", audire: "zoals audire (-ire, ~io)", capere: "zoals capere (-ere, ~io)", onregelmatig: "onregelmatig" };
@@ -279,7 +284,7 @@
         b.addEventListener("click", () => { grp = id; draw(); });
         chips.append(b);
       });
-      let rows = VL.lexicon.filter((e) => lexGroupMatch(e, grp) && (!sel.value || e.sec === sel.value) && (!t || VL.u.norm(e.la).includes(t) || VL.u.norm(H.nlStr(e)).includes(t)));
+      let rows = VL.lexicon.filter((e) => lexGroupMatch(e, grp) && (!sel.value || e.sec === sel.value) && (!t || lexHay(e).includes(t)));
       if (grp) {
         rows = rows.slice().sort((a, b) => lexSub(a)[0] - lexSub(b)[0]);
         list.append(el("p", { class: "small muted" }, `${rows.length} woorden`));
@@ -342,7 +347,7 @@
         const f = file.files[0];
         if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { try { VL.store.importJson(rd.result); VL.ui.toast("Voortgang hersteld!"); VL.game.applySkin(); location.hash = "#/home"; } catch (e) { VL.ui.toast("Dit bestand kan ik niet lezen."); } };
+        rd.onload = () => { file.value = ""; VL.sync.confirmLoad(String(rd.result)); };
         rd.readAsText(f);
       });
       body.append(
@@ -352,9 +357,9 @@
           toggle("sound", "Geluid", "Klikjes bij elke knop en korte piepjes bij juist en fout."),
           toggle("caput3", "Caput 3 hoort bij mijn examen", "Zet de regio Itinera en de woorden 3.2 en 3.3 aan of uit.")),
         el("div", { class: "card" }, el("h3", null, "Voortgang"),
-          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Maak een back-up met de knop 💾 bovenaan of hier, en importeer hem op een ander toestel."),
+          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Wissel je van toestel? Bewaar je voortgang in een bestand (knop 💾 bovenaan of hier) en laad dat bestand op het andere toestel. Kom je terug, laad dan hier het nieuwste bestand."),
           el("p", { class: "small muted" }, st.backup && st.backup.at ? `Laatste back-up: ${new Date(st.backup.at).toLocaleDateString("nl-BE", { day: "numeric", month: "long" })}${VL.store.unsaved() ? " (er is nieuwe voortgang)" : ""}.` : "Je hebt nog geen back-up gemaakt."),
-          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Importeer"), file),
+          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Laad een nieuwer bestand"), file),
           el("p"),
           el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Bewaar eerst een back-up als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/welkom"; } }]) }, "Opnieuw beginnen (reset)")),
         el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes")));

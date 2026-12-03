@@ -20,7 +20,7 @@
   const M = () => VL.morph;
 
   const CASE_TAGS = ["nom", "acc", "gen", "dat", "abl", "voc"];
-  const TIJD_TAGS = ["praes", "imperf", "fs", "perf"];
+  const TIJD_TAGS = ["praes", "imperf", "fs", "perf", "plqperf"];
   const POS_TAGS = ["subst", "adj", "ww", "vnw", "bijw", "voegw", "voorz", "naam"];
   const ROL = {
     plaats: "plaats", richting: "richting", tijdstip: "tijdstip", tijdsduur: "tijdsduur", middel: "middel", wijze: "wijze",
@@ -139,6 +139,8 @@
         if (e.pos === "vnw" && !tok.cas && tok.pos === "vnw") tok.pos = "vnw";
       } else {
         tok.lemma = tok.lemmaRaw;
+        // A glossed text word written as its own form (narrabat{vertelde}): no infinitive to show.
+        if (mo.plain(tok.lemmaRaw) === mo.plain(form)) tok.noLemma = true;
         tok.pos = tok.pos || (tok.pers || tok.inf ? "ww" : tok.cas ? "subst" : "anders");
       }
       tok.form = form;
@@ -157,7 +159,8 @@
     tokens.forEach((t) => {
       const e = t.id ? M().byId(t.id) : null;
       const adjLike = t.pos === "adj" || (e && e.pos === "vnw" && (e.adjLike || ["aanw"].includes(e.soort)) && t.bij != null);
-      if (adjLike && t.bij != null) t.adj = true;
+      // An NWD keeps its function: step 4 and T12 ask it (Hostes atroces sunt: atroces = NWD).
+      if (adjLike && t.bij != null && t.fn !== "NWD") t.adj = true;
       if (e && (e.la === "se" || e.la === "suus")) t.refl = true;
       if (e && e.la === "is" && t.ref != null) t.refl = false;
     });
@@ -192,7 +195,9 @@
 
     const lexNrs = tokens.map((t) => t.lexNr).filter((n) => n != null);
     s.unlock = src.unlock != null ? src.unlock : (lexNrs.length ? Math.max(...lexNrs) : 0);
-    s.cap = src.cap || capOf(s.unlock);
+    // Box words (kader, no number) count by their section: gaudium, dolor, imperator are Caput 3.
+    const secCap = Math.max(0, ...tokens.map((t) => { const e = t.id && !t.gloss ? mo.byId(t.id) : null; return e && e.nr == null && /^\d/.test(e.sec || "") ? parseInt(e.sec, 10) : 0; }));
+    s.cap = src.cap || Math.max(capOf(s.unlock), secCap);
     s.tokens = tokens;
     s.nl = nl;
     s.orders = orders;
@@ -287,5 +292,10 @@
   }
   function get(id) { return all().byId.get(id) || null; }
 
-  VL.bank = { expand, all, get, fnLabel, words, parseItem, capOf, joinNl, ROL, FN_OK, reset() { cache = null; } };
+  // The sentences in the learner's scope: without Caput 3 when it is not part of the exam.
+  function active() {
+    const st = VL.store && VL.store.state;
+    return all().filter((s) => !st || st.settings.caput3 || s.cap !== 3);
+  }
+  VL.bank = { expand, all, active, get, fnLabel, words, parseItem, capOf, joinNl, ROL, FN_OK, reset() { cache = null; } };
 })(typeof window !== "undefined" ? window : globalThis);

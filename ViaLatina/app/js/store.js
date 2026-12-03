@@ -105,11 +105,16 @@
       }
       return Promise.resolve(viaLink());
     },
-    importJson(text) {
+    // Reads a back-up file without applying it: { state, exported }. Throws on a file that is not ours.
+    peek(text) {
       const data = JSON.parse(text);
       const st = data && data.state ? data.state : data;
       if (!st || typeof st !== "object" || !("xp" in st) || !("settings" in st)) throw new Error("Dit is geen Via Latina-bestand.");
-      store.state = migrate(st);
+      return { state: migrate(st), exported: (data && data.exported) || null };
+    },
+    importJson(text) {
+      const data = JSON.parse(text);
+      store.state = store.peek(text).state;
       store.state.backup = { at: (data && data.exported) || store.state.backup.at, answers: store.state.stats.answers }; // the imported file is the back-up
       store.save(true);
       if (VL.sound && VL.sound.event) VL.sound.event("saved");

@@ -342,7 +342,7 @@
       if (f && forms && forms.some((x) => plain(x) === f)) td.classList.add("hl-strong");
       return td;
     };
-    const CAS = ["nom", "gen", "dat", "acc", "abl"];
+    const CAS = ["nom", "acc", "gen", "dat", "abl"]; // school order
     if (e.pos === "ww") {
       let t = tijd || "praes", v = vox || "actief";
       let rows = M.conjugate(e, t, v);

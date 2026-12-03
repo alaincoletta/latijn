@@ -14,7 +14,7 @@
   };
   const FN_CLASS = { PV: "pv", O: "o", LV: "lv", NWD: "nwd", BVB: "bvb", MV: "mv", BWB: "bwb", aanspreking: "aansp", BIJST: "bijst" };
   const STEP_OF = { s1: 1, s2: 2, s3: 3, s4: 4, s5: 5, ref: 5, snel: 1, s6: 6, review: 6 };
-  const CASE_OPTS = ["nom", "gen", "dat", "acc", "abl", "voc"];
+  const CASE_OPTS = ["nom", "acc", "gen", "dat", "abl", "voc"]; // school order
 
   const ruleKey = (s) => s.rules.join("+") || "-";
   function modeFor(s) {
@@ -254,11 +254,13 @@
         panel.innerHTML = "";
         const pick = {};
         const rows = [
+          ["tijd", "Tijd", [["praes", "praes."], ["imperf", "imperf."], ["fs", "F.S."], ["perf", "perf."]].concat(pvs.some((k) => T[k].tijd === "plqperf") ? [["plqperf", "plqperf."]] : [])],
           ["pers", "Persoon", [[1, "1ste"], [2, "2de"], [3, "3de"]]],
           ["num", "Getal", [["enk", "enk."], ["mv", "mv."]]],
-          ["tijd", "Tijd", [["praes", "praes."], ["imperf", "imperf."], ["fs", "F.S."], ["perf", "perf."]]],
         ];
-        if (hasPass) rows.push(["vox", "Vorm", [["actief", "actief"], ["passief", "passief"]]]);
+        // School order (grammar sheets): vorm – wijs – tijd – persoon – getal. Wijs is always ind. here.
+        if (hasPass) rows.unshift(["vox", "Vorm", [["actief", "actief"], ["passief", "passief"]]]);
+        rows.splice(hasPass ? 1 : 0, 0, ["wijs", "Wijs", [["ind", "ind."]]]);
         const segs = {};
         rows.forEach(([key, lab, opts]) => {
           const seg = el("div", { class: "seg", role: "group", "aria-label": lab }, el("span", { class: "lab" }, lab));
@@ -277,19 +279,24 @@
         });
         setPrimary("Controleer", check, false);
         st.solve = () => {
-          const want = { pers: t.pers, num: t.num, tijd: t.tijd, vox: t.vox };
+          const want = { pers: t.pers, num: t.num, tijd: t.tijd, vox: t.vox, wijs: "ind" };
           rows.forEach(([k]) => { const bb = segs[k].find((x) => String(x.dataset.v) === String(want[k])); if (bb) bb.click(); });
           check();
         };
         function check() {
-          const want = { pers: t.pers, num: t.num, tijd: t.tijd, vox: t.vox };
-          const wrong = rows.map(([k]) => k).filter((k) => String(pick[k]) !== String(want[k]));
+          const want = { pers: t.pers, num: t.num, tijd: t.tijd, vox: t.vox, wijs: "ind" };
+          const fits = (w) => rows.every(([k]) => String(pick[k]) === String(w[k]));
+          // Without context occidit / incendit / venit are praes. and perf.: both are right (grammar sheet 'goed leren').
+          const macOn = !!(VL.store && VL.store.state && VL.store.state.settings.macrons);
+          const other = t.id && M.analyse(t.form || t.t).find((r) => r.id === t.id && r.tijd && (!macOn || !t.mac || r.mac === t.mac) && fits(Object.assign({ wijs: "ind" }, r)));
+          const wrong = other ? [] : rows.map(([k]) => k).filter((k) => String(pick[k]) !== String(want[k]));
           if (!wrong.length) {
             rows.forEach(([k]) => segs[k].forEach((x) => { if (x.classList.contains("sel")) x.classList.add("right"); }));
             addLabel(i, "PV " + verbDet(t), "pv");
             b.classList.remove("sel");
             left.splice(left.indexOf(i), 1);
-            good(`Juist: ${t.t} = ${M.determineVerb({ vox: t.vox, tijd: t.tijd, pers: t.pers, num: t.num, lemma: t.lemma })}`);
+            const det = M.determineVerb({ vox: t.vox, tijd: t.tijd, pers: t.pers, num: t.num, lemma: t.noLemma ? null : t.lemma });
+            good(`Juist: ${t.t} = ${det}` + (other && !fits(want) ? ` Ook goed: zonder tekst kan het ook ${M.determineVerb(Object.assign({}, other, { lemma: null }))} zijn; de zin bepaalt het.` : ""));
             setPrimary("Controleer", null, false);
             return later(() => (left.length ? ask() : next()), 900);
           }
@@ -362,8 +369,11 @@
         const c = clauseOrder[ci];
         const pv = T[clausePv(c)];
         const need = T.map((t, i) => (t.cl === c && t.fn === "LV" ? i : -1)).filter((i) => i >= 0);
+        // Name every verb of the clause (t2-09: incitatur ... abducit) and ask neutrally: "Wie of wat wordt
+        // sunt?" made no sense for esse or a passive, where there is no LV.
+        const verbs = pvs.filter((k) => T[k].cl === c).map((k) => T[k].t);
         q.innerHTML = "";
-        q.append("Stap 3 · Wie of wat wordt ", el("span", { class: "lat" }, pv.t), "? Tik op het lijdend voorwerp.");
+        q.append("Stap 3 · Zoek het lijdend voorwerp bij ", el("span", { class: "lat" }, verbs.join(" / ")), ". Is er geen? Kies dan Geen LV.");
         panel.innerHTML = "";
         const none = el("button", { class: "btn ghost", type: "button" }, "Geen LV");
         panel.append(none);
@@ -371,8 +381,12 @@
         st.solve = () => { if (need.length) st.onTap(need[0], chips[need[0]]); else none.click(); };
         none.addEventListener("click", () => {
           if (none.disabled) return;
-          if (!need.length) { none.disabled = true; good(`Juist: ${pv.t} heeft geen lijdend voorwerp.`); ci++; st.onTap = null; return later(ask); }
-          miss("s3", "R1", `Er staat een accusatief zonder voorzetsel bij ${pv.t}.`, none, "Er is wel een LV.");
+          if (!need.length) {
+            none.disabled = true;
+            const why = pv.vox === "passief" ? ` (${pv.t} is passief: het onderwerp ondergaat de handeling)` : ["esse", "posse"].includes(pv.lemma) ? ` (${pv.t} is een vorm van ${pv.lemma})` : "";
+            good(`Juist: geen lijdend voorwerp${why}.`); ci++; st.onTap = null; return later(ask);
+          }
+          miss("s3", "R1", `Er staat een accusatief zonder voorzetsel bij ${verbs.join(" / ")}.`, none, "Er is wel een LV.");
         });
         st.onTap = (i, b) => {
           if (need.includes(i)) {
@@ -646,9 +660,12 @@
 
     STEPS.s6 = () => {
       const tiles = [];
+      const key = (w) => VL.u.norm(w);
+      const rightTexts = new Set(s.nl.map((c) => key(c.w)));
       s.nl.forEach((c, ci) => {
         tiles.push({ w: c.w, src: c.src, chunk: ci });
-        (c.alt || []).forEach((a) => tiles.push({ w: a.w, src: c.src, chunk: null, err: a.err }));
+        // A wrong tile that looks exactly like a right one would be a trap nobody can see: leave it out.
+        (c.alt || []).filter((a) => !rightTexts.has(key(a.w))).forEach((a) => tiles.push({ w: a.w, src: c.src, chunk: null, err: a.err }));
       });
       const order = VL.u.shuffle(tiles.map((_, i) => i));
       const placedIdx = [];
@@ -692,7 +709,9 @@
           return miss("s6", tl.err, `'${tl.w}' klopt niet. Haal die tegel weg en kies een betere.`, line, "Bijna!");
         }
         const chunksPlaced = placedIdx.map((ti) => tiles[ti].chunk);
-        const okOrder = chunksPlaced.length === s.nl.length && s.orders.some((o) => o.join() === chunksPlaced.join());
+        // Compare the words, not the tile numbers: t2-04 has three tiles 'noch'; any of them may go first.
+        const said = placedIdx.map((ti) => key(tiles[ti].w)).join("|");
+        const okOrder = chunksPlaced.length === s.nl.length && s.orders.some((o) => o.map((ci) => key(s.nl[ci].w)).join("|") === said);
         if (okOrder) {
           chips.forEach((c) => c.classList.add("ticked"));
           good("Juist vertaald!");

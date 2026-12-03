@@ -128,14 +128,14 @@ window.VL.texts = [
     glosses: { sirenes: "Sirenen", habitabant: "woonden", quae: "die", avis: "vogel", feminae: "vrouw", nautas: "zeeman", nautae: "zeeman", dulcibus: "zoet", carminibus: "lied", carmina: "lied",
       incantant: "betoveren", illiciunt: "lokken", cupiunt: "verlangen", navem: "schip", navis: "schip", naves: "schip", nave: "schip", saxa: "rots", regunt: "sturen", regere: "sturen",
       pereunt: "omkomen", aures: "oor", cera: "was", obturavit: "dichtstoppen", malum: "mast", abierunt: "weggaan", fauces: "zee-engte", rexit: "stuurde", alia: "aan …", parte: "kant",
-      tres: "drie", "in diem": "per dag", aquam: "water", hauriebat: "opslokken", iterum: "opnieuw", respuebat: "uitspuwen", circe: "Circe", antea: "vroeger", monuerat: "had … gewaarschuwd",
+      tres: "driemaal (per dag)", diem: "dag", aquam: "water", hauriebat: "opslokken", iterum: "opnieuw", respuebat: "uitspuwen", circe: "Circe", antea: "vroeger", monuerat: "had …",
       longe: "ver", monstrum: "monster", horridum: "huiveringwekkend", sex: "zes", quod: "dat", devorat: "opslokken", maxima: "zeer groot", remos: "roeispaan", impulerunt: "trekken" },
     sentences: [],
     questions: [
       { kind: "mc", q: "Hoe zagen de Sirenen eruit? (r. 1-2)", answer: "het hoofd van een vrouw en het lichaam van een vogel", options: ["het hoofd van een vrouw en het lichaam van een vogel", "het hoofd van een vogel en het lichaam van een vrouw", "zes hoofden en een slangenlijf", "een vissenstaart en het hoofd van een vrouw"] },
       { kind: "mc", q: "Wat doen de Sirenen? (r. 3-4)", answer: "Ze betoveren de zeelieden met zoete liederen en lokken hen naar het eiland.", options: ["Ze betoveren de zeelieden met zoete liederen en lokken hen naar het eiland.", "Ze slokken driemaal per dag het water op.", "Ze grijpen zes kameraden van het schip.", "Ze waarschuwen Odysseus voor Scylla."] },
       { kind: "mc", q: "Hoe bereidt Odysseus zijn kameraden voor? (r. 9)", answer: "Hij stopt hun oren dicht met was.", options: ["Hij stopt hun oren dicht met was.", "Hij bindt hen vast aan de mast.", "Hij geeft hun wijn.", "Hij laat hen roeien."] },
-      { kind: "mc", q: "Wat doet Odysseus met zichzelf? (r. 10-11)", answer: "Hij laat zich aan de mast binden; ze mogen hem niet losmaken.", options: ["Hij laat zich aan de mast binden; ze mogen hem niet losmaken.", "Hij stopt was in zijn eigen oren.", "Hij springt in de zee.", "Hij verbergt zich in het schip."] },
+      { kind: "mc", q: "Wat doet Odysseus met zichzelf? (r. 10-11)", answer: "Hij bindt zichzelf vast aan de mast; ze mogen hem niet losmaken.", options: ["Hij bindt zichzelf vast aan de mast; ze mogen hem niet losmaken.", "Hij stopt was in zijn eigen oren.", "Hij springt in de zee.", "Hij verbergt zich in het schip."] },
       { kind: "mc", q: "r. 5 eis: naar wie verwijst eis?", answer: "de Sirenen", options: ["de Sirenen", "de zeelieden", "de rotsen", "de kameraden van Odysseus"], rules: ["R11"] },
       { kind: "mc", q: "r. 10 ipsum: naar wie verwijst ipsum?", answer: "Odysseus", options: ["Odysseus", "de mast", "de kameraden", "de Sirenen"], rules: ["R11"] },
       { kind: "mc", q: "r. 11 se: naar wie verwijst se?", answer: "Odysseus", options: ["Odysseus", "de kameraden", "de Sirenen", "Circe"], rules: ["R11"] },
@@ -190,7 +190,7 @@ window.VL.perfItems = [
 
 // T20: culture quiz (bronnen.md, "Cultuur").
 window.VL.culture = [
-  { q: "Wat is de lituus?", a: "de kromstaf van de augur", w: ["de navelsteen van Delphi", "een reinigingsritueel", "een offerdier"], topic: "voorspellen" },
+  { q: "Wat is de lituus?", a: "de kromstaf van de augur (auspex)", w: ["de navelsteen van Delphi", "een reinigingsritueel", "een offerdier"], topic: "voorspellen" },
   { q: "Waaruit leest de augur de wil van de goden af?", a: "uit de vlucht van de vogels", w: ["uit de ingewanden van offerdieren", "uit de sterren", "uit dromen"], topic: "voorspellen" },
   { q: "Wat onderzoekt de haruspex?", a: "de ingewanden van offerdieren", w: ["de vlucht van de vogels", "de Sibyllijnse boeken", "de navelsteen"], topic: "voorspellen" },
   { q: "Wat zijn omina?", a: "voortekens", w: ["offerdieren", "priesters", "schathuizen"], topic: "voorspellen" },
@@ -202,7 +202,7 @@ window.VL.culture = [
   { q: "Welke boeken raadplegen de Romeinen ook?", a: "de Sibyllijnse boeken", w: ["de boeken van Homerus", "de boeken van Cicero", "de wetten van Troje"], topic: "voorspellen" },
   { q: "Waarin geloven de Romeinen ook?", a: "oosterse astrologie", w: ["de Griekse Pythia niet", "geen enkele god", "alleen dromen"], topic: "voorspellen" },
   { q: "In welk land ligt het orakel van Delphi?", a: "Griekenland", w: ["Italië", "Egypte", "Troje"], topic: "voorspellen" },
-  { q: "Wie leest de wil van de goden af uit de vogelvlucht met een lituus?", a: "de augur", w: ["de haruspex", "de Pythia", "de vestaalse maagd"], topic: "voorspellen" },
+  { q: "Wie leest de wil van de goden af uit de vogelvlucht met een lituus?", a: "de augur (of auspex)", w: ["de haruspex", "de Pythia", "de vestaalse maagd"], topic: "voorspellen" },
   { q: "Waarom bracht men offers bij het orakel?", a: "om de goden om raad te vragen over de toekomst", w: ["om de oorlog te winnen zonder soldaten", "om de schathuizen te vullen met graan", "om de Pythia te betalen voor eten"], topic: "voorspellen" },
   { q: "Wat droomt Hecuba?", a: "dat ze een brandende fakkel baart", w: ["dat Troje overstroomt", "dat Paris koning wordt", "dat een wolf haar kind voedt"], topic: "paris" },
   { q: "Wat voorspelt Cassandra?", a: "dat Troje door vlammen vergaat als het kind blijft leven", w: ["dat Paris de mooiste vrouw krijgt", "dat de Grieken naar huis gaan", "dat Hector de oorlog wint"], topic: "paris" },
@@ -262,7 +262,7 @@ window.VL.culture = [
   {"q": "'Avus ante villam sedet.' Wat is 'ante villam'?", "a": "BWB van plaats: accusatief na een voorzetsel", "w": ["BWB van richting", "LV", "BWB van tijdstip"], "topic": "grammatica"},
   {"q": "'Post tertiam horam venit.' Wat is 'post tertiam horam'?", "a": "BWB van tijdstip: accusatief na een voorzetsel", "w": ["BWB van tijdsduur", "BWB van plaats", "LV"], "topic": "grammatica"},
   {"q": "'Romam eo.' Wat is 'Romam'?", "a": "BWB van richting, zonder voorzetsel", "w": ["LV", "BWB van plaats", "MV"], "topic": "grammatica"},
-  {"q": "Hoe noemt je leerboek de handelend persoon bij een passief gezegde?", "a": "HV: handelend voorwerp", "w": ["MV: meewerkend voorwerp", "LV: lijdend voorwerp", "NWD: naamwoordelijk deel"], "topic": "grammatica"},
+  {"q": "Welke functie heeft 'a servo' in: Amphitheatrum a servo aedificatur?", "a": "BWB van handelend persoon", "w": ["MV: meewerkend voorwerp", "LV: lijdend voorwerp", "BWB van middel"], "topic": "grammatica"},
   {"q": "Wat betekent a/ab bij een actief werkwoord?", "a": "van: BWB van verwijdering", "w": ["door: handelend persoon", "met: begeleiding", "naar: richting"], "topic": "grammatica"},
   {"q": "'Cum iter facio, gaudeo.' Wat is 'cum' hier?", "a": "een voegwoord: wanneer", "w": ["een voorzetsel: met", "een bijwoord: toen", "een voornaamwoord"], "topic": "grammatica"},
   {"q": "Ezelsbruggetje van de leerkracht: datief = …, ablatief = …", "a": "datief = personen, ablatief = dingen", "w": ["datief = dingen, ablatief = personen", "datief = plaats, ablatief = tijd", "datief = onderwerp, ablatief = voorwerp"], "topic": "grammatica"},

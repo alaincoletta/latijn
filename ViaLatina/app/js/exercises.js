@@ -17,6 +17,7 @@
     opts = opts || {};
     if (VL.store.state && !VL.store.state.settings.caput3 && /^3\./.test(e.sec) && !opts.ignoreCaput) return false;
     if (opts.secs && !opts.secs.includes(e.sec)) return false;
+    if (opts.maxCap && parseInt(e.sec, 10) > opts.maxCap) return false; // Oraculum nodes: Caput 1 words only
     if (opts.nrMin != null && !(e.nr != null && e.nr >= opts.nrMin)) return false;
     if (opts.nrMax != null && !(e.nr != null && e.nr <= opts.nrMax)) return false;
     if (opts.ids && !opts.ids.includes(e.id)) return false;
@@ -33,15 +34,28 @@
     if (parts.length === 1) return `${parts[0][1].join("; ")} (+ ${parts[0][0]}.)`;
     return parts.map(([c, v]) => `+ ${c}.: ${v.join("; ")}`).join(" · ");
   }
+  // Translations the grammar sheets use next to the word list (IMG_9285-9287).
+  const EXTRA_NL = { se: ["zichzelf"], tuus: ["je"], suus: ["zijn eigen", "haar eigen", "hun eigen"] };
+  // "zegt hij/zij" -> "zegt hij", "zegt zij"; "a / b" -> "a", "b".
+  function slashes(v) {
+    if (/\s\/\s/.test(v)) return v.split(/\s\/\s/).flatMap(slashes);
+    const m = v.match(/(\S+)\/(\S+)/);
+    return m ? [v.replace(m[0], m[1]), v.replace(m[0], m[2])].flatMap(slashes) : [v];
+  }
+  // Accepted Dutch answers. "zo ... mogelijk" stays whole (norm drops the dots), and only nouns
+  // lose their article: alius "een andere" and alter "de andere" must stay apart.
   function nlVariants(e) {
-    const raw = Array.isArray(e.nl) ? e.nl : Object.values(e.nl).flat();
+    const raw = (Array.isArray(e.nl) ? e.nl : Object.values(e.nl).flat()).concat(EXTRA_NL[e.la] || []);
     const out = new Set();
-    raw.forEach((m) => m.split(/[;,/]|\.\.\./).forEach((p) => {
+    const add = (v) => {
+      const n = norm(v);
+      if (!n) return;
+      out.add(n);
+      if (e.pos === "subst") out.add(n.replace(/^(de|het|een) /, ""));
+    };
+    raw.forEach((m) => m.split(/[;,]/).forEach((p) => {
       const base = p.trim();
-      [base, base.replace(/\(([^)]*)\)/g, "$1"), base.replace(/\([^)]*\)/g, "")].forEach((v) => {
-        const n = norm(v).replace(/^(de|het|een) /, "").trim();
-        if (n) out.add(n);
-      });
+      [base, base.replace(/\(([^)]*)\)/g, "$1"), base.replace(/\([^)]*\)/g, "")].forEach((v) => slashes(v).forEach(add));
     }));
     return out;
   }
@@ -62,7 +76,7 @@
   }
   function similar(e, n, pred) {
     const conf = new Set(confusables(e.la).flatMap((g) => g.words));
-    const cands = LEX().filter((x) => x.id !== e.id && x.la !== e.la && pred(x) && nlStr(x) !== nlStr(e));
+    const cands = LEX().filter((x) => x.id !== e.id && x.la !== e.la && inScope(x) && pred(x) && nlStr(x) !== nlStr(e));
     const scored = cands.map((x) => ({ x, s: (conf.has(x.la) ? 6 : 0) + (x.la.slice(0, 2) === e.la.slice(0, 2) ? 2 : 0) + (x.sec === e.sec ? 1 : 0) + VL.u.rand() * 2 }));
     scored.sort((a, b) => b.s - a.s);
     return scored.slice(0, n).map((z) => z.x);
@@ -300,10 +314,13 @@
         if (opts.rules && !opts.rules.some((r) => s.rules.includes(r))) return false;
         if (opts.topics && !opts.topics.some((t) => s.topics.includes(t))) return false;
         if (opts.cap && s.cap !== opts.cap) return false;
+        if (opts.maxCap && s.cap > opts.maxCap) return false;
         if (opts.secs) {
           const nrs = s.tokens.map((t) => t.lexNr).filter((n) => n != null);
           const secOf = (n) => (M.byNr(n) || {}).sec;
           if (!nrs.some((n) => opts.secs.includes(secOf(n)))) return false;
+          // No sentences from a later Caput (Woorden 1.0 is not a Caput 3 sentence).
+          if (s.cap > Math.max(...opts.secs.map((x) => parseInt(x, 10) || 3))) return false;
         }
         if (opts.maxUnlock && s.unlock > opts.maxUnlock) return false;
         return true;
@@ -341,14 +358,16 @@
         const q = "Wat betekent dit woord?";
         if (typedMode) {
           const vars = nlVariants(e);
-          return f.typed({ q, lat: D(e.mac), answers: [Array.isArray(e.nl) ? e.nl[0] : nlStr(e)], accept: (v) => vars.has(norm(v).replace(/^(de|het|een) /, "")), placeholder: "Nederlands", wrong: wrongRule, then: followUp });
+          return f.typed({ q, lat: D(e.mac), answers: [Array.isArray(e.nl) ? e.nl[0] : nlStr(e)], accept: (v) => vars.has(norm(v)) || (e.pos === "subst" && vars.has(norm(v).replace(/^(de|het|een) /, ""))), placeholder: "Nederlands", wrong: wrongRule, then: followUp });
         }
         const opts = shuffle([e].concat(similar(e, 3, (x) => x.pos === e.pos && x.nl))).map((x) => ({ label: nlStr(x), value: x.id }));
         return f.mc({ q, lat: D(e.mac), options: opts, correct: e.id, cols: 1, wrong: wrongRule, then: followUp });
       }
       const q = `Hoe zeg je '${nlStr(e)}' in het Latijn?`;
       if (typedMode) {
-        return f.typed({ q, answers: [e.la].concat(e.alts || []), placeholder: "Latijn", wrong: wrongRule, then: followUp });
+        // Same Dutch prompt, other word (want: enim / nam; maar: at / sed): both are right.
+        const same = LEX().filter((x) => x.nl && nlStr(x) === nlStr(e)).flatMap((x) => [x.la.replace(/#.*$/, "")].concat(x.alts || []));
+        return f.typed({ q, answers: uniq([e.la].concat(e.alts || [], same)), placeholder: "Latijn", wrong: wrongRule, then: followUp });
       }
       const opts = shuffle([e].concat(similar(e, 3, (x) => x.pos === e.pos && x.nl))).map((x) => ({ label: D(x.mac), value: x.id }));
       return f.mc({ q, options: opts, correct: e.id, wrong: wrongRule, then: followUp });
@@ -374,7 +393,7 @@
       const inf = M.strip(e.mac);
       const reg1 = inf.replace(/(are|ere|ire)$/, "") + "avi, " + inf.replace(/(are|ere|ire)$/, "") + "atum";
       const opts = shuffle([right].concat(sample(uniq(others.concat([reg1])).filter((x) => x !== right), 3))).map((x) => ({ label: x, value: x }));
-      return f.mc({ q: `Wat zijn de stamtijden van ${D(e.mac)}? (perfectum, supinum)`, options: opts, correct: right, wrong: () => ({ rule: "R9", line }), cols: 1 });
+      return f.mc({ q: `Wat zijn de stamtijden van ${D(e.mac)}? (perfectum, participium perfectum)`, options: opts, correct: right, wrong: () => ({ rule: "R9", line }), cols: 1 });
     }
     if (e.pos === "adj" && !e.pl) {
       const right = e.klasse === 1 ? "1e klasse (zoals bonus, -a, -um)" : "2e klasse (zoals fortis, -e)";
@@ -410,12 +429,15 @@
       const form = D(it.which === "perf" ? e.perf : e.sup);
       const line = lexLine(e);
       const q = `Van welk werkwoord is dit de ${it.which === "perf" ? "2e" : "3e"} stamtijd?`;
+      // tentum is the 3rd stamtijd of tenere and of tendere: never offer the twin as wrong.
+      const part = (x) => M.plain((it.which === "perf" ? x.perf : x.sup) || "");
+      const twins = LEX().filter((x) => x.pos === "ww" && x.id !== e.id && x.stamt && part(x) && part(x) === part(e));
       const meaning = () => {
         const opts = shuffle([e].concat(similar(e, 3, (x) => x.pos === "ww"))).map((x) => ({ label: nlStr(x), value: x.id }));
         f.mc({ q: `Wat betekent ${D(e.mac)}?`, options: opts, correct: e.id, cols: 1, wrong: () => ({ rule: "R9", line }) });
       };
-      if (wordBox(e.id) >= 2) return f.typed({ q: q + " Typ de infinitief.", lat: form, answers: [e.la], placeholder: "infinitief", wrong: () => ({ rule: "R9", line }), then: meaning });
-      const opts = shuffle([e].concat(similar(e, 3, (x) => x.pos === "ww" && x.la !== e.la))).map((x) => ({ label: D(x.mac), value: x.id }));
+      if (wordBox(e.id) >= 2) return f.typed({ q: q + " Typ de infinitief.", lat: form, answers: [e.la].concat(twins.map((x) => x.la)), placeholder: "infinitief", wrong: () => ({ rule: "R9", line }), then: meaning });
+      const opts = shuffle([e].concat(similar(e, 3, (x) => x.pos === "ww" && x.la !== e.la && !twins.includes(x)))).map((x) => ({ label: D(x.mac), value: x.id }));
       f.mc({ q, lat: form, options: opts, correct: e.id, wrong: () => ({ rule: "R9", line }), then: meaning });
     },
   });
@@ -469,11 +491,13 @@
       const e = it.e;
       const mac = it.rs[0].mac;
       const why = `${D(mac)} = ${uniq(it.rs.map(readingLabel)).join(" / ")} van ${D(e.head || e.mac)}.`;
-      const end = e.klasse && e.pos !== "ww" ? TE.ending(e.klasse, it.form) : null;
+      const end = e.klasse && e.pos !== "ww" ? TE.ending(e.klasse, it.form, { entry: e }) : null;
+      // servo, amicis, vincit: the form also belongs to another word; that word is right too.
+      const owners = LEX().filter((x) => x.id !== e.id && M.analyse(it.form).some((r) => r.id === x.id));
       const line = why + (end ? ` Kaart 1: -${end.end} = ${end.meaning}` : e.pos === "ww" ? " " + TE.verbLine(Object.assign({ t: it.form, form: it.form, lemma: e.la, id: e.id }, it.rs[0])) : "");
       const q = "Wat is het grondwoord (de vorm uit de woordenlijst)?";
-      if (wordBox(e.id) >= 3) return f.typed({ q, lat: D(mac), answers: [e.la], wrong: () => ({ rule: it.rules[0], line }), rightLine: why });
-      const opts = shuffle([e].concat(similar(e, 3, (x) => ["subst", "adj", "ww"].includes(x.pos)))).map((x) => ({ label: D(x.mac), value: x.id }));
+      if (wordBox(e.id) >= 3) return f.typed({ q, lat: D(mac), answers: [e.la].concat(owners.map((x) => x.la.replace(/#.*$/, ""))), wrong: () => ({ rule: it.rules[0], line }), rightLine: why });
+      const opts = shuffle([e].concat(similar(e, 3, (x) => ["subst", "adj", "ww"].includes(x.pos) && !owners.includes(x)))).map((x) => ({ label: D(x.mac), value: x.id }));
       f.mc({ q, lat: D(mac), options: opts, correct: e.id, wrong: () => ({ rule: it.rules[0], line }), rightLine: why });
     },
   });
@@ -481,7 +505,7 @@
   // ---------------------------------------------------------------------------
   // T6 Uitgangenradar
   // ---------------------------------------------------------------------------
-  const CASES5 = ["nom", "gen", "dat", "acc", "abl"];
+  const CASES5 = ["nom", "acc", "gen", "dat", "abl"]; // school order (grammar sheets): nom-acc-gen-dat-abl
   function nounReadings(t) {
     return uniq(M.analyse(t.form).filter((r) => r.id === t.id && r.cas && r.cas !== "voc").map((r) => `${r.cas}.${r.num}`));
   }
@@ -489,7 +513,7 @@
     name: "Uitgangenradar",
     keys(opts) {
       const out = [];
-      VL.bank.all().forEach((s) => s.tokens.forEach((t, i) => {
+      VL.bank.active().forEach((s) => s.tokens.forEach((t, i) => {
         if (!t.cas || t.adj || !["subst", "naam"].includes(t.pos) || !t.id) return;
         const e = M.byId(t.id);
         if (!e || !inScope(e, Object.assign({}, opts, { secs: null }))) return;
@@ -565,11 +589,14 @@
   // ---------------------------------------------------------------------------
   // T7 Verbuigingstabel
   // ---------------------------------------------------------------------------
+  const T7_ADJ_SKIP = new Set(["dives", "vetus", "celer", "solus", "totus", "nullus", "alius", "alter"]);
   reg("T7", {
     name: "Verbuigingstabel",
     keys(opts) {
-      const nouns = lexPool(opts, (e) => e.pos === "subst" && !e.pl && (e.gen || e.la === "vis"));
-      const adjs = LEX().filter((e) => e.pos === "adj" && !e.pl && inScope(e, { ignoreCaput: false }));
+      // Not in a table to fill in until the teacher confirms they are taught (see the teacher report):
+      // i-stems (urbium, civium), vis, the exceptions dives / vetus / celer and the -ius adjectives.
+      const nouns = lexPool(opts, (e) => e.pos === "subst" && !e.pl && (e.gen || e.la === "vis") && !e.istem && !e.sgOnly);
+      const adjs = LEX().filter((e) => e.pos === "adj" && !e.pl && !T7_ADJ_SKIP.has(e.la) && inScope(e, { ignoreCaput: false }));
       const out = opts.pair ? [] : nouns.map((e) => e.id);
       if (opts.single) return out;
       nouns.forEach((n, k) => { const a = adjs[(k * 7) % adjs.length]; if (a) out.push(`${a.id}+${n.id}`); });
@@ -585,13 +612,13 @@
     render(f, it) {
       const { noun, adj } = it;
       const nt = M.decline(noun);
-      const g = noun.genus === "m/v" ? "m" : noun.genus;
-      const at = adj ? M.decline(adj)[g] : null;
+      // m./v. nouns (dies, coniunx): masculine and feminine agreement are both right.
+      const gs = noun.genus === "m/v" ? ["m", "v"] : [noun.genus];
+      const ad = adj ? M.decline(adj) : null;
       const cellForms = (num, c) => {
         const ns = nt[num][c] || [];
         if (!adj) return ns;
-        const as = at[num][c] || [];
-        return as.flatMap((x) => ns.map((y) => `${x} ${y}`));
+        return uniq(gs.flatMap((g) => (ad[g][num][c] || []).flatMap((x) => ns.map((y) => `${x} ${y}`))));
       };
       const box = f.stage(adj ? `Vul de tabel in: ${D(adj.mac)} + ${D(noun.mac)} (${M.GENUS_LABEL[noun.genus]})` : `Vul de tabel in: ${D(noun.head)}`);
       const given = new Set(["enk.nom"].concat(adj ? [] : ["enk.gen"]));
@@ -625,7 +652,7 @@
         tries++;
         const [k, forms] = firstWrong;
         const [num, c] = k.split(".");
-        const end = TE.ending(noun.klasse, M.strip(nt[num][c][0] || ""));
+        const end = TE.ending(noun.klasse, M.strip(nt[num][c][0] || ""), { entry: noun, cas: c, num });
         let line = `Kaart 1: ${D(noun.head)} → ${noun.klasse}e klasse.${end ? ` ${M.CASE_LABEL[c]} ${num}.: -${end.end}.` : ""}`;
         if (tries >= 2) line += ` Juist is bv.: ${D(forms[0])}.`;
         f.miss(adj ? "R2" : null, `${wrong} vak(ken) nog niet juist. ${line}`, tbl, "Bijna.");
@@ -639,12 +666,23 @@
   // ---------------------------------------------------------------------------
   // T8 Determineer and T10 Kies of maak de vorm share verb items
   // ---------------------------------------------------------------------------
+  // Verbs whose 1st/2nd person passive is natural Dutch ("ik word geholpen"); others only in the 3rd person.
+  const PERSON_PASSIVE = new Set(["portare", "rogare", "amare", "monere", "audire", "capere", "ducere", "ferre", "trahere",
+    "rapere", "appellare", "iuvare", "movere", "tenere", "abdere", "cogere", "mittere", "defendere", "videre", "occidere",
+    "vexare", "metuere", "vincere", "invenire", "corripere", "damnare", "vincire", "deserere", "quaerere", "tangere",
+    "conspicere", "interficere", "servare", "relinquere", "tradere", "reperire", "accipere", "recipere", "timere"]);
+  const macOn = () => !!(VL.store && VL.store.state && VL.store.state.settings.macrons);
+  // Every reading of a shown form: with macrons off, occidit is praes. and perf. (and vincit is vincere and vincīre).
+  function verbReadings(r) {
+    return M.analyse(r.form).filter((x) => x.pos === "ww" && x.tijd && (!macOn() || x.mac === r.mac));
+  }
   function verbKeys(opts, needDutch, needSplit) {
     const out = [];
     lexPool(opts, (e) => e.pos === "ww" && !e.defect && !e.impers && (!needDutch || e.nlv)).forEach((e) => {
       M.TIJDEN.forEach((tijd) => ["actief", "passief"].forEach((vox) => {
         if (vox === "passief" && (!M.canPassive(e) || tijd === "perf")) return;
         if (opts.tijd && tijd !== opts.tijd) return;
+        if ((opts.maxCap === 1 || opts.noPerf) && tijd === "perf") return; // the perfectum comes in Caput 2
         if (opts.vox && vox !== opts.vox) return;
         const rows = M.conjugate(e, tijd, vox);
         if (!rows) return;
@@ -652,7 +690,9 @@
           if (!r || r.form.includes(" ")) return;
           if (needSplit && (!r.split || r.split.length < 2)) return;
           const [pers, num] = M.PERSONS[i];
-          if (vox === "passief" && pers !== 3 && VL.u.rand() < 0.6) return;
+          if (vox === "passief" && pers !== 3 && !PERSON_PASSIVE.has(e.la)) return;
+          // T9: skip forms that split two ways (defend-i-t praes. / defend-it perf.).
+          if (needSplit && M.analyse(r.form).some((x) => x.lemma === e.la && x.split && x.split.join("-") !== r.split.join("-"))) return;
           out.push(`${e.id}|${tijd}|${vox}|${pers}|${num}`);
         });
       }));
@@ -694,8 +734,11 @@
         solution: () => ({ vox: it.vox, tijd: it.tijd, pers: it.pers, num: it.num }),
         check(p) {
           const want = { vox: it.vox, tijd: it.tijd, pers: it.pers, num: it.num };
+          const fits = (w) => Object.keys(want).every((k) => String(p[k]) === String(w[k]));
+          const other = verbReadings(it.r).find((x) => x.lemma === it.e.la && fits(x));
+          if (fits(want)) return { ok: true, title: "Juist!" };
+          if (other) return { ok: true, title: "Juist!", line: `Ook goed: zonder tekst is ${it.r.form} zowel ${M.determineVerb(want)} als ${M.determineVerb(other)}.` };
           const wrongKeys = Object.keys(want).filter((k) => String(p[k]) !== String(want[k]));
-          if (!wrongKeys.length) return { ok: true, title: "Juist!" };
           let rule = "R3";
           if (wrongKeys.includes("tijd")) rule = it.tijd === "perf" || p.tijd === "perf" ? "R9" : "R10";
           else if (wrongKeys.includes("vox")) rule = "R8";
@@ -704,7 +747,8 @@
         then: () => {
           const b2 = f.stage("Van welk werkwoord? Typ de infinitief.", D(it.r.mac));
           const nl = VL.dutch.verb(it.e, it.tijd, it.vox, it.pers, it.num);
-          f.typed({ into: b2, answers: [it.e.la], placeholder: "infinitief", wrong: () => ({ line: lexLine(it.e) }), rightLine: `${det}${nl ? ` = ${nl}` : ""}` });
+          const infs = [...new Set([it.e.la].concat(verbReadings(it.r).map((x) => x.lemma.replace(/#.*$/, ""))))];
+          f.typed({ into: b2, answers: infs, placeholder: "infinitief", wrong: () => ({ line: lexLine(it.e) }), rightLine: `${det}${nl ? ` = ${nl}` : ""}` });
         },
       });
     },
@@ -776,12 +820,15 @@
       if (wordBox(it.e.id) >= 3) {
         const box = f.stage(q);
         box.append(lat);
-        return f.typed({ into: box, answers: [it.r.form], placeholder: "Latijnse vorm", wrong: () => rule(null) });
+        // An OVT prompt ("hij beminde") also fits the perfectum (amavit).
+        const perf = it.tijd === "imperf" && it.vox === "actief" && (M.conjugate(it.e, "perf", "actief") || [])[M.PERSONS.findIndex(([p, n]) => p === it.pers && n === it.num)];
+        return f.typed({ into: box, answers: [it.r.form].concat(perf ? [perf.form] : []), placeholder: "Latijnse vorm", wrong: () => rule(null) });
       }
       const cands = [];
       const variants = [
         { tijd: it.tijd, vox: it.vox, pers: it.pers, num: it.num === "enk" ? "mv" : "enk" },
-        ...M.TIJDEN.filter((t) => t !== it.tijd).map((t) => ({ tijd: t, vox: it.vox, pers: it.pers, num: it.num })),
+        // No perfectum next to an OVT prompt: both are right (SPEC: accept OVT and VTT for a perfect).
+        ...M.TIJDEN.filter((t) => t !== it.tijd && !(it.tijd === "imperf" && t === "perf")).map((t) => ({ tijd: t, vox: it.vox, pers: it.pers, num: it.num })),
         { tijd: it.tijd, vox: it.vox === "actief" ? "passief" : "actief", pers: it.pers, num: it.num },
         { tijd: it.tijd, vox: it.vox, pers: it.pers === 3 ? 1 : 3, num: it.num },
       ];

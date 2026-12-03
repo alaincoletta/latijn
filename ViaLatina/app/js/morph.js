@@ -27,7 +27,7 @@
 
   const CASE_LABEL = { nom: "nom.", acc: "acc.", gen: "gen.", dat: "dat.", abl: "abl.", voc: "voc." };
   const CASE_NAME = { nom: "nominatief", acc: "accusatief", gen: "genitief", dat: "datief", abl: "ablatief", voc: "vocatief" };
-  const TIJD_LABEL = { praes: "praes.", imperf: "imperf.", fs: "F.S.", perf: "perf." };
+  const TIJD_LABEL = { praes: "praes.", imperf: "imperf.", fs: "F.S.", perf: "perf.", plqperf: "plqperf." }; // plqperf: only for glossed text words
   const TIJD_NAME = { praes: "praesens", imperf: "imperfectum", fs: "futurum simplex", perf: "perfectum" };
   const PERS_LABEL = { 1: "1ste", 2: "2de", 3: "3de" };
   const GENUS_LABEL = { m: "m.", v: "v.", o: "o.", "m/v": "m./v." };
@@ -80,8 +80,10 @@
       return t;
     }
     if (e.la === "domus") {
-      const sg = [["domus"], ["domum"], ["domūs"], ["domuī", "domō"], ["domō", "domū"], ["domus"]];
-      const pl = [["domūs"], ["domōs", "domūs"], ["domuum", "domōrum"], ["domibus"], ["domibus"], ["domūs"]];
+      // As the textbook teaches it: 3e klasse, with domō (abl. enk.), domōs (acc. mv.) and domōrum (gen. mv.)
+      // borrowed from the 1e klasse.
+      const sg = [["domus"], ["domum"], ["domūs"], ["domuī"], ["domō"], ["domus"]];
+      const pl = [["domūs"], ["domōs"], ["domōrum"], ["domibus"], ["domibus"], ["domūs"]];
       CASES.forEach((c, i) => { set("enk", c, sg[i]); set("mv", c, pl[i]); });
       return t;
     }
@@ -143,7 +145,12 @@
   // Adjectives (and adjective-like pronouns)
   // ---------------------------------------------------------------------------
   function declineAdj(e) {
-    if (e.la === "omnes") return declineAdj(byId("omnis") || Object.assign({}, e, { la: "omnis", mac: "omnis", f: "omnis", n: "omne", pl: false }));
+    if (e.la === "omnes") {
+      // omnēs is the plural of omnis: no singular forms.
+      const t = declineAdj(byId("omnis") || Object.assign({}, e, { la: "omnis", mac: "omnis", f: "omnis", n: "omne", pl: false }));
+      GENERA.forEach((g) => { t[g] = { enk: {}, mv: t[g].mv }; });
+      return t;
+    }
     const out = { m: emptyTable(), v: emptyTable(), o: emptyTable() };
     const put = (gen, num, arr) => CASES.forEach((c, i) => { out[gen][num][c] = arr[i] == null ? [] : Array.isArray(arr[i]) ? arr[i] : [arr[i]]; });
     if (e.klasse === 1 || e.adjLike) {
@@ -309,11 +316,18 @@
     };
     const mkIrr = (m) => (m ? { mac: m, form: strip(m), split: null } : null);
 
+    // The perfectum is regular for every verb: perfectumstam + uitgang (grammar sheet: "studeren +
+    // splitsen", amāv-it, cep-it), so fu-it, potu-it, tul-it, redi-ērunt split too. Contracted forms
+    // of ire (īstī, redīstis) have no clean stem and stay whole.
+    const PERF_END = ["ī", "istī", "it", "imus", "istis", "ērunt"];
     if (tijd === "perf") {
-      if (IRREG[e.la] && IRREG[e.la].perf) return IRREG[e.la].perf.map(mkIrr);
+      if (IRREG[e.la] && IRREG[e.la].perf) {
+        const ps = IRREG[e.la].perf[0].slice(0, -1); // iī -> i, rediī -> redi
+        return IRREG[e.la].perf.map((m, k) => (m && m === ps + PERF_END[k] ? mk([ps, PERF_END[k]]) : mkIrr(m)));
+      }
       if (e.model === "onregelmatig" && e.perf) {
         const ps = e.perf.slice(0, -1);
-        return ["ī", "istī", "it", "imus", "istis", "ērunt"].map((x) => mkIrr(ps + x));
+        return PERF_END.map((x) => mk([ps, x]));
       }
       if (e.impers) return [null, null, mk([e.perf.slice(0, -2), "it"]), null, null, null];
       if (!e.perf) return null;
@@ -334,7 +348,7 @@
       const S1 = e.model === "amare" ? S.slice(0, -1) : s; // am / mone
       if (tijd === "praes") {
         rows = P
-          ? [[S1, "or"], [S, "ris"], [S, "tur"], [S, "mur"], [S, "minī"], [s, "ntur"]]
+          ? [e.shortStem ? null : [S1, "or"], [S, "ris"], [S, "tur"], [S, "mur"], [S, "minī"], [s, "ntur"]] // dare: no *dor
           : [[S1, "ō"], [e.shortStem ? longLast(S) : S, "s"], [s, "t"], [S, "mus"], [S, "tis"], [s, "nt"]];
       } else if (tijd === "imperf") {
         rows = P
@@ -390,6 +404,7 @@
     const base = { id: e.id, nr: e.nr, lemma: e.la, pos: e.pos };
     if (e.pos === "ww") {
       TIJDEN.forEach((tijd) => VOICES.forEach((vox) => {
+        if (vox === "passief" && !canPassive(e)) return; // no *audeor, *dormior, *venior
         const rows = conjugate(e, tijd, vox);
         if (!rows) return;
         rows.forEach((r, i) => {
@@ -437,7 +452,10 @@
   function analyse(form) {
     const idx = formIndex || buildFormIndex();
     const k = plain(String(form).replace(/[.,;:!?'"“”‘’()]/g, ""));
-    const res = (idx.get(k) || []).slice();
+    let res = (idx.get(k) || []).slice();
+    // mēcum, tēcum, sēcum, nōbīscum, vōbīscum: the pronoun in the ablative + cum.
+    const enc = !res.length && k.match(/^(me|te|se|nobis|vobis)cum$/);
+    if (enc) res = (idx.get(enc[1]) || []).filter((r) => r.cas === "abl").map((r) => Object.assign({}, r, { enclitic: "cum" }));
     // Deduplicate identical readings (e.g. is#73 / is#85 share forms; keep both lemmas but not dupes).
     const seen = new Set();
     return res.filter((r) => {
@@ -469,7 +487,7 @@
   // ---------------------------------------------------------------------------
   function determineVerb(r) {
     if (r.inf) return `infinitief praes. (${r.lemma})`;
-    return `${r.vox} ind. ${TIJD_LABEL[r.tijd]} ${PERS_LABEL[r.pers]} p. ${r.num}. (${r.lemma})`;
+    return `${r.vox} ind. ${TIJD_LABEL[r.tijd]} ${PERS_LABEL[r.pers]} p. ${r.num}.` + (r.lemma ? ` (${r.lemma})` : "");
   }
   function caseLabel(r) { return `${CASE_LABEL[r.cas]} ${r.num}.` + (r.genus && r.pos !== "subst" ? ` ${GENUS_LABEL[r.genus]}` : ""); }
   function splitLabel(form) {

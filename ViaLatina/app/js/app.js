@@ -18,6 +18,8 @@
   function chrome(main, r, opts) {
     const st = VL.store.state;
     const top = el("div", { class: "topbar" });
+    // Back to the start page of the bundle (woordenschat, samenvatting, werkboek). Relative, so it works on file:// too.
+    top.append(el("a", { class: "iconbtn home", href: "../../index.html", "aria-label": "Naar de startpagina Latijn", title: "Startpagina: woordenschat, samenvatting en werkboek" }, "🏠"));
     if (opts.back) top.append(el("a", { class: "iconbtn", href: opts.back, "aria-label": "Terug", style: "display:inline-flex;align-items:center;text-decoration:none" }, "←"));
     top.append(el("div", { class: "title" }, opts.title || "Via Latina"));
     if (VL.game) {
@@ -26,8 +28,9 @@
     }
     if (st.profile) {
       // Back-up button, on every screen. The dot shows progress that is not in a back-up yet.
-      const b = el("button", { class: "iconbtn backup" + (VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Bewaar een back-up van je voortgang", title: "Bewaar een back-up" }, "💾");
-      b.addEventListener("click", () => VL.store.download().then((ok) => { if (ok) VL.ui.toast("Back-up bewaard. Bewaar het bestand goed: je kunt het later importeren."); }));
+      // Opens a small menu: save the progress to a file, or load a newer file from another device.
+      const b = el("button", { class: "iconbtn backup" + (VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Voortgang bewaren of laden", title: "Voortgang bewaren of laden" }, "💾");
+      b.addEventListener("click", () => VL.sync.menu());
       top.append(b);
     }
     main.append(top);
@@ -51,6 +54,7 @@
     const screen = VL.screens[r.name] || VL.screens.home || VL.screens.debug;
     const body = el("div", { class: "screen" });
     const opts = (screen.chrome && screen.chrome(r.args)) || {};
+    document.body.dataset.screen = VL.screens[r.name] ? r.name : "home"; // per-screen skin (Kaarten: looseleaf, as on the start page)
     chrome(main, r, opts);
     main.append(body);
     current = screen.render(body, r.args) || null;
