@@ -107,7 +107,7 @@ def drive(page, sid, shots, tag, mistakes=()):
             page.wait_for_timeout(700)
             continue
         if q.startswith("Stap 3"):
-            pvw = q.split("Wie of wat wordt ")[1].split("?")[0].strip()
+            pvw = q.split("lijdend voorwerp bij ")[1].split(".")[0].split(" / ")[0].strip()
             c = next(t["cl"] for t in T if t["pv"] and t["t"] == pvw)
             need = [i for i, t in enumerate(T) if t["cl"] == c and t["fn"] == "LV" and "LV" not in labels(page, i)]
             if need:

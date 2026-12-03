@@ -242,6 +242,8 @@
   };
   // Woordenlijst: search, section and a group filter (genus, word class). With a group
   // chosen the words are sorted and headed per klasse or per vervoeging.
+  // Everything on the word's line is searchable: genitive, stamtijden, other forms (atque, neque), derivations.
+  const lexHay = (e) => VL.u.norm([e.la.replace(/#.*$/, ""), e.head, e.genMac, e.perf, e.sup, (e.alts || []).join(" "), e.afl, VL.ex.helpers.nlStr(e)].filter(Boolean).join(" "));
   const LEX_GROUPS = [["", "Alles"], ["m", "Mannelijk"], ["v", "Vrouwelijk"], ["o", "Onzijdig"], ["adj", "Adjectieven"], ["ww", "Werkwoorden"],
     ["vnw", "Voornaamwoorden"], ["voorz", "Voorzetsels"], ["klein", "Bijwoorden en voegwoorden"]];
   const WW_MODEL = { amare: "zoals amare (-are, ~o)", monere: "zoals monere (-ere, ~eo)", tegere: "zoals tegere (-ere, ~o)", audire: "zoals audire (-ire, ~io)", capere: "zoals capere (-ere, ~io)", onregelmatig: "onregelmatig" };
@@ -282,7 +284,7 @@
         b.addEventListener("click", () => { grp = id; draw(); });
         chips.append(b);
       });
-      let rows = VL.lexicon.filter((e) => lexGroupMatch(e, grp) && (!sel.value || e.sec === sel.value) && (!t || VL.u.norm(e.la).includes(t) || VL.u.norm(H.nlStr(e)).includes(t)));
+      let rows = VL.lexicon.filter((e) => lexGroupMatch(e, grp) && (!sel.value || e.sec === sel.value) && (!t || lexHay(e).includes(t)));
       if (grp) {
         rows = rows.slice().sort((a, b) => lexSub(a)[0] - lexSub(b)[0]);
         list.append(el("p", { class: "small muted" }, `${rows.length} woorden`));

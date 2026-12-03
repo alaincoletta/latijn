@@ -369,8 +369,11 @@
         const c = clauseOrder[ci];
         const pv = T[clausePv(c)];
         const need = T.map((t, i) => (t.cl === c && t.fn === "LV" ? i : -1)).filter((i) => i >= 0);
+        // Name every verb of the clause (t2-09: incitatur ... abducit) and ask neutrally: "Wie of wat wordt
+        // sunt?" made no sense for esse or a passive, where there is no LV.
+        const verbs = pvs.filter((k) => T[k].cl === c).map((k) => T[k].t);
         q.innerHTML = "";
-        q.append("Stap 3 · Wie of wat wordt ", el("span", { class: "lat" }, pv.t), "? Tik op het lijdend voorwerp.");
+        q.append("Stap 3 · Zoek het lijdend voorwerp bij ", el("span", { class: "lat" }, verbs.join(" / ")), ". Is er geen? Kies dan Geen LV.");
         panel.innerHTML = "";
         const none = el("button", { class: "btn ghost", type: "button" }, "Geen LV");
         panel.append(none);
@@ -378,8 +381,12 @@
         st.solve = () => { if (need.length) st.onTap(need[0], chips[need[0]]); else none.click(); };
         none.addEventListener("click", () => {
           if (none.disabled) return;
-          if (!need.length) { none.disabled = true; good(`Juist: ${pv.t} heeft geen lijdend voorwerp.`); ci++; st.onTap = null; return later(ask); }
-          miss("s3", "R1", `Er staat een accusatief zonder voorzetsel bij ${pv.t}.`, none, "Er is wel een LV.");
+          if (!need.length) {
+            none.disabled = true;
+            const why = pv.vox === "passief" ? ` (${pv.t} is passief: het onderwerp ondergaat de handeling)` : ["esse", "posse"].includes(pv.lemma) ? ` (${pv.t} is een vorm van ${pv.lemma})` : "";
+            good(`Juist: geen lijdend voorwerp${why}.`); ci++; st.onTap = null; return later(ask);
+          }
+          miss("s3", "R1", `Er staat een accusatief zonder voorzetsel bij ${verbs.join(" / ")}.`, none, "Er is wel een LV.");
         });
         st.onTap = (i, b) => {
           if (need.includes(i)) {

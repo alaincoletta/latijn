@@ -93,9 +93,17 @@ for (const [la, t] of Object.entries(esseRows)) {
   for (const [tijd, s] of Object.entries(t)) {
     const got = M.conjugate(e, tijd, "actief").map((x) => x.form);
     s.split(" ").forEach((f, i) => ok(got[i] === f, `${la} ${tijd} ${i + 1}: expected ${f}, got ${got[i]}`));
+    if (tijd === "perf") continue; // the perfectum is regular: fu-it, potu-it, i-it (below)
     ok(M.conjugate(e, tijd, "actief").every((x) => x.split === null), `${la} ${tijd}: forms of esse/posse/ire are not split`);
   }
 }
+
+// Perfectum of irregular verbs: perfectumstam + uitgang; contracted forms of ire stay whole.
+[["esse", 2, "fu-it"], ["posse", 5, "potu-erunt"], ["ferre", 2, "tul-it"], ["ire", 2, "i-it"], ["redire", 5, "redi-erunt"]].forEach(([la, k, want]) => {
+  const r = M.conjugate(M.byId(la), "perf", "actief")[k];
+  ok(r.split && r.split.join("-") === want, `${la} perf ${k + 1}: expected ${want}, got ${r.split && r.split.join("-")}`);
+});
+ok(M.conjugate(M.byId("ire"), "perf", "actief")[1].split === null, "isti (contracted) is not split");
 
 // --- Card 3: is, ea, id and the reflexive --------------------------------------------
 const isT = M.decline(M.byId("is#73"));
