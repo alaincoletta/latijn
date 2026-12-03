@@ -47,7 +47,7 @@
 | #7 (1.0) | **fīlius** | fīliī | de zoon | Fr. fils |
 | #8 (1.0) | **locus** | locī | de plaats; de gelegenheid | Ndl. lokaal, locatie |
 | #9 (1.0) | **populus** | populī | het volk | Let op: Ndl. 'het', maar Latijn m.! |
-| #10 (1.0) | **puer** | puerī | de jongen | Ndl. puber |
+| #10 (1.0) | **puer** | puerī | de jongen | Ndl. pueriel |
 | #11 (1.0) | **servus** | servī | de slaaf | Ndl. serveren |
 | #148 (1.4) | ² **campus** | campī | de vlakte | Fr. campagne / Ndl. kamperen |
 | #209 (2.1) | dolus | dolī | de list |  |
@@ -73,7 +73,7 @@
 | #138 (1.2) | ² grex | gregis, m. | de kudde | Uitzondering op -x: mannelijk! |
 | #139 (1.2) | ² pāstor | pāstōris, m. | de herder | Ndl. pastoor / Lat. pāscere |
 | #140 (1.2) | vātēs | vātis, m. | de waarzegger; de dichter |  |
-| #217 (2.1) | **auctor** | auctōris, m. | de dader | Ndl. acteur |
+| #217 (2.1) | **auctor** | auctōris, m. | de dader | Ndl. auteur |
 | #218 (2.1) | ² sacerdōs | sacerdōtis, m. | de priester | Lat. sacer |
 | #317 (2.10) | **rēx** | rēgis, m. | de koning | Koninklijke familie; uitzondering op -x: mannelijk! |
 | #331 (3.2) | **comes** | comitis, m. | de kameraad | Uitzondering op -es: mannelijk! |
@@ -89,16 +89,16 @@
 ### Mannelijk — Uit kaders Woordvorming (`-tor/-sor` en `-or`, 2e klasse `m.`) & Voornaamwoord
 | Kader / Nr. | Grondwoord | Middenkolom | Vertaling | Uitleg |
 | --- | --- | --- | --- | --- |
-| Kader 3.3 | cursor | cursōris, m. | de loper | < currere (persoon die handelt = m.) |
-| Kader 3.3 | **imperātor** | imperātōris, m. | de bevelhebber | < imperāre, ~ō (bevelen; opeisen) |
-| Kader 3.3 | scrīptor | scrīptōris, m. | de schrijver | < scrībere (persoon die handelt = m.) |
-| Kader 3.3 | **victor** | victōris, m. | de overwinnaar | < vincere (persoon die handelt = m.) |
-| Kader 3.3 | **amor** | amōris, m. | de liefde | < amāre (handeling op -or = m.) |
-| Kader 3.3 | **clāmor** | clāmōris, m. | het geroep | < clāmāre (Let op: Ndl. 'het', maar Latijn m.!) |
-| Kader 3.3 | **dolor** | dolōris, m. | de pijn; het verdriet | < dolēre, ~eō (lijden; betreuren) |
-| Kader 3.3 | error | errōris, m. | de dwaling; de vergissing | < errāre (handeling op -or = m.) |
-| Kader 3.3 | **labor** | labōris, m. | het werk; het leed | < labōrāre, ~ō (Let op: Ndl. 'het', maar Latijn m.!) |
-| Kader 3.3 | **timor** | timōris, m. | de angst; de vrees | < timēre, ~eō (vrezen; bang zijn) |
+| Kader 3.2 | cursor | cursōris, m. | de loper | < currere (persoon die handelt = m.) |
+| Kader 3.2 | **imperātor** | imperātōris, m. | de bevelhebber | < imperāre, ~ō (bevelen; opeisen) |
+| Kader 3.2 | scrīptor | scrīptōris, m. | de schrijver | < scrībere (persoon die handelt = m.) |
+| Kader 3.2 | **victor** | victōris, m. | de overwinnaar | < vincere (persoon die handelt = m.) |
+| Kader 3.2 | **amor** | amōris, m. | de liefde | < amāre (handeling op -or = m.) |
+| Kader 3.2 | **clāmor** | clāmōris, m. | het geroep | < clāmāre (Let op: Ndl. 'het', maar Latijn m.!) |
+| Kader 3.2 | **dolor** | dolōris, m. | de pijn; het verdriet | < dolēre, ~eō (lijden; betreuren) |
+| Kader 3.2 | error | errōris, m. | de dwaling; de vergissing | < errāre (handeling op -or = m.) |
+| Kader 3.2 | **labor** | labōris, m. | het werk; het leed | < labōrāre, ~ō (Let op: Ndl. 'het', maar Latijn m.!) |
+| Kader 3.2 | **timor** | timōris, m. | de angst; de vrees | < timēre, ~eō (vrezen; bang zijn) |
 | #88 (1.0) | **nēmō** | nūllīus, m. | niemand | Onbepaald vnw. (mannelijk!) |
 
 ## 1B. Vrouwelijk (`v.`)
@@ -107,7 +107,7 @@
 | Nr. | Grondwoord | Middenkolom | Vertaling | Let op / Afleiding |
 | --- | --- | --- | --- | --- |
 | #2 (1.0) | rosa | rosae | de roos | Verbuigingsmodel v. 1e kl. |
-| #12 (1.0) | **īnsula** | īnsulae | het eiland | Let op: Ndl. 'het', maar Latijn v.! (Eng. island) |
+| #12 (1.0) | **īnsula** | īnsulae | het eiland | Let op: Ndl. 'het', maar Latijn v.! (Eng. isle / Ndl. isoleren) |
 | #13 (1.0) | **puella** | puellae | het meisje | Let op: Ndl. 'het', maar Latijn v.! |
 | #14 (1.0) | **pugna** | pugnae | het gevecht | Let op: Ndl. 'het', maar Latijn v.! |
 | #15 (1.0) | **terra** | terrae | de aarde; het land | Fr. terre |
@@ -209,9 +209,9 @@
 | --- | --- | --- | --- | --- |
 | TIP 1.0 | frīgus | frīgoris, o. | de koude | Op -us, maar ONZIJDIG! |
 | TIP 1.0 | iūs | iūris, o. | het recht | Op -us, maar ONZIJDIG! |
-| Kader 3.3 | aedificium | aedificiī, o. | het gebouw | < aedificāre (resultaat op -ium = o.) |
-| Kader 3.3 | gaudium | gaudiī, o. | de vreugde; de blijdschap | < gaudēre, ~eō (Let op: Ndl. 'de', maar Latijn o.!) |
-| Kader 3.3 | incendium | incendiī, o. | de brand | < incendere (Let op: Ndl. 'de', maar Latijn o.!) |
+| Kader 3.2 | aedificium | aedificiī, o. | het gebouw | < aedificāre (resultaat op -ium = o.) |
+| Kader 3.2 | gaudium | gaudiī, o. | de vreugde; de blijdschap | < gaudēre, ~eō (Let op: Ndl. 'de', maar Latijn o.!) |
+| Kader 3.2 | incendium | incendiī, o. | de brand | < incendere (Let op: Ndl. 'de', maar Latijn o.!) |
 | #89 (1.0) | nihil | nūllīus reī, o. | niets | Onbepaald vnw. (onzijdig!) |
 
 ## 1D. Ezelsbruggetjes & Valkuilen bij Geslacht en Getal
@@ -434,7 +434,7 @@
 | --- | --- | --- | --- | --- |
 | #21 (1.0) | **bonus** | ~a, ~um | goed | Verbuigingsmodel adj. 1e kl. (Fr. bon) |
 | #22 (1.0) | Graecus | ~a, ~um | Grieks |  |
-| #23 (1.0) | īrātus + dat. | ~a, ~um | woedend op | Met datief! (Ndl. irriteren) |
+| #23 (1.0) | īrātus + dat. | ~a, ~um | woedend op | Met datief! (Lat. īra) |
 | #24 (1.0) | **longus** | ~a, ~um | lang | Fr. long |
 | #25 (1.0) | **magnus** | ~a, ~um | groot; belangrijk | Magnum |
 | #26 (1.0) | **medius** | ~a, ~um | middelste; het midden van | Ndl. mediaan |
@@ -465,7 +465,7 @@
 | --- | --- | --- | --- | --- |
 | #56 (1.0) | **fortis** | ~, forte; fortis | dapper; sterk | Verbuigingsmodel adj. 2e kl. (Fr. fort) |
 | #57 (1.0) | atrōx | ~, ~; atrōcis | vreselijk | 1 uitgang in nom. enk. |
-| #58 (1.0) | **ingēns** | ~, ~; ingentis | reusachtig | Eng. giant |
+| #58 (1.0) | **ingēns** | ~, ~; ingentis | reusachtig |  |
 | #59 (1.0) | **sapiēns** | ~, ~; sapientis | wijs; verstandig | Gesubstantiveerd m.: de wijze |
 | #60 (1.0) | **gravis** | ~, grave; gravis | zwaar; ernstig | Fr. grave |
 | #61 (1.0) | **omnis** | ~, omne; omnis | geheel; elk | Omnisport |
@@ -560,8 +560,8 @@
 | #311 (2.7) | ² damnāre, ~ō | — | veroordelen | Eng. damn |
 | #314 (2.10) | appropinquāre, ~ō + dat. | — | naderen | Met datief! (Eng. approach) |
 | #350 (3.3) | **servāre, ~ō** | — | bewaren; redden | Ndl. conserven |
-| Kader 3.3 | imperāre, ~ō | — | bevelen; opeisen | Basiswerkwoord bij imperātor |
-| Kader 3.3 | labōrāre, ~ō | — | werken; lijden | Basiswerkwoord bij labor |
+| Kader 3.2 | imperāre, ~ō | — | bevelen; opeisen | Basiswerkwoord bij imperātor |
+| Kader 3.2 | labōrāre, ~ō | — | werken; lijden | Basiswerkwoord bij labor |
 
 ### 2e vervoeging: `-ēre, ~eō` (model `monēre`)
 | Nr. | Werkwoord | Stamtijden (perf., sup./part.) | Vertaling | Let op / Afleiding |
@@ -584,9 +584,9 @@
 | #278 (2.3) | **vidēre, ~eō** | vīdī, vīsum | zien | Ndl. video, visie |
 | #302 (2.4) | ² **prōvidēre, ~eō** | prōvīdī, prōvīsum | voorzien; zorgen voor | Voorvoegsel prō- (prō + vidēre) |
 | #335 (3.2) | ² dēlēre, ~eō | dēlēvī, dēlētum | vernielen | Eng. delete |
-| Kader 3.3 | dolēre, ~eō | — | lijden; betreuren | Basiswerkwoord bij dolor |
-| Kader 3.3 | **timēre, ~eō** | — | vrezen; bang zijn | Basiswerkwoord bij timor |
-| Kader 3.3 | gaudēre, ~eō | — | blij zijn | Basiswerkwoord bij gaudium |
+| Kader 3.2 | dolēre, ~eō | — | lijden; betreuren | Basiswerkwoord bij dolor |
+| Kader 3.2 | **timēre, ~eō** | — | vrezen; bang zijn | Basiswerkwoord bij timor |
+| Kader 3.2 | gaudēre, ~eō | — | blij zijn | Basiswerkwoord bij gaudium |
 
 ### 3e vervoeging: `-ere, ~ō` (model `tegere`) + onpersoonlijk `accidere`
 | Nr. | Werkwoord | Stamtijden (perf., sup./part.) | Vertaling | Let op / Afleiding |
