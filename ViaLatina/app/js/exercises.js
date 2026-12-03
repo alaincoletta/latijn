@@ -713,7 +713,7 @@
     make(key) { const it = verbItem(key); return it && it.r.split ? it : null; },
     render(f, it) {
       const form = it.r.form;
-      const box = f.stage("Splits de vorm: tik tussen de letters (stam - bindvocaal - tijdkenmerk - uitgang).");
+      const box = f.stage("Splits de vorm: tik tussen de letters (stam - bindklinker - kenletter - uitgang).");
       const want = new Set();
       let pos = 0;
       it.r.split.slice(0, -1).forEach((p) => { pos += p.length; want.add(pos); });

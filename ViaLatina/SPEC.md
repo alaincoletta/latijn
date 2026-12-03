@@ -56,10 +56,11 @@ Use these labels exactly; they are what her teacher writes.
 
 **Determination format:** `actief ind. praes. 3de p. enk. (monere)`. Tense labels: `praes.`, `imperf.`, `F.S.` (futurum simplex), `perf.`. Voice: `actief`, `passief`.
 
-**Splitting** (stam, bindvocaal, tijdkenmerk, uitgang):
+**Splitting** (stam, bindklinker, kenletter, uitgang), as in the textbook pages in `Data/Grammar/`:
 
-- `ama-t`, `mone-ba-t`, `clama-b-i-tur`, `mane-b-u-nt`
-- `teg-i-t`, `duc-u-ntur`, `viv-e-t` (the `e` marks F.S.), `dormi-a-m`, `audi-u-nt`, `rapi-e-ba-tis`, `capi-u-ntur`
+- `ama-t`, `am-or`, `mone-ba-t`, `clama-b-i-tur`, `ama-b-or`, `mane-b-u-nt`
+- `teg-i-t`, `teg-or`, `duc-u-ntur`, `viv-e-t` (the `e` is the kenletter of F.S.), `dormi-a-m`, `audi-u-nt`, `capi-t`, `capi-u-ntur`
+- Imperfectum of tegere, audire, capere: kenletters `-eba-` in one part: `teg-eba-t`, `rapi-eba-tis`
 - Perfect: `amav-it`. Forms of esse and posse are not split.
 
 **Functions:** `O`, `NWD`, `LV`, `MV`, `BVB bij <kern>`, `BWB van plaats | richting | tijdstip | tijdsduur | middel | wijze | oorzaak | begeleiding | verwijdering`, `BWB van handelend persoon`, `aanspreking`.
