@@ -42,7 +42,7 @@
 | --- | --- | --- | --- | --- |
 | #1 (1.0) | avus | avī | de grootvader | Verbuigingsmodel m. 1e kl. |
 | #4 (1.0) | **amīcus** | amīcī | de vriend | Fr. ami |
-| #5 (1.0) | **deus** | deī | de god | Afwijkend mv.: dī, deōs, deōrum, dīs, dīs |
+| #5 (1.0) | **deus** | deī | de god | Afwijkend mv.: dī, deōs, deōrum, dīs, dīs (Fr. dieu) |
 | #6 (1.0) | **dominus** | dominī | de meester | Ndl. domineren |
 | #7 (1.0) | **fīlius** | fīliī | de zoon | Fr. fils |
 | #8 (1.0) | **locus** | locī | de plaats; de gelegenheid | Ndl. lokaal, locatie |
@@ -57,12 +57,12 @@
 | #268 (2.3) | ² **socius** | ~ī | de bondgenoot; de deelgenoot | Ndl. sociaal |
 | #322 (3.2) | ² **numerus** | numerī | het getal; het aantal | Let op: Ndl. 'het', maar Latijn m.! (Ndl. nummer) |
 | #323 (3.2) | **oculus** | oculī | het oog | Let op: Ndl. 'het', maar Latijn m.! (Ndl. oculair) |
-| #344 (3.3) | **equus** | equī | het paard | Let op: Ndl. 'het', maar Latijn m.! |
+| #344 (3.3) | **equus** | equī | het paard | Let op: Ndl. 'het', maar Latijn m.! (Lat. eques) |
 
 ### Mannelijk — 2e klasse (gen. `-is`)
 | Nr. | Grondwoord | Middenkolom | Vertaling | Let op / Afleiding |
 | --- | --- | --- | --- | --- |
-| #34 (1.0) | **dux** | ducis, m. | de leider | Verbuigingsmodel m. 2e kl. (Lat. ducere) |
+| #34 (1.0) | **dux** | ducis, m. | de leider | Verbuigingsmodel m. 2e kl. (Lat. dūcere) |
 | #37 (1.0) | **cīvis** | cīvis, m. | de burger | Ndl. civiel |
 | #38 (1.0) | **frāter** | frātris, m. | de broer | Fr. frère |
 | #39 (1.0) | **homō** | hominis, m. | de mens | Fr. homme |
@@ -109,7 +109,7 @@
 | #2 (1.0) | rosa | rosae | de roos | Verbuigingsmodel v. 1e kl. |
 | #12 (1.0) | **īnsula** | īnsulae | het eiland | Let op: Ndl. 'het', maar Latijn v.! (Eng. isle / Ndl. isoleren) |
 | #13 (1.0) | **puella** | puellae | het meisje | Let op: Ndl. 'het', maar Latijn v.! |
-| #14 (1.0) | **pugna** | pugnae | het gevecht | Let op: Ndl. 'het', maar Latijn v.! |
+| #14 (1.0) | **pugna** | pugnae | het gevecht | Let op: Ndl. 'het', maar Latijn v.! (Lat. pugnāre) |
 | #15 (1.0) | **terra** | terrae | de aarde; het land | Fr. terre |
 | #16 (1.0) | **vīta** | vītae | het leven | Let op: Ndl. 'het', maar Latijn v.! |
 | #136 (1.2) | ² **flamma** | flammae | de vlam | Fr. flamme |
@@ -127,7 +127,7 @@
 | #318 (2.10) | rēgia | rēgiae | het paleis | Koninklijke familie; let op: Ndl. 'het', maar Latijn v.! |
 | #324 (3.2) | **umbra** | umbrae | de schaduw; de schim | Fr. l'ombre / Eng. umbrella |
 | #345 (3.3) | **porta** | portae | de poort | Fr. porte |
-| #346 (3.3) | statua | statuae | het standbeeld | Let op: Ndl. 'het', maar Latijn v.! |
+| #346 (3.3) | statua | statuae | het standbeeld | Let op: Ndl. 'het', maar Latijn v.! (Lat. stāre) |
 
 ### Vrouwelijk — 2e klasse (gen. `-is`)
 | Nr. | Grondwoord | Middenkolom | Vertaling | Let op / Afleiding |
@@ -140,7 +140,7 @@
 | #48 (1.0) | **soror** | sorōris, v. | de zus | Uitzondering op -or: vrouwelijk! (Fr. soeur) |
 | #49 (1.0) | **urbs** | urbis, v. | de stad | Eng. urban |
 | #50 (1.0) | uxor | uxōris, v. | de echtgenote | Uitzondering op -or: vrouwelijk! |
-| #51 (1.0) | **vōx** | vōcis, v. | de stem; het woord | Fr. voix / Eng. voice |
+| #51 (1.0) | **vōx** | vōcis, v. | de stem; het woord | Fr. voix / Eng. voice / Lat. vocāre |
 | #141 (1.2) | famēs | famis, v. | de honger | Fr. faim |
 | #187 (1.7) | fraus | fraudis, v. | het bedrog | Let op: Ndl. 'het', maar Latijn v.! (Ndl. fraude) |
 | #219 (2.1) | ² **condiciō** | condiciōnis, v. | de voorwaarde; de toestand | Ndl. conditie |
@@ -445,7 +445,7 @@
 | #31 (1.0) | **tōtus** | ~a, ~um | geheel | Ndl. totaal |
 | #32 (1.0) | **nūllus** | ~a, ~um; nūllīus | geen | Speciale genitief: nūllīus! (Ndl. nul) |
 | #33 (1.0) | **pulcher** | pulchra, pulchrum | mooi | Op -er (zonder e in v./o.) |
-| #214 (2.1) | **laetus** | ~a, ~um | vrolijk |  |
+| #214 (2.1) | **laetus** | ~a, ~um | vrolijk | Lat. laetitia |
 | #215 (2.1) | maestus | ~a, ~um | treurig |  |
 | #216 (2.1) | **sacer** | sacra, sacrum | heilig; gewijd | Ndl. sacrament |
 | #265 (2.3) | **miser** | misera, miserum | ongelukkig | Behoudt de e! (Ndl. miserie) |
@@ -466,7 +466,7 @@
 | #56 (1.0) | **fortis** | ~, forte; fortis | dapper; sterk | Verbuigingsmodel adj. 2e kl. (Fr. fort) |
 | #57 (1.0) | atrōx | ~, ~; atrōcis | vreselijk | 1 uitgang in nom. enk. |
 | #58 (1.0) | **ingēns** | ~, ~; ingentis | reusachtig |  |
-| #59 (1.0) | **sapiēns** | ~, ~; sapientis | wijs; verstandig | Gesubstantiveerd m.: de wijze |
+| #59 (1.0) | **sapiēns** | ~, ~; sapientis | wijs; verstandig | Gesubstantiveerd m.: de wijze (Lat. sapientia) |
 | #60 (1.0) | **gravis** | ~, grave; gravis | zwaar; ernstig | Fr. grave |
 | #61 (1.0) | **omnis** | ~, omne; omnis | geheel; elk | Omnisport |
 | #62 (1.0) | omnēs | ~, omnia; omnium | alle | Meervoudsvorm (gesubst.: allen / alles) |
@@ -548,7 +548,7 @@
 | #194 (2.0) | **amāre, ~ō** | amāvī, amātum | beminnen; houden van | Model 1e vervoeging (Fr. aimer) |
 | #221 (2.1) | **stāre, ~ō** | stetī, statum | staan; blijven staan | Ndl. statief |
 | #222 (2.1) | errāre, ~ō | — | zwerven; zich vergissen | Eng. error |
-| #223 (2.1) | ² nāvigāre, ~ō | — | varen | Ndl. navigeren |
+| #223 (2.1) | ² nāvigāre, ~ō | — | varen | Ndl. navigeren / Lat. nāvis |
 | #235 (2.2) | **appellāre, ~ō** | — | aanspreken; noemen | Fr. appeler |
 | #236 (2.2) | **dare, ~ō** | dedī, datum | geven | Korte a; stamtijden dedī, datum (Ndl. datief) |
 | #237 (2.2) | ² **iuvāre, ~ō** | iūvī, iūtum | helpen |  |
@@ -568,7 +568,7 @@
 | --- | --- | --- | --- | --- |
 | #96 (1.0) | **habēre, ~eō** | — | hebben; beschouwen als | 1p. enk. habeō |
 | #159 (1.4) | ² **augēre, ~eō** | — | doen groeien; vermeerderen | Fr. augmenter |
-| #189 (1.7) | **audēre, ~eō** | — | durven |  |
+| #189 (1.7) | **audēre, ~eō** | — | durven | Lat. audāx |
 | #190 (1.7) | **dēbēre, ~eō** | — | moeten; verschuldigd zijn | Ndl. debet / Eng. debt |
 | #191 (1.7) | **iacēre, ~eō** | — | liggen | Opgelet: iacere, ~iō (#231) = werpen! |
 | #195 (2.0) | **monēre, ~eō** | monuī, monitum | waarschuwen | Model 2e vervoeging |
@@ -615,11 +615,11 @@
 | #280 (2.3) | ² **incendere, ~ō** | incendī, incēnsum | in brand steken | Fr. incendie |
 | #281 (2.3) | **occīdere, ~ō** | occīdī, occīsum | doden | ob + caedere |
 | #282 (2.3) | **petere, ~ō** | petīvī, petītum | gaan naar; vragen | Ndl. petitie |
-| #291 (2.4) | **metuere, ~ō** | metuī, metūtum | vrezen |  |
+| #291 (2.4) | **metuere, ~ō** | metuī, metūtum | vrezen | Lat. metus |
 | #292 (2.4) | **ostendere, ~ō** | ostendī, ostentum | tonen | Ndl. ostentatief |
 | #293 (2.4) | ² **ruere, ~ō** | ruī, rūtum | vooruitstormen; instorten | Ndl. ruïne |
-| #294 (2.4) | vincere, ~ō | vīcī, victum | overwinnen; overtreffen | Opgelet: vincīre, ~iō (#315) = binden; boeien! |
-| #298 (2.4) | ² **compōnere, ~ō** | composuī, compositum | samenplaatsen; opstellen | Voorvoegsel con- (cum + pōnere) |
+| #294 (2.4) | vincere, ~ō | vīcī, victum | overwinnen; overtreffen | Opgelet: vincīre, ~iō (#315) = binden; boeien! (Lat. victor) |
+| #298 (2.4) | ² **compōnere, ~ō** | composuī, compositum | samenplaatsen; opstellen | Voorvoegsel con- (cum + pōnere) (Ndl. compositie) |
 | #299 (2.4) | **cōnsīdere, ~ō** | cōnsēdī, cōnsessum | gaan zitten | Voorvoegsel con- (cum + sedēre) |
 | #303 (2.4) | prōcēdere, ~ō | prōcessī, prōcessum | vooruitgaan | Voorvoegsel prō- (Ndl. processie) |
 | #305 (2.4) | **reddere, ~ō** | reddidī, redditum | teruggeven; maken tot | Voorvoegsel re- (re + dare) |
@@ -654,7 +654,7 @@
 | #201 (2.0) | **facere, ~iō** | fēcī, factum | maken; doen | Fr. faire |
 | #231 (2.1) | **iacere, ~iō** | iēcī, iactum | werpen | Niet verwarren met iacēre, ~eō (#191: liggen)! |
 | #232 (2.1) | **rapere, ~iō** | rapuī, raptum | grijpen; roven |  |
-| #258 (2.2) | **fugere, ~iō** | fūgī, - | (ont)vluchten | Eng. fugitive |
+| #258 (2.2) | **fugere, ~iō** | fūgī, - | (ont)vluchten | Eng. fugitive / Lat. fuga |
 | #301 (2.4) | corripere, ~iō | corripuī, correptum | vastgrijpen; meesleuren | Voorvoegsel cor- (cum + rapere) |
 | #341 (3.2) | cōnspicere, ~iō | cōnspexī, cōnspectum | bekijken; bemerken | Ndl. spieken |
 | #342 (3.2) | **interficere, ~iō** | interfēcī, interfectum | doden |  |
@@ -666,7 +666,7 @@
 | --- | --- | --- | --- | --- |
 | #97 (1.0) | **inquit** | — | zegt hij/zij | Staat meestal midden in directe rede |
 | #202 (2.0) | **esse, sum** | fuī, - | zijn; bestaan | Fr. être |
-| #203 (2.0) | **posse, possum** | potuī, - | kunnen | Fr. pouvoir |
+| #203 (2.0) | **posse, possum** | potuī, - | kunnen | Fr. pouvoir / Lat. potēns |
 | #204 (2.0) | **īre, eō** | iī, itum | gaan |  |
 | #205 (2.0) | **velle, volō** | voluī, - | willen | Fr. vouloir |
 | #206 (2.0) | **nōlle, nōlō** | nōluī, - | niet willen | nōn + velle |
@@ -674,7 +674,7 @@
 | #208 (2.0) | **ferre, ferō** | tulī, lātum | dragen; brengen | Let op stamtijden: tulī, lātum! |
 | #304 (2.4) | prōdesse, ~sum + dat. | prōfuī, - | nuttig zijn | Met datief! Voorvoegsel prō- + esse |
 | #306 (2.4) | **redīre, ~eō** | rediī, reditum | terugkeren | Voorvoegsel re- (re + īre) |
-| #307 (2.4) | **referre, ~ferō** | rettulī, relātum | terugbrengen; rapporteren | Voorvoegsel re- (re + ferre; let op rettulī!) |
+| #307 (2.4) | **referre, ~ferō** | rettulī, relātum | terugbrengen; rapporteren | Voorvoegsel re- (re + ferre; let op rettulī!) (Ndl. relatie) |
 
 ## 4D. Opgelet! Verwarrende paren op het examen
 | Woordenpaar | Vormen / Stamtijden | Betekenisverschil |

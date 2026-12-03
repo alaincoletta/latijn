@@ -1008,13 +1008,13 @@ window.VL.seeds = {
   [
    "fecit",
    "actief ind. perf. 3de p. enk. (facere)",
-   "—",
+   "fec-it",
    "hij maakte / hij heeft gemaakt"
   ],
   [
    "fuit",
    "actief ind. perf. 3de p. enk. (esse)",
-   "—",
+   "fu-it",
    "hij was / hij is geweest"
   ],
   [
@@ -1026,7 +1026,7 @@ window.VL.seeds = {
   [
    "dedistis",
    "actief ind. perf. 2de p. mv. (dare)",
-   "—",
+   "ded-istis",
    "jullie gaven / jullie hebben gegeven"
   ],
   [
@@ -1044,7 +1044,7 @@ window.VL.seeds = {
   [
    "vicerunt",
    "actief ind. perf. 3de p. mv. (vincere)",
-   "—",
+   "vic-erunt",
    "zij overwonnen / zij hebben overwonnen"
   ],
   [
@@ -1080,13 +1080,13 @@ window.VL.seeds = {
   [
    "tulit",
    "actief ind. perf. 3de p. enk. (ferre)",
-   "—",
+   "tul-it",
    "hij droeg / hij heeft gedragen"
   ],
   [
    "redierunt",
    "actief ind. perf. 3de p. mv. (redire)",
-   "—",
+   "redi-erunt",
    "zij keerden terug / zij zijn teruggekeerd"
   ],
   [
@@ -1471,13 +1471,7 @@ window.VL.seeds = {
   "erit",
   "poterant",
   "poterit",
-  "fecit",
-  "fuit",
-  "dedistis",
-  "vicerunt",
-  "eris",
-  "tulit",
-  "redierunt"
+  "eris"
  ],
  "rules": [
   {
