@@ -26,6 +26,7 @@ Latin trainer for a second-year student (see `SPEC.md`). Open `app/index.html` b
 | `uv run --with playwright python tools/qa_screens.py` | All screens, both sizes, Proefexamen, boss, no errors, no network |
 | `node tools/build-sounds.js /path/to/button-sounds` | Rebuilds `app/js/data/sounds/` from a clone of button-sounds (see Geluid) |
 | `uv run --with playwright python tools/qa_sound.py` | Click sounds on `file://`: lazy loading, one click per role, silent with Geluid off |
+| `uv run --with playwright python tools/qa_refs.py` | Hint references: every generated hint line opens its passage with a highlight; panel behaviour and routes |
 
 Run `node tools/validate.js` after every change to the lexicon or the sentence bank.
 
@@ -69,3 +70,26 @@ then rebuild. **Rebuild:** clone button-sounds outside this repository and run
 `node tools/build-sounds.js /path/to/button-sounds`. The script reads the number of pairs from
 `package/src/core/sprite-data.ts`, copies the licence, and stops when the seven files pass
 1.3 MB.
+
+## Verwijzingen in hints
+
+A hint names its source in fixed wording: `Kaart 1: … → 2e klasse; -is = …`, `Kaart 1, stap 2: genitief = …`,
+`Kaart 2: imperfectum …`, `Kaart 3 …`, `Woordenlijst #49` or `Woordenlijst kader 3.3`, `Tekst '…', r. 5`,
+`Cultuur (…)`, `Onthoud`, and the rule chip. `app/js/refs.js` recognises these with one table of
+patterns (`PATTERNS`) and derives the target from the words of the hint: the card, step, ending and
+klasse, case, tense, pronoun form, lexicon number, text and line. The helpers that build the lines
+(`teach.js`, `lexLine`) stay plain strings; `VL.ui.feedback` renders the line through `VL.refs.render`.
+
+Each reference becomes a button (`.refbtn`, `aria-expanded`) that opens one panel under the hint
+(a labelled region, at most 45% of the screen, scrolled clear of the Controleer / Verder bar; Escape,
+a second tap or the next question closes it). The panel shows an excerpt with the target highlighted
+(`.hl`, `.hl-strong`: background and border), and ends with a link to the Kaarten screen at the same
+place: `#/kaarten/k1/hl/<token>`, `#/kaarten/woorden/49`, `#/kaarten/regels/R5`,
+`#/kaarten/teksten/t4/hl/23.24`, `#/kaarten/cultuur/hl/<topic>~<n>`, `#/kaarten/paren/hl/<n>`. The
+cards are parsed from `VL.seeds.cards` and their tables marked (`data-part`) by `VL.refs.cardDom`, so
+the excerpt and the whole card share one highlight function. On the second miss on the same question
+the most specific reference opens by itself. Opening a panel changes no score.
+
+**Add a reference:** add a pattern to `PATTERNS`, resolve it in `resolve()`, and give the new kind a
+panel (`setPanel`), a title and a route. `tools/qa_refs.py` builds every kind of hint line the app
+produces and fails when one has no reference or its panel has no highlight.
