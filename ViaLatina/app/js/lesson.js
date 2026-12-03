@@ -63,6 +63,7 @@
           VL.ui.toast(`+${out.xp} XP${out.hydra === "cut" ? " · Hydra-kop afgehakt!" : ""}`, 1100);
           if (opts.onItem) opts.onItem(item, res, sum);
           idx++;
+          if (opts.stopWhen && opts.stopWhen()) return finish(false);
           next();
         },
       });
@@ -198,6 +199,7 @@
         const all = plan.questions.concat(sentences.map((id) => "T1:" + id));
         runner(inner, {
           ids: all, mode: "stap", noRepeat: true, back: "#/home",
+          stopWhen: () => cut.size === 6, // all heads cut: the fight is over
           onItem(item, res) {
             if (item.type === "T1") (res.cleanSteps || []).forEach((n) => cut.add(n));
             drawHeads();
@@ -208,12 +210,12 @@
             const st = VL.store.state;
             const badge = "boss-" + node.region;
             if (won) { st.xp += 100; st.denarii += 30; if (!st.badges[badge]) { st.badges[badge] = VL.u.today(); sum.badges.push(badge); } }
-            const r = G().finishLesson(Object.assign({}, sum, { nodeId: node.id, k: 0 }));
+            // Only a won fight marks the boss as beaten.
+            const r = G().finishLesson(Object.assign({}, sum, { nodeId: won ? node.id : null, k: 0 }));
             resultScreen(inner, sum, r, { back: "#/home", again: won ? null : "#/boss/" + node.id + "?" + Date.now(), againLabel: "Opnieuw vechten" });
             inner.prepend(VL.ui.feedback(won ? "good" : "info", { title: won ? `${b.monster} is verslagen! +100 XP, +30 denarii.` : `${b.monster} heeft nog ${6 - cut.size} kop(pen). Probeer opnieuw!` }));
           },
         });
-        // Stop early once all heads are cut.
       });
     },
   };

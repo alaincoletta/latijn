@@ -194,7 +194,9 @@
 
     const lexNrs = tokens.map((t) => t.lexNr).filter((n) => n != null);
     s.unlock = src.unlock != null ? src.unlock : (lexNrs.length ? Math.max(...lexNrs) : 0);
-    s.cap = src.cap || capOf(s.unlock);
+    // Box words (kader, no number) count by their section: gaudium, dolor, imperator are Caput 3.
+    const secCap = Math.max(0, ...tokens.map((t) => { const e = t.id && !t.gloss ? mo.byId(t.id) : null; return e && e.nr == null && /^\d/.test(e.sec || "") ? parseInt(e.sec, 10) : 0; }));
+    s.cap = src.cap || Math.max(capOf(s.unlock), secCap);
     s.tokens = tokens;
     s.nl = nl;
     s.orders = orders;
@@ -289,5 +291,10 @@
   }
   function get(id) { return all().byId.get(id) || null; }
 
-  VL.bank = { expand, all, get, fnLabel, words, parseItem, capOf, joinNl, ROL, FN_OK, reset() { cache = null; } };
+  // The sentences in the learner's scope: without Caput 3 when it is not part of the exam.
+  function active() {
+    const st = VL.store && VL.store.state;
+    return all().filter((s) => !st || st.settings.caput3 || s.cap !== 3);
+  }
+  VL.bank = { expand, all, active, get, fnLabel, words, parseItem, capOf, joinNl, ROL, FN_OK, reset() { cache = null; } };
 })(typeof window !== "undefined" ? window : globalThis);
