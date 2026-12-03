@@ -329,10 +329,11 @@
           toggle("sound", "Geluid", "Korte piepjes bij juist en fout."),
           toggle("caput3", "Caput 3 hoort bij mijn examen", "Zet de regio Itinera en de woorden 3.2 en 3.3 aan of uit.")),
         el("div", { class: "card" }, el("h3", null, "Voortgang"),
-          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Maak een kopie om over te zetten naar een ander toestel."),
-          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Exporteer (JSON)"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Importeer"), file),
+          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Maak een back-up met de knop 💾 bovenaan of hier, en importeer hem op een ander toestel."),
+          el("p", { class: "small muted" }, st.backup && st.backup.at ? `Laatste back-up: ${new Date(st.backup.at).toLocaleDateString("nl-BE", { day: "numeric", month: "long" })}${VL.store.unsaved() ? " (er is nieuwe voortgang)" : ""}.` : "Je hebt nog geen back-up gemaakt."),
+          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Importeer"), file),
           el("p"),
-          el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Exporteer eerst als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/welkom"; } }]) }, "Opnieuw beginnen (reset)")),
+          el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Bewaar eerst een back-up als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/welkom"; } }]) }, "Opnieuw beginnen (reset)")),
         el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes")));
     },
   };

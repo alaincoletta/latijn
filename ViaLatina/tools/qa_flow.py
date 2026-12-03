@@ -92,7 +92,7 @@ def main():
         page2.evaluate("location.hash = '#/instellingen'")
         page2.wait_for_timeout(300)
         with page2.expect_download() as dl:
-            page2.get_by_role("button", name="Exporteer (JSON)").click()
+            page2.get_by_role("button", name="Bewaar een back-up", exact=True).click()
         path = pathlib.Path(tempfile.gettempdir()) / "via-latina-export.json"
         dl.value.save_as(str(path))
         exported = json.loads(path.read_text())
