@@ -28,8 +28,9 @@
     }
     if (st.profile) {
       // Back-up button, on every screen. The dot shows progress that is not in a back-up yet.
-      const b = el("button", { class: "iconbtn backup" + (VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Bewaar een back-up van je voortgang", title: "Bewaar een back-up" }, "💾");
-      b.addEventListener("click", () => VL.store.download().then((ok) => { if (ok) VL.ui.toast("Back-up bewaard. Bewaar het bestand goed: je kunt het later importeren."); }));
+      // Opens a small menu: save the progress to a file, or load a newer file from another device.
+      const b = el("button", { class: "iconbtn backup" + (VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Voortgang bewaren of laden", title: "Voortgang bewaren of laden" }, "💾");
+      b.addEventListener("click", () => VL.sync.menu());
       top.append(b);
     }
     main.append(top);
