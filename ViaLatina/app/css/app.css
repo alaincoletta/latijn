@@ -206,6 +206,8 @@ td input.cellin.wrong { border-color: var(--bad); background: var(--bad-l); }
 .shopitem .ico { font-size: 2rem; }
 .lexrow { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .lexrow .h { font-family: var(--lat); font-weight: 700; }
+.gbadge { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.gbadge.g-m { background: #e8f1fb; color: #174ea6; } .gbadge.g-v { background: #fce8f0; color: #9c1d56; } .gbadge.g-o { background: #eaf7ee; color: #196b38; } .gbadge.g-mv { background: #f1e9fb; color: #5b2a9c; }
 .bars .barrow { display: grid; grid-template-columns: 158px 1fr 44px; gap: 8px; align-items: center; margin: 4px 0; font-size: .9rem; }
 .bars .barrow .b { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .bars .barrow .b i { display: block; height: 100%; background: var(--olive); }

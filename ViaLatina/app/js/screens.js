@@ -130,7 +130,7 @@
 
   const TOPIC_NAMES = { klasse1: "1e klasse", klasse2: "2e klasse", klasse3: "3e klasse", congruentie: "congruentie", functies: "functies", voorzetsels: "voorzetsels", voornaamwoorden: "voornaamwoorden",
     signaalwoorden: "signaalwoorden", praes: "praesens", imperf: "imperfectum", fs: "futurum simplex", passief: "passief", "esse-posse": "esse en posse", perf: "perfectum", stamtijden: "stamtijden",
-    "verhalend-mededelend": "verhalend of mededelend", reflexief: "reflexief", "vis-vir": "vis en vir", "cultuur-voorspellen": "cultuur: voorspellen", t1: "tekst De Paride 1", t1b: "tekst De Paride 2", t3: "tekst De equo Troiano", ontleding: "ontleding", woorden: "woorden" };
+    "verhalend-mededelend": "verhalend of mededelend", reflexief: "reflexief", "vis-vir": "vis en vir", "cultuur-voorspellen": "cultuur: voorspellen", theorie: "theorie uit je grammatica", genus: "genus: m., v. of o.", t1: "tekst De Paride 1", t1b: "tekst De Paride 2", t3: "tekst De equo Troiano", ontleding: "ontleding", woorden: "woorden" };
   function topicName(t) { return TOPIC_NAMES[t] || (t.startsWith("sec") ? "woorden " + t.slice(3) : t); }
 
   // ---------------------------------------------------------------------------
@@ -187,7 +187,7 @@
   VL.screens.kaarten = {
     chrome: () => ({ title: "Kaarten en woordenlijst" }),
     render(body, args) {
-      const tabs = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"], ["cultuur", "Cultuur"], ["woorden", "Woordenlijst"]];
+      const tabs = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"], ["cultuur", "Cultuur"], ["woorden", "Woordenlijst"], ["bundel", "Om te printen"]];
       const cur = args[0] || "k1";
       body.append(el("div", { class: "row", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id }, lab))));
       const card = el("div", { class: "card cardhtml" });
@@ -206,26 +206,71 @@
         [["voorspellen", "Voorspellen in de oudheid"], ["paris", "Paris en Troje"], ["troje", "Het paard van Troje"], ["odysseus", "Odysseus (Ulixes)"]].forEach(([t, h]) => {
           card.append(el("h3", null, h), el("ul", null, VL.culture.filter((c) => c.topic === t).map((c) => el("li", null, `${c.q} `, el("b", null, c.a)))));
         });
+      } else if (cur === "bundel") {
+        card.append(el("h2", null, "Alles om te printen"), el("p", null, "Deze bladen horen bij Via Latina. Print ze en studeer ook op papier."));
+        [["../../Studieplan/samenvatting.pdf", "Samenvatting: grammatica en woordenschat (pdf)"], ["../../Studieplan/werkboek.pdf", "Examenwerkboek met oefeningen en sleutel (pdf)"],
+          ["../../index.html", "Woordenschat-overzicht (webpagina)"]].forEach(([href, lab]) => card.append(el("div", { class: "lexrow" }, el("a", { href, target: "_blank", rel: "noopener" }, lab))));
       } else {
         lexicon(card);
       }
     },
   };
+  // Woordenlijst: search, section and a group filter (genus, word class). With a group
+  // chosen the words are sorted and headed per klasse or per vervoeging.
+  const LEX_GROUPS = [["", "Alles"], ["m", "Mannelijk"], ["v", "Vrouwelijk"], ["o", "Onzijdig"], ["adj", "Adjectieven"], ["ww", "Werkwoorden"],
+    ["vnw", "Voornaamwoorden"], ["voorz", "Voorzetsels"], ["klein", "Bijwoorden en voegwoorden"]];
+  const WW_MODEL = { amare: "zoals amare (-are, ~o)", monere: "zoals monere (-ere, ~eo)", tegere: "zoals tegere (-ere, ~o)", audire: "zoals audire (-ire, ~io)", capere: "zoals capere (-ere, ~io)", onregelmatig: "onregelmatig" };
+  const WW_ORDER = Object.keys(WW_MODEL);
+  function lexGroupMatch(e, grp) {
+    if (!grp) return true;
+    if (["m", "v", "o"].includes(grp)) return e.pos === "subst" && String(e.genus).split("/").includes(grp);
+    if (grp === "klein") return ["bijw", "voegw", "ontk", "uitdr", "tussenw"].includes(e.pos);
+    return e.pos === grp;
+  }
+  function lexSub(e) {
+    if (e.pos === "subst" || e.pos === "adj") return [e.klasse || 9, e.klasse ? `${e.klasse}e klasse` : ""];
+    if (e.pos === "ww") return [WW_ORDER.indexOf(e.model), WW_MODEL[e.model] || ""];
+    if (e.pos === "voorz") return [e.regeert.length > 1 ? 2 : e.regeert[0] === "acc" ? 0 : 1, e.regeert.length > 1 ? "+ acc. (richting) en + abl. (plaats)" : `+ ${e.regeert[0]}.`];
+    if (e.pos === "voegw") return [e.soort === "nevensch" ? 1 : 2, e.soort === "nevensch" ? "nevenschikkende voegwoorden" : "onderschikkende voegwoorden"];
+    if (e.pos === "bijw") return [0, "bijwoorden"];
+    return [9, ""];
+  }
   function lexicon(card) {
     const q = el("input", { class: "typed", type: "search", placeholder: "Zoek in het Latijn of het Nederlands", "aria-label": "Zoek een woord", style: "font-family:var(--sans)" });
     const secs = VL.u.uniq(VL.lexicon.map((e) => e.sec)).sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
     const sel = el("select", { class: "typed", "aria-label": "Sectie", style: "font-family:var(--sans);margin-top:6px" }, el("option", { value: "" }, "Alle secties"), secs.map((s) => el("option", { value: s }, "Sectie " + s)));
+    const chips = el("div", { class: "row", style: "margin:8px 0;flex-wrap:wrap", role: "group", "aria-label": "Groep" });
     const list = el("div");
-    card.append(el("h2", null, "Woordenlijst"), q, sel, list);
+    card.append(el("h2", null, "Woordenlijst"), q, sel, chips, list);
     const H = VL.ex.helpers;
+    let grp = "";
+    const row = (e) => el("div", { class: "lexrow" },
+      el("span", { class: "muted small" }, e.nr != null ? `#${e.nr} · ${e.sec} ` : `kader ${e.sec} `), el("span", { class: "h" }, H.D(e.head || e.mac)), " – ", H.nlStr(e),
+      e.pos === "subst" && e.genus ? el("span", { class: "gbadge g-" + String(e.genus).replace("/", "") }, " " + VL.morph.GENUS_LABEL[e.genus]) : null,
+      e.note ? el("div", { class: "small muted" }, e.note) : null, e.afl ? el("div", { class: "small muted" }, e.afl) : null);
     const draw = () => {
       const t = VL.u.norm(q.value);
       list.innerHTML = "";
-      const rows = VL.lexicon.filter((e) => (!sel.value || e.sec === sel.value) && (!t || VL.u.norm(e.la).includes(t) || VL.u.norm(H.nlStr(e)).includes(t)));
-      rows.slice(0, 150).forEach((e) => list.append(el("div", { class: "lexrow" },
-        el("span", { class: "muted small" }, e.nr != null ? `#${e.nr} · ${e.sec} ` : `kader ${e.sec} `), el("span", { class: "h" }, H.D(e.head || e.mac)), " – ", H.nlStr(e),
-        e.note ? el("div", { class: "small muted" }, e.note) : null, e.afl ? el("div", { class: "small muted" }, e.afl) : null)));
-      if (rows.length > 150) list.append(el("p", { class: "small muted" }, `… en nog ${rows.length - 150}. Zoek verder.`));
+      chips.innerHTML = "";
+      LEX_GROUPS.forEach(([id, lab]) => {
+        const b = el("button", { class: "btn small " + (id === grp ? "" : "ghost"), type: "button", "aria-pressed": String(id === grp) }, lab);
+        b.addEventListener("click", () => { grp = id; draw(); });
+        chips.append(b);
+      });
+      let rows = VL.lexicon.filter((e) => lexGroupMatch(e, grp) && (!sel.value || e.sec === sel.value) && (!t || VL.u.norm(e.la).includes(t) || VL.u.norm(H.nlStr(e)).includes(t)));
+      if (grp) {
+        rows = rows.slice().sort((a, b) => lexSub(a)[0] - lexSub(b)[0]);
+        list.append(el("p", { class: "small muted" }, `${rows.length} woorden`));
+        let cur = null;
+        rows.forEach((e) => {
+          const sub = lexSub(e)[1];
+          if (sub !== cur) { cur = sub; if (sub) list.append(el("h3", null, `${sub} (${rows.filter((x) => lexSub(x)[1] === sub).length})`)); }
+          list.append(row(e));
+        });
+      } else {
+        rows.slice(0, 150).forEach((e) => list.append(row(e)));
+        if (rows.length > 150) list.append(el("p", { class: "small muted" }, `… en nog ${rows.length - 150}. Zoek verder of kies een groep.`));
+      }
       if (!rows.length) list.append(el("p", { class: "muted" }, "Niets gevonden."));
     };
     q.addEventListener("input", draw);

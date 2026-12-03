@@ -622,16 +622,43 @@
   });
 
   // ---------------------------------------------------------------------------
+  // T23 Genus: six nouns, pick m., v. or o. for each
+  // ---------------------------------------------------------------------------
+  reg("T23", {
+    name: "Genus: m., v. of o.?",
+    keys() { return Array.from({ length: 24 }, (_, k) => String(k)); },
+    make(key) {
+      const pool = H.lexPool({}, (e) => e.pos === "subst" && ["m", "v", "o"].includes(e.genus));
+      const rows = sample(pool, 6, VL.u.rng("genus" + key));
+      return { rules: ["R2"], topics: ["genus"], rows, desc: rows.map((e) => e.la).join(", ") };
+    },
+    render(f, it) {
+      const box = f.stage("Welk genus heeft elk woord?");
+      f.seg({
+        into: box,
+        rows: it.rows.map((e, i) => [String(i), `${D(e.mac)} – ${H.nlStr(e)}`, [["m", "m."], ["v", "v."], ["o", "o."]]]),
+        solution: () => Object.fromEntries(it.rows.map((e, i) => [String(i), e.genus])),
+        check(p) {
+          const wrongKeys = it.rows.map((e, i) => (p[String(i)] !== e.genus ? String(i) : null)).filter((x) => x != null);
+          if (!wrongKeys.length) return { ok: true, title: "Alles juist!" };
+          const e = it.rows[+wrongKeys[0]];
+          return { ok: false, wrongKeys, rule: "R2", line: `Woordenlijst: ${H.lexLine(e)}.${e.note ? " " + e.note : ""}` };
+        },
+      });
+    },
+  });
+
+  // ---------------------------------------------------------------------------
   // T20 Cultuur
   // ---------------------------------------------------------------------------
   reg("T20", {
     name: "Cultuur",
     keys(opts) { return VL.culture.map((c, k) => (!opts.topic || c.topic === opts.topic ? String(k) : null)).filter(Boolean); },
-    make(key) { const c = VL.culture[+key]; return c ? { rules: [], topics: ["cultuur", "cultuur-" + c.topic], c, desc: c.q } : null; },
+    make(key) { const c = VL.culture[+key]; return c ? { rules: [], topics: c.topic === "grammatica" ? ["theorie"] : ["cultuur", "cultuur-" + c.topic], c, desc: c.q } : null; },
     render(f, it) {
       const c = it.c;
       f.mc({ q: c.q, options: shuffle([c.a].concat(c.w)).map((x) => ({ label: x, value: x })), correct: c.a, cols: 1,
-        wrong: () => ({ line: `Cultuur (${c.topic === "voorspellen" ? "voorspellen in de oudheid" : c.topic === "paris" ? "Paris en Troje" : c.topic === "troje" ? "het paard van Troje" : "Odysseus"}): ${c.a}.` }) });
+        wrong: () => ({ line: c.topic === "grammatica" ? `Onthoud (samenvatting grammatica): ${c.a}.` : `Cultuur (${c.topic === "voorspellen" ? "voorspellen in de oudheid" : c.topic === "paris" ? "Paris en Troje" : c.topic === "troje" ? "het paard van Troje" : "Odysseus"}): ${c.a}.` }) });
     },
   });
 
