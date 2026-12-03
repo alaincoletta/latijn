@@ -92,7 +92,7 @@
     VL.ui.setPrimary(primary);
     let primaryFn = null;
     primary.addEventListener("click", () => { if (primaryFn) primaryFn(); });
-    hintBtn.addEventListener("click", () => { st.hints++; showFb("info", { title: "Hint", extra: hintText() }); });
+    hintBtn.addEventListener("click", () => { st.hints++; showFb("info", { title: "Hint", line: hintText() }); });
     const ro = window.ResizeObserver ? new ResizeObserver(() => drawLinks()) : null;
     if (ro) ro.observe(sent);
 
@@ -727,7 +727,7 @@
       q.append("Bekijk je ontleding nog even.");
       clearFb();
       const nlBox = el("div", { class: "card" }, el("h3", null, "Vertaling"), el("p", { style: "font-size:1.15rem" }, s.nlFull),
-        el("p", { class: "small muted" }, "Regels in deze zin: ", s.rules.map((r) => VL.ui.ruleChip(r))));
+        el("p", { class: "small muted", "data-refhost": "" }, "Regels in deze zin: ", s.rules.map((r) => VL.refs.chip(r))));
       const laBox = el("div", { class: "card" }, el("h3", null, "Latijn"), el("p", { class: "lat", style: "font-size:1.2rem" }, s.la));
       const timer = el("div", { class: "timer" }, el("i"));
       panel.append(el("div", { class: "review" }, laBox, nlBox), timer);
