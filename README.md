@@ -11,6 +11,10 @@ Alles voor het examen Latijn van het tweede jaar, in één map.
 
 De vier onderdelen verwijzen naar elkaar. Alles werkt zonder internet: dubbelklik op het bestand.
 
+## Uiterlijk
+
+De woordenschatpagina gebruikt `assets/looseleaf-lite.css`: een kleine versie in gewone CSS van de papier-en-inkt-stijl van [Looseleaf](https://github.com/kevintngo/looseleaf) (MIT), met het lettertype Kevin Sans uit dat project (`assets/fonts/`). Kevin Sans heeft geen klinkers met lengteteken, dus Latijnse woorden blijven in het gewone lettertype.
+
 ## Bronnen
 
 - `Data/` (niet in git): foto's van de woordenlijst, de grammaticabladen en de toetsen. Dit is de waarheid bij twijfel.
