@@ -42,16 +42,23 @@
     return el("span", { class: "rule", title: r ? r.short : id }, id + (r ? " · " + r.short : ""));
   }
   // kind: good | bad | info. opts: { title, rule, line, card, extra }
+  // kind: good | bad | info. opts: { title, rule, line, extra, autoOpen }. The references in `rule`
+  // and `line` become buttons that open a panel under the box (js/refs.js); with autoOpen the most
+  // specific one opens by itself (second miss on the same question).
   function feedback(kind, opts) {
     opts = opts || {};
+    const R = VL.refs;
     const r = opts.rule && VL.ruleById[opts.rule];
     const msg = el("div", { class: "msg" },
       opts.title ? el("p", null, el("b", null, opts.title)) : null,
-      r ? el("p", null, ruleChip(opts.rule), " ", r.line) : null,
-      opts.line ? el("p", { class: "small" }, opts.card !== false && /^Kaart/.test(opts.line) ? null : null, opts.line) : null,
+      r ? el("p", null, R ? R.chip(opts.rule) : ruleChip(opts.rule), " ", r.line) : null,
+      opts.line ? el("p", { class: "small" }, R ? R.render(opts.line, R.nearLatin(document.body)) : opts.line) : null,
       opts.extra ? (opts.extra.nodeType ? opts.extra : el("p", { class: "small", html: opts.extra })) : null);
-    return el("div", { class: `fb ${kind} pop`, role: kind === "bad" ? "alert" : "status" },
+    const box = el("div", { class: `fb ${kind} pop`, role: kind === "bad" ? "alert" : "status", "data-refhost": "" },
       lupa(kind === "good" ? "happy" : kind === "bad" ? "sad" : "think"), msg);
+    const wrap = el("div", { class: "fbwrap" }, box);
+    if (opts.autoOpen && R) R.openBest(box);
+    return wrap;
   }
 
   function shake(node) {
@@ -70,6 +77,7 @@
     const inInput = ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
     if (ev.key === "Enter") {
       if (ev.target && ev.target.tagName === "TEXTAREA") return;
+      if (ev.target && ev.target.closest && ev.target.closest(".refbtn, .refpanel")) return; // a reference button or link: let it act
       const b = keys.primary;
       if (b && document.body.contains(b) && !b.disabled) { ev.preventDefault(); b.click(); }
       return;
