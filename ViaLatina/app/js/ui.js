@@ -118,7 +118,12 @@
     const box = el("div", { class: "modal pop", role: "dialog", "aria-modal": "true" });
     box.append(content.nodeType ? content : el("div", { html: content }));
     const row = el("div", { class: "row", style: "justify-content:flex-end;margin-top:12px" });
-    const close = () => bg.remove();
+    // Also closes with Escape and when the page changes (browser back, a link), so a dialog never
+    // stays on top of another screen and blocks it.
+    const close = () => { bg.remove(); window.removeEventListener("hashchange", close); document.removeEventListener("keydown", onKey); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    window.addEventListener("hashchange", close);
+    document.addEventListener("keydown", onKey);
     (buttons || [{ label: "Sluiten" }]).forEach((b) => {
       row.append(el("button", { class: "btn " + (b.ghost ? "ghost" : ""), type: "button", onclick: () => { if (!b.onClick || b.onClick() !== false) close(); } }, b.label));
     });

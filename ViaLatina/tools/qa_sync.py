@@ -102,10 +102,20 @@ def main():
         if a.evaluate("VL.store.state.xp") != xp_new:
             errors.append("'Laad dit bestand' did not load the newer file")
 
-        # The menu itself
+        # The menu itself; it closes with Escape and when the page changes
         a.click("#btn-backup")
         a.wait_for_timeout(200)
         a.screenshot(path=str(ROOT / "qa" / "sync-menu.png"))
+        a.keyboard.press("Escape")
+        a.wait_for_timeout(100)
+        if a.locator(".modal-bg").count():
+            errors.append("Escape does not close the menu")
+        a.click("#btn-backup")
+        a.wait_for_timeout(200)
+        a.evaluate("location.hash = '#/kaarten'")
+        a.wait_for_timeout(300)
+        if a.locator(".modal-bg").count():
+            errors.append("the menu stays open on another screen")
         browser.close()
     if errors:
         print("FAIL")
