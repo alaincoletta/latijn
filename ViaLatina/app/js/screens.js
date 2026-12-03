@@ -31,7 +31,7 @@
         const f = file.files[0];
         if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { try { VL.store.importJson(rd.result); VL.game.applySkin(); VL.ui.toast("Voortgang hersteld!"); location.hash = "#/home"; } catch (e) { VL.ui.toast("Dit bestand kan ik niet lezen."); } };
+        rd.onload = () => VL.sync.confirmLoad(String(rd.result));
         rd.readAsText(f);
       });
       body.append(el("p", { class: "small", style: "text-align:center" }, "Heb je al een back-up? ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, "Importeer je voortgang"), file));
@@ -347,7 +347,7 @@
         const f = file.files[0];
         if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { try { VL.store.importJson(rd.result); VL.ui.toast("Voortgang hersteld!"); VL.game.applySkin(); location.hash = "#/home"; } catch (e) { VL.ui.toast("Dit bestand kan ik niet lezen."); } };
+        rd.onload = () => { file.value = ""; VL.sync.confirmLoad(String(rd.result)); };
         rd.readAsText(f);
       });
       body.append(
@@ -357,9 +357,9 @@
           toggle("sound", "Geluid", "Klikjes bij elke knop en korte piepjes bij juist en fout."),
           toggle("caput3", "Caput 3 hoort bij mijn examen", "Zet de regio Itinera en de woorden 3.2 en 3.3 aan of uit.")),
         el("div", { class: "card" }, el("h3", null, "Voortgang"),
-          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Maak een back-up met de knop 💾 bovenaan of hier, en importeer hem op een ander toestel."),
+          el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Wissel je van toestel? Bewaar je voortgang in een bestand (knop 💾 bovenaan of hier) en laad dat bestand op het andere toestel. Kom je terug, laad dan hier het nieuwste bestand."),
           el("p", { class: "small muted" }, st.backup && st.backup.at ? `Laatste back-up: ${new Date(st.backup.at).toLocaleDateString("nl-BE", { day: "numeric", month: "long" })}${VL.store.unsaved() ? " (er is nieuwe voortgang)" : ""}.` : "Je hebt nog geen back-up gemaakt."),
-          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Importeer"), file),
+          el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Laad een nieuwer bestand"), file),
           el("p"),
           el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Bewaar eerst een back-up als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/welkom"; } }]) }, "Opnieuw beginnen (reset)")),
         el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes")));
