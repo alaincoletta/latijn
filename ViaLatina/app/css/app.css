@@ -29,6 +29,8 @@ h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 12px; min-width: 44px; height: 44px; padding: 0 10px; cursor: pointer; }
 .iconbtn:active { transform: translateY(1px); }
+.iconbtn.backup { position: relative; font-size: 1.15rem; }
+.iconbtn.backup.todo::after { content: ""; position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--terra); border: 2px solid var(--card); }
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: center; background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
 .tabbar a { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; font-size: .72rem; text-decoration: none; color: var(--muted); border-radius: 10px; }
 .tabbar a .ic { font-size: 1.35rem; line-height: 1.2; }
