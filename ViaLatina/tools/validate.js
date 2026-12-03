@@ -160,8 +160,8 @@ bank.forEach((s) => {
     if (!c.w) err(w, `chunk ${ci} is empty`);
     c.src.forEach((k) => { if (!(k >= 0 && k < T.length)) err(w, `chunk ${ci} src ${k} out of range`); covered.add(k); });
     (c.alt || []).forEach((a) => {
-      if (!a.err) err(w, `alt "${a.w}" without err`);
-      else if (!RULES.includes(a.err)) err(w, `alt "${a.w}" err ${a.err} is not R1-R12`);
+      // A rule is optional: a wrong tense on a praesens fits none of the twelve, and a wrong tag is worse than none.
+      if (a.err && !RULES.includes(a.err)) err(w, `alt "${a.w}" err ${a.err} is not R1-R12`);
       if (a.w === c.w) err(w, `alt "${a.w}" equals the correct chunk`);
     });
   });

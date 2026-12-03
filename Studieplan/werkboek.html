@@ -357,23 +357,24 @@ const E1 = [
  ["poterant","actief ind. imperf. 3de p. mv. (posse)","—","zij konden"],
  ["poterit","actief ind. F.S. 3de p. enk. (posse)","—","hij zal kunnen"],
  ["facit","actief ind. praes. 3de p. enk. (facere)","faci-t","hij maakt"],
- ["fecit","actief ind. perf. 3de p. enk. (facere)","—","hij maakte / hij heeft gemaakt"],
- ["fuit","actief ind. perf. 3de p. enk. (esse)","—","hij was / hij is geweest"],
+ ["fecit","actief ind. perf. 3de p. enk. (facere)","fec-it","hij maakte / hij heeft gemaakt"],
+ ["fuit","actief ind. perf. 3de p. enk. (esse)","fu-it","hij was / hij is geweest"],
  ["datis","actief ind. praes. 2de p. mv. (dare)","da-tis","jullie geven"],
- ["dedistis","actief ind. perf. 2de p. mv. (dare)","—","jullie gaven / jullie hebben gegeven"],
+ ["dedistis","actief ind. perf. 2de p. mv. (dare)","ded-istis","jullie gaven / jullie hebben gegeven"],
  ["cogebar","passief ind. imperf. 1ste p. enk. (cogere)","cog-eba-r","ik werd gedwongen"],
  ["capiuntur","passief ind. praes. 3de p. mv. (capere)","capi-u-ntur","zij worden genomen"],
- ["vicerunt","actief ind. perf. 3de p. mv. (vincere)","—","zij overwonnen / zij hebben overwonnen"],
+ ["vicerunt","actief ind. perf. 3de p. mv. (vincere)","vic-erunt","zij overwonnen / zij hebben overwonnen"],
  ["manebunt","actief ind. F.S. 3de p. mv. (manere)","mane-b-u-nt","zij zullen blijven"],
  ["currunt","actief ind. praes. 3de p. mv. (currere)","curr-u-nt","zij lopen"],
  ["current","actief ind. F.S. 3de p. mv. (currere)","curr-e-nt","zij zullen lopen"],
  ["tenebamur","passief ind. imperf. 1ste p. mv. (tenere)","tene-ba-mur","wij werden vastgehouden"],
  ["eris","actief ind. F.S. 2de p. enk. (esse)","—","jij zult zijn"],
- ["tulit","actief ind. perf. 3de p. enk. (ferre)","—","hij droeg / hij heeft gedragen"],
- ["redierunt","actief ind. perf. 3de p. mv. (redire)","—","zij keerden terug / zij zijn teruggekeerd"],
+ ["tulit","actief ind. perf. 3de p. enk. (ferre)","tul-it","hij droeg / hij heeft gedragen"],
+ ["redierunt","actief ind. perf. 3de p. mv. (redire)","redi-erunt","zij keerden terug / zij zijn teruggekeerd"],
  ["iubet","actief ind. praes. 3de p. enk. (iubere)","iube-t","hij beveelt"]
 ];
-const noSplit = new Set(["erat","erit","poterant","poterit","fecit","fuit","dedistis","vicerunt","eris","tulit","redierunt"]);
+// esse and posse are not split in the other tenses; the perfectum is: perfectumstam + uitgang (fu-it).
+const noSplit = new Set(["erat","erit","poterant","poterit","eris"]);
 
 const E2 = [
  ["zij doodde",["interficit","interfecit","interficiet","interficiebatur"],"interfecit","perfectum; interficit = praesens"],

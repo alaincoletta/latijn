@@ -29,5 +29,5 @@ window.VL.names = [
   { id: "Charybdis", la: "Charybdis", mac: "Charybdis", pos: "naam", genus: "v", klasse: 2, genMac: "Charybdis", nl: ["Charybdis"], sgOnly: true },
   { id: "Laocoon", la: "Laocoon", mac: "Lāocoōn", pos: "naam", genus: "m", klasse: 2, genMac: "Lāocoontis", nl: ["Laocoon"],
     table: { enk: { nom: "Lāocoōn", acc: "Lāocoontem", gen: "Lāocoontis", dat: "Lāocoontī", abl: "Lāocoonte", voc: "Lāocoōn" } } },
-  { id: "Sirenes", la: "Sirenes", mac: "Sīrēnes", pos: "naam", genus: "v", klasse: 2, genMac: "Sīrēnum", pl: true, nl: ["de Sirenen"] },
+  { id: "Sirenes", la: "Sirenes", mac: "Sīrēnēs", pos: "naam", genus: "v", klasse: 2, genMac: "Sīrēnum", pl: true, nl: ["de Sirenen"] },
 ];
