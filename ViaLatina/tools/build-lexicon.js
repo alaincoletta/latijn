@@ -51,7 +51,11 @@ const NL_MV = {
 };
 
 // 2e-klasse nouns with genitive plural in -ium (i-stems).
-const I_STEM = new Set(["civis", "hostis", "mons", "mors", "nox", "pars", "urbs", "arx", "classis", "finis", "mare", "moenia", "fraus", "fames"]);
+const I_STEM = new Set(["civis", "hostis", "mons", "mors", "nox", "pars", "urbs", "arx", "classis", "finis", "mare", "moenia", "fraus"]);
+// Nouns without a plural (classical famēs has none: no *famium).
+const SG_ONLY = new Set(["fames"]);
+// Adjectives with the pronominal genitive -īus and dative -ī (sōlīus, tōtīus), like nūllus.
+const GEN_IUS = new Set(["solus", "totus"]);
 
 // Inflected Dutch adjective (first meaning, with -e) for generated phrases.
 const NL_ADJ_E = {
@@ -113,7 +117,7 @@ const NL_VERB = {
   solere: "gewoon zijn|ben gewoon|is gewoon|was gewoon|waren gewoon|gewoon geweest|zijn|zijn gewoon",
   videre: "zien|zie|ziet|zag|zagen|gezien|hebben",
   providere: "voorzien|voorzie|voorziet|voorzag|voorzagen|voorzien|hebben",
-  delere: "vernielen|vernield|vernielt|vernielde|vernielden|vernield|hebben",
+  delere: "vernielen|verniel|vernielt|vernielde|vernielden|vernield|hebben",
   dolere: "lijden|lijd|lijdt|leed|leden|geleden|hebben",
   timere: "vrezen|vrees|vreest|vreesde|vreesden|gevreesd|hebben",
   gaudere: "blij zijn|ben blij|is blij|was blij|waren blij|blij geweest|zijn|zijn blij",
@@ -191,7 +195,8 @@ const NL_VERB = {
 };
 
 // Verbs that take no personal passive in drills.
-const NO_PASSIVE = new Set(["intrare", "clamare", "regnare", "stare", "errare", "navigare", "certare", "appropinquare",
+// habere (wordt gehad) and iudicare (wordt geoordeeld) give no natural Dutch passive.
+const NO_PASSIVE = new Set(["habere", "iudicare", "intrare", "clamare", "regnare", "stare", "errare", "navigare", "certare", "appropinquare",
   "laborare", "imperare", "audere", "debere", "iacere#191", "apparere", "manere", "solere", "dolere", "gaudere",
   "desinere", "cedere", "currere", "accidere", "ruere", "considere", "procedere", "dormire", "venire", "convenire",
   "fugere", "esse", "posse", "ire", "velle", "nolle", "malle", "prodesse", "redire", "inquit", "tendere", "credere",
@@ -290,6 +295,7 @@ function nounFrom(ref, word, mid, nl, note, genusDefault, klasseHint) {
   };
   if (pl) e.pl = true;
   if (I_STEM.has(la)) e.istem = true;
+  if (SG_ONLY.has(la)) e.sgOnly = true;
   if (ref.kader) e.kader = true;
   if (bold) e.kern = true;
   if (new2) e.nieuw = true;
@@ -309,7 +315,8 @@ function setNote(e, note) {
   if (!note) return;
   const n = clean(note);
   // Derivations: "Fr. x", "Ndl. x", "Lat. x", "Eng. x" (but not "Ndl. 'het'" gender warnings).
-  const AFL_RE = /(?:Fr\.|Ndl\.|Lat\.|Eng\.)\s+(?!['‘])[^/;()]+/g;
+  // "Lat. timor / timēre": a part after "/" without its own prefix belongs to the same derivation.
+  const AFL_RE = /(?:Fr\.|Ndl\.|Lat\.|Eng\.)\s+(?!['‘])[^/;()]+(?:\/\s*(?!(?:Fr|Ndl|Lat|Eng)\.)[^/;()]+)*/g;
   const afl = (n.match(AFL_RE) || []).map((x) => x.trim());
   const rest = n.replace(AFL_RE, "").replace(/[\s/]*\)/g, ")").replace(/\([\s/]*/g, "(").replace(/\(\s*\)/g, "")
     .replace(/\s{2,}/g, " ").replace(/^[\s/;]+|[\s/;]+$/g, "").trim();
@@ -330,7 +337,7 @@ function adjFrom(ref, word, mid, nl, note, klasse) {
     const base = mac.replace(/us$/, "");
     e.f = fem.startsWith("~") ? base + fem.slice(1) : fem;
     e.n = neu.startsWith("~") ? base + neu.slice(1) : neu;
-    if (/;/.test(m)) e.genIus = true; // nullus: nūllīus
+    if (/;/.test(m) || GEN_IUS.has(la)) e.genIus = true; // nullus: nūllīus; solus, totus
     e.head = `${mac}, ${m}`;
   } else {
     // "~, forte; fortis" | "~, ~; atrōcis" | "celeris, celere; celeris" | "~, omnia; omnium"

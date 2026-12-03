@@ -160,8 +160,8 @@ bank.forEach((s) => {
     if (!c.w) err(w, `chunk ${ci} is empty`);
     c.src.forEach((k) => { if (!(k >= 0 && k < T.length)) err(w, `chunk ${ci} src ${k} out of range`); covered.add(k); });
     (c.alt || []).forEach((a) => {
-      if (!a.err) err(w, `alt "${a.w}" without err`);
-      else if (!RULES.includes(a.err)) err(w, `alt "${a.w}" err ${a.err} is not R1-R12`);
+      // A rule is optional: a wrong tense on a praesens fits none of the twelve, and a wrong tag is worse than none.
+      if (a.err && !RULES.includes(a.err)) err(w, `alt "${a.w}" err ${a.err} is not R1-R12`);
       if (a.w === c.w) err(w, `alt "${a.w}" equals the correct chunk`);
     });
   });
@@ -256,11 +256,26 @@ if (TARGETS) {
         if (bp.sentences.length < 3) err("targets", `boss ${n.id}: only ${bp.sentences.length} sentences for the six heads`);
         return;
       }
+      // Every slot of the mix has something to ask (an empty slot silently becomes other exercises).
+      (n.mix || []).forEach(([type, , o]) => { if (!VL.ex.keys(type, o || {}).length) err("targets", `node ${n.id}: ${type} slot has no items`); });
       for (let k = 0; k < 4; k++) {
         const items = VL.lessons.planNode(n, k);
         if (items.length < 10) err("targets", `node ${n.id} lesson ${k + 1}: only ${items.length} items`);
       }
     });
+    // Without Caput 3 nothing from Caput 3 may come up (sentences, word slots, Caput 1 and 2 nodes).
+    const st = VL.store && VL.store.state;
+    if (st) {
+      const was = st.settings.caput3;
+      st.settings.caput3 = false;
+      if (VL.bank.active().some((x) => x.cap === 3)) err("targets", "caput3 off: VL.bank.active() still has Caput 3 sentences");
+      VL.curriculum.nodes.filter((n) => n.region !== "itinera" && n.mix).forEach((n) => n.mix.forEach(([type, , o]) => {
+        if (type !== "T1") return;
+        const leak = VL.ex.keys(type, o || {}).filter((id) => VL.bank.get(id) && VL.bank.get(id).cap === 3);
+        if (leak.length) err("targets", `caput3 off: node ${n.id} T1 still offers ${leak.slice(0, 3).join(", ")}`);
+      }));
+      st.settings.caput3 = was;
+    }
   }
 }
 

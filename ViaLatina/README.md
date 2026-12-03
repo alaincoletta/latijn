@@ -26,6 +26,7 @@ Latin trainer for Maia (see `SPEC.md`). Open `app/index.html` by double-clicking
 | `uv run --with playwright python tools/qa_screens.py` | All screens, both sizes, Proefexamen, boss, no errors, no network |
 | `node tools/build-sounds.js /path/to/button-sounds` | Rebuilds `app/js/data/sounds/` from a clone of button-sounds (see Geluid) |
 | `uv run --with playwright python tools/qa_sound.py` | Click sounds on `file://`: lazy loading, one click per role, silent with Geluid off |
+| `uv run --with playwright python tools/qa_sync.py` | 💾 menu: save a file, load a newer one; an older file warns before it replaces progress |
 | `uv run --with playwright python tools/qa_refs.py` | Hint references: every generated hint line opens its passage with a highlight; panel behaviour and routes |
 
 Run `node tools/validate.js` after every change to the lexicon or the sentence bank.

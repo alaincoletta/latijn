@@ -18,11 +18,45 @@
       rum: "gen. mv. (rerum)", e: "abl. enk.", em: "acc. enk.", es: "nom. enk. · nom. mv. · acc. mv.", ibus: "dat. mv. · abl. mv.",
       bus: "dat. mv. · abl. mv. (rebus)", u: "abl. enk." },
   };
-  function ending(klasse, form) {
+  // The stem of an entry (form minus ending): rex, regis -> reg; rosa, rosae -> ros; res -> r.
+  function stemOf(e) {
+    if (!e) return null;
+    const g = M().plain(e.genMac || "").split(",")[0].trim();
+    const m = M().plain(e.mac || "");
+    if (e.pos === "adj" || (e.pos === "vnw" && e.adjLike)) return e.klasse === 2 ? g.replace(/is$/, "") : M().plain(e.f || "").replace(/a$/, "");
+    if (e.klasse === 1) return g.replace(/(ae|arum|orum|i)$/, "");
+    if (e.klasse === 2) return e.pl ? g.replace(/i?um$/, "") : g.replace(/is$/, "");
+    if (e.klasse === 3) return m.replace(/(us|es)$/, "");
+    return null;
+  }
+  // The card 1 row of a form: the longest ending whose rest is the stem of the word (so forum is
+  // -um, not -orum), with only the readings that fit the case, number and gender when they are known.
+  // opts: { entry, cas, num }. Returns { end, meaning } or null.
+  function ending(klasse, form, opts) {
+    opts = opts || {};
     const f = M().plain(form);
-    const keys = Object.keys(ENDINGS[klasse] || {}).sort((a, b) => b.length - a.length);
-    const k = keys.find((x) => f.endsWith(x));
-    return k ? { end: k, meaning: ENDINGS[klasse][k] } : null;
+    const e = opts.entry || null;
+    const stem = stemOf(e);
+    const rows = ENDINGS[klasse] || {};
+    const keys = Object.keys(rows).sort((a, b) => b.length - a.length).filter((k) => f.endsWith(k));
+    const isNom = e && f === M().plain(e.mac);
+    const k = keys.find((x) => {
+      if (!stem) return true;
+      const rest = f.slice(0, -x.length);
+      if (rest.startsWith(stem) && rest.length - stem.length <= 1) return true;
+      return isNom && /nom\./.test(rows[x]) && rest === M().plain(e.mac).slice(0, -x.length); // corpus: -us = nom./acc. enk. o.
+    });
+    if (!k) return null;
+    const genus = e && e.pos === "subst" ? e.genus : null;
+    const segs = rows[k].split(" · ").filter((seg) => {
+      if (opts.cas && !seg.includes(opts.cas + ".") && !(opts.cas === "gen" && seg.startsWith("gen./"))) return false;
+      if (opts.num && /\b(enk|mv)\./.test(seg) && !seg.includes(opts.num + ".")) return false;
+      const gm = seg.match(/\b(?:enk|mv)\.\s+([mvo](?:\.\/[mvo])?)\./);
+      if (genus && gm && !String(genus).split("/").some((g) => gm[1].split("./").includes(g))) return false;
+      if (e && e.pos === "subst" && /adjectief/.test(seg)) return false;
+      return true;
+    });
+    return { end: k, meaning: segs.join(" · ") };
   }
 
   const CARD1_FN = {
@@ -41,9 +75,9 @@
     if (e.pos === "vnw") return `Kaart 3: ${t.t} is een vorm van ${D(e.mac)} = ${M().CASE_LABEL[t.cas]} ${t.num}.`;
     if (e.pos === "naam" && e.table) return `${t.t} = ${M().CASE_LABEL[t.cas]} ${t.num}. van ${D(e.mac)}.`;
     const kl = e.klasse;
-    const end = ending(kl, t.form || t.t);
+    const end = ending(kl, t.form || t.t, { entry: e, cas: t.cas, num: t.num });
     const head = D(e.head || `${e.mac}, ${e.genMac || ""}`);
-    return `Kaart 1: ${head} → ${kl}e klasse${end ? `; -${end.end} = ${dot(end.meaning)}` : ""}. Hier: ${M().CASE_LABEL[t.cas]} ${t.num}.`;
+    return `Kaart 1: ${head} → ${kl}e klasse${end && end.meaning ? `; -${end.end} = ${dot(end.meaning)}` : ""}. Hier: ${M().CASE_LABEL[t.cas]} ${t.num}.`;
   }
 
   function verbLine(t) {
@@ -52,6 +86,7 @@
       imperf: "imperfectum: kenletters -ba- (amare, monere) of -eba- (tegere, audire, capere)",
       fs: "futurum simplex: kenletter -b- + bindklinker bij amare/monere; -e- (1ste p. enk. -a-) bij tegere, audire, capere",
       perf: "perfectum: perfectumstam (2e stamtijd) + -i, -isti, -it, -imus, -istis, -erunt",
+      plqperf: "plusquamperfectum (had … + volt. deelw.): perfectumstam + -eram, -eras, -erat …; in de tekst staat het erbij",
     };
     const e = t.id && M().byId(t.id);
     let s = `Kaart 2: ${KAART2[t.tijd] || ""}.`;
@@ -113,5 +148,5 @@
 
   const rule = (id) => (VL.ruleById || {})[id] || null;
 
-  VL.teach = { D, ENDINGS, ending, caseLine, verbLine, keyWord, caseMistake, fnMistake, subjectPronoun, rule, CARD1_FN };
+  VL.teach = { D, ENDINGS, ending, stemOf, caseLine, verbLine, keyWord, caseMistake, fnMistake, subjectPronoun, rule, CARD1_FN };
 })();

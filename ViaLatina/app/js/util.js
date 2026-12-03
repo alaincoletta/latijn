@@ -44,7 +44,7 @@
 
   const strip = (s) => (window.VL.morph ? VL.morph.strip(s) : s);
   // Typed answers: macron-insensitive, case-insensitive, trimmed; ignores end punctuation and double spaces.
-  const norm = (s) => strip(String(s || "")).toLowerCase().replace(/[.,;:!?'"“”‘’()]/g, "").replace(/\s+/g, " ").trim();
+  const norm = (s) => strip(String(s || "")).toLowerCase().replace(/[.,;:!?'"“”‘’()…]/g, "").replace(/\s+/g, " ").trim().replace(/^-+|-+$/g, ""); // "-que" = "que"
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 

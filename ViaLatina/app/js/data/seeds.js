@@ -1008,13 +1008,13 @@ window.VL.seeds = {
   [
    "fecit",
    "actief ind. perf. 3de p. enk. (facere)",
-   "—",
+   "fec-it",
    "hij maakte / hij heeft gemaakt"
   ],
   [
    "fuit",
    "actief ind. perf. 3de p. enk. (esse)",
-   "—",
+   "fu-it",
    "hij was / hij is geweest"
   ],
   [
@@ -1026,7 +1026,7 @@ window.VL.seeds = {
   [
    "dedistis",
    "actief ind. perf. 2de p. mv. (dare)",
-   "—",
+   "ded-istis",
    "jullie gaven / jullie hebben gegeven"
   ],
   [
@@ -1044,7 +1044,7 @@ window.VL.seeds = {
   [
    "vicerunt",
    "actief ind. perf. 3de p. mv. (vincere)",
-   "—",
+   "vic-erunt",
    "zij overwonnen / zij hebben overwonnen"
   ],
   [
@@ -1080,13 +1080,13 @@ window.VL.seeds = {
   [
    "tulit",
    "actief ind. perf. 3de p. enk. (ferre)",
-   "—",
+   "tul-it",
    "hij droeg / hij heeft gedragen"
   ],
   [
    "redierunt",
    "actief ind. perf. 3de p. mv. (redire)",
-   "—",
+   "redi-erunt",
    "zij keerden terug / zij zijn teruggekeerd"
   ],
   [
@@ -1471,13 +1471,7 @@ window.VL.seeds = {
   "erit",
   "poterant",
   "poterit",
-  "fecit",
-  "fuit",
-  "dedistis",
-  "vicerunt",
-  "eris",
-  "tulit",
-  "redierunt"
+  "eris"
  ],
  "rules": [
   {
@@ -1545,7 +1539,7 @@ window.VL.seeds = {
   {
    "id": "kaart1",
    "title": "Kaart 1: van uitgang naar naamval naar functie",
-   "html": "<div class=\"tip\"><b>Stap 1: zoek de genitief</b> (uit je woordenlijst). Die zegt welke klasse het is. Pas dan weet je wat de uitgang betekent.<br>\n<i>regis</i>: rex, <b>regis</b> → 2e klasse → <i>-is</i> = gen. enk. &nbsp;·&nbsp; <i>hastis</i>: hasta, <b>hastae</b> → 1e klasse → <i>-is</i> = dat./abl. mv.</div>\n<table>\n<tr><th style=\"width:17mm\">Uitgang</th><th>1e klasse<br><span class=\"small\">avus, rosa, donum</span></th><th>2e klasse<br><span class=\"small\">dux, mater, corpus, fortis</span></th><th>3e klasse<br><span class=\"small\">fructus, res</span></th></tr>\n<tr><td><i>-a</i></td><td>nom. enk. v. (rosa) · abl. enk. v. (rosā) · nom./acc. mv. o. (dona)</td><td>nom./acc. mv. o. (corpora, fortia)</td><td>—</td></tr>\n<tr><td><i>-ae</i></td><td>gen. enk. · dat. enk. · nom. mv. (rosae)</td><td>—</td><td>—</td></tr>\n<tr><td><i>-am / -as</i></td><td>acc. enk. v. / acc. mv. v.</td><td>—</td><td>—</td></tr>\n<tr><td><i>-us</i></td><td>nom. enk. m. (avus)</td><td>nom./acc. enk. o. (corpus, litus, scelus, tempus)</td><td>nom. enk. · gen. enk. · nom. mv. · acc. mv. (fructus)</td></tr>\n<tr><td><i>-um</i></td><td>acc. enk. m. (avum) · nom./acc. enk. o. (donum)</td><td>gen. mv. (ducum, matrum, corporum; fortium)</td><td>acc. enk. (fructum) · gen. mv. (fructuum)</td></tr>\n<tr><td><i>-i</i></td><td>gen. enk. m./o. (avi, doni) · nom. mv. m. (avi)</td><td>dat. enk. (duci, matri) · abl. enk. adjectief (forti)</td><td>dat. enk. (fructui) · gen./dat. enk. (rei)</td></tr>\n<tr><td><i>-o</i></td><td>dat. enk. · abl. enk. m./o. (avo, dono)</td><td>—</td><td>—</td></tr>\n<tr><td><i>-os</i></td><td>acc. mv. m. (avos)</td><td>—</td><td>—</td></tr>\n<tr><td><i>-orum / -arum</i></td><td>gen. mv.</td><td>—</td><td><i>rerum</i> = gen. mv.</td></tr>\n<tr><td><i>-is</i></td><td>dat. mv. · abl. mv. (avis, rosis, donis)</td><td>gen. enk. (ducis, matris, corporis) · soms nom. enk. (civis, hostis, fortis)</td><td>—</td></tr>\n<tr><td><i>-e</i></td><td>voc. enk. m. (domine)</td><td>abl. enk. (duce, matre, corpore) · nom./acc. enk. o. adjectief (forte)</td><td>abl. enk. (re, die)</td></tr>\n<tr><td><i>-em</i></td><td>—</td><td>acc. enk. m./v. (ducem, matrem)</td><td>acc. enk. (rem, diem)</td></tr>\n<tr><td><i>-es</i></td><td>—</td><td>nom. mv. · acc. mv. m./v. (duces, matres)</td><td>nom. enk. · nom. mv. · acc. mv. (res, dies)</td></tr>\n<tr><td><i>-ibus</i></td><td>—</td><td>dat. mv. · abl. mv. (ducibus)</td><td>dat. mv. · abl. mv. (fructibus; <i>rebus</i>)</td></tr>\n<tr><td><i>-u</i></td><td>—</td><td>—</td><td>abl. enk. (fructu, manu)</td></tr>\n</table>\n\n<h3>Stap 2: van naamval naar functie</h3>\n<table>\n<tr><th style=\"width:22mm\">Naamval</th><th>Functie</th><th>Vraag</th></tr>\n<tr><td>nominatief</td><td>O · NWD (bij <i>esse</i>, <i>fieri</i>, <i>videri</i>)</td><td>wie of wat doet de handeling?</td></tr>\n<tr><td>genitief</td><td>BVB bij (kern)</td><td>vertaald met \"van\"</td></tr>\n<tr><td>datief<br><span class=\"small\">= personen</span></td><td>MV, bij werkwoorden van zeggen en geven</td><td>aan wie?</td></tr>\n<tr><td>accusatief</td><td>zonder voorzetsel: LV<br>na een voorzetsel: BWB van richting (<i>in, ad</i>; soms zonder voorzetsel: <i>Romam, domum</i>)<br>BWB van plaats (<i>ante, ad, apud</i>)<br>BWB van tijdsduur (<i>per</i>)<br>BWB van tijdstip (<i>post</i>)</td><td>wie of wat ondergaat de handeling?<br>waarheen?<br><br>waar?<br>hoelang?<br>wanneer?</td></tr>\n<tr><td>ablatief<br><span class=\"small\">= dingen</span></td><td>zonder voorzetsel: BWB van middel, wijze, oorzaak, tijdstip<br><i>in, sub</i> + abl.: BWB van plaats<br><i>a/ab</i> + abl. + passief: BWB van handelend persoon<br><i>cum</i> + abl.: BWB van begeleiding</td><td>waarmee? hoe? waardoor? wanneer?<br>waar?<br>door wie?<br>met wie?</td></tr>\n<tr><td>vocatief</td><td>aanspreking</td><td>gescheiden door een komma</td></tr>\n</table>"
+   "html": "<div class=\"tip\"><b>Stap 1: zoek de genitief</b> (uit je woordenlijst). Die zegt welke klasse het is. Pas dan weet je wat de uitgang betekent.<br>\n<i>regis</i>: rex, <b>regis</b> → 2e klasse → <i>-is</i> = gen. enk. &nbsp;·&nbsp; <i>hastis</i>: hasta, <b>hastae</b> → 1e klasse → <i>-is</i> = dat./abl. mv.</div>\n<table>\n<tr><th style=\"width:17mm\">Uitgang</th><th>1e klasse<br><span class=\"small\">avus, rosa, donum</span></th><th>2e klasse<br><span class=\"small\">dux, mater, corpus, fortis</span></th><th>3e klasse<br><span class=\"small\">fructus, res</span></th></tr>\n<tr><td><i>-a</i></td><td>nom. enk. v. (rosa) · abl. enk. v. (rosā) · nom./acc. mv. o. (dona)</td><td>nom./acc. mv. o. (corpora, fortia)</td><td>—</td></tr>\n<tr><td><i>-ae</i></td><td>gen. enk. · dat. enk. · nom. mv. (rosae)</td><td>—</td><td>—</td></tr>\n<tr><td><i>-am / -as</i></td><td>acc. enk. v. / acc. mv. v.</td><td>—</td><td>—</td></tr>\n<tr><td><i>-us</i></td><td>nom. enk. m. (avus)</td><td>nom./acc. enk. o. (corpus, litus, scelus, tempus)</td><td>nom. enk. · gen. enk. · nom. mv. · acc. mv. (fructus)</td></tr>\n<tr><td><i>-um</i></td><td>acc. enk. m. (avum) · nom./acc. enk. o. (donum)</td><td>gen. mv. (ducum, matrum, corporum; fortium)</td><td>acc. enk. (fructum) · gen. mv. (fructuum)</td></tr>\n<tr><td><i>-i</i></td><td>gen. enk. m./o. (avi, doni) · nom. mv. m. (avi)</td><td>dat. enk. (duci, matri) · abl. enk. adjectief (forti)</td><td>dat. enk. (fructui) · gen./dat. enk. (rei)</td></tr>\n<tr><td><i>-o</i></td><td>dat. enk. · abl. enk. m./o. (avo, dono)</td><td>—</td><td>—</td></tr>\n<tr><td><i>-os</i></td><td>acc. mv. m. (avos)</td><td>—</td><td>—</td></tr>\n<tr><td><i>-orum / -arum</i></td><td>gen. mv.</td><td>—</td><td><i>rerum</i> = gen. mv.</td></tr>\n<tr><td><i>-is</i></td><td>dat. mv. · abl. mv. (avis, rosis, donis)</td><td>gen. enk. (ducis, matris, corporis) · soms nom. enk. (civis, hostis, fortis)</td><td>—</td></tr>\n<tr><td><i>-e</i></td><td>voc. enk. m. (domine)</td><td>abl. enk. (duce, matre, corpore) · nom./acc. enk. o. adjectief (forte)</td><td>abl. enk. (re, die)</td></tr>\n<tr><td><i>-em</i></td><td>—</td><td>acc. enk. m./v. (ducem, matrem)</td><td>acc. enk. (rem, diem)</td></tr>\n<tr><td><i>-es</i></td><td>—</td><td>nom. mv. · acc. mv. m./v. (duces, matres)</td><td>nom. enk. · nom. mv. · acc. mv. (res, dies)</td></tr>\n<tr><td><i>-ibus</i></td><td>—</td><td>dat. mv. · abl. mv. (ducibus)</td><td>dat. mv. · abl. mv. (fructibus; <i>rebus</i>)</td></tr>\n<tr><td><i>-u</i></td><td>—</td><td>—</td><td>abl. enk. (fructu, manu)</td></tr>\n</table>\n\n<h3>Stap 2: van naamval naar functie</h3>\n<table>\n<tr><th style=\"width:22mm\">Naamval</th><th>Functie</th><th>Vraag</th></tr>\n<tr><td>nominatief</td><td>O · NWD (bij <i>esse</i>, <i>fieri</i>, <i>videri</i>)</td><td>wie of wat doet de handeling?</td></tr>\n<tr><td>accusatief</td><td>zonder voorzetsel: LV<br>na een voorzetsel: BWB van richting (<i>in, ad</i>; soms zonder voorzetsel: <i>Romam, domum</i>)<br>BWB van plaats (<i>ante, ad, apud</i>)<br>BWB van tijdsduur (<i>per</i>)<br>BWB van tijdstip (<i>post</i>)</td><td>wie of wat ondergaat de handeling?<br>waarheen?<br><br>waar?<br>hoelang?<br>wanneer?</td></tr>\n<tr><td>genitief</td><td>BVB bij (kern)</td><td>vertaald met \"van\"</td></tr>\n<tr><td>datief<br><span class=\"small\">= personen</span></td><td>MV, bij werkwoorden van zeggen en geven</td><td>aan wie?</td></tr>\n<tr><td>ablatief<br><span class=\"small\">= dingen</span></td><td>zonder voorzetsel: BWB van middel, wijze, oorzaak, tijdstip<br><i>in, sub</i> + abl.: BWB van plaats<br><i>a/ab</i> + abl. + passief: BWB van handelend persoon<br><i>cum</i> + abl.: BWB van begeleiding</td><td>waarmee? hoe? waardoor? wanneer?<br>waar?<br>door wie?<br>met wie?</td></tr>\n<tr><td>vocatief</td><td>aanspreking</td><td>gescheiden door een komma</td></tr>\n</table>"
   },
   {
    "id": "kaart2",

@@ -87,12 +87,15 @@
     const w = S().words;
     const e = w[id] || { box: 0, due: U.today(), mastered: false, seen: 0 };
     e.seen++;
-    if (firstTry) { e.box = Math.min(4, e.box + 1); if (!e.mastered) e.mastered = true; }
+    // SPEC: a word is mastered when it keeps being right, not after one lucky answer: box 3 or higher
+    // (three right first tries in a row); a mistake takes it back.
+    if (firstTry) e.box = Math.min(4, e.box + 1);
     else e.box = 0;
+    e.mastered = e.box >= 3;
     e.due = U.addDays(U.today(), LEITNER[e.box]);
     w[id] = e;
   }
-  const wordsMastered = () => Object.values(S().words).filter((w) => w.mastered).length;
+  const wordsMastered = () => Object.values(S().words).filter((w) => w.box >= 3).length;
 
   // ---------------------------------------------------------------------------
   // Recording an answered item
@@ -158,7 +161,10 @@
     const L = S().lessons[node.id] || {};
     const done = Object.keys(L).filter((k) => L[k].done).length;
     const starSum = Object.values(L).reduce((a, x) => a + (x.best || 0), 0);
-    const gold = keys.length > 0 && vals.every((v) => v != null && v >= 85);
+    // Gold: every rule of the node at 85 or more, or all four lessons with three stars (some rules
+    // come up only a few times per lesson, so their average cannot reach 85 in four lessons).
+    const allStars = [0, 1, 2, 3].every((k) => L[k] && L[k].best === 3);
+    const gold = keys.length > 0 && (vals.every((v) => v != null && v >= 85) || allStars);
     return { avg: Math.round(avg), done, starSum, gold };
   }
   function streakOnLesson() {
@@ -220,8 +226,8 @@
     q.day = U.today();
     q.list = weakestRules(3).map((r) => ({ id: "q-" + r, rule: r, target: 5, progress: 0, reward: 15, done: false,
       text: `Maak 5 oefeningen zonder fout op ${r} (${VL.ruleById[r].short})` }));
-    const unseen = VL.bank.all().filter((s) => !s.text && !S().items["T1:" + s.id] && (S().settings.caput3 || s.cap !== 3));
-    const pool = unseen.length ? unseen : VL.bank.all().filter((s) => !s.text);
+    const unseen = VL.bank.active().filter((s) => !s.text && !S().items["T1:" + s.id]);
+    const pool = unseen.length ? unseen : VL.bank.active().filter((s) => !s.text);
     q.oracle = { sid: pool[U.hash(U.today()) % pool.length].id, done: false };
     VL.store.save();
     return q;
