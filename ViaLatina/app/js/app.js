@@ -24,6 +24,12 @@
       top.append(el("span", { class: "pill", title: "Vuur van Vesta", id: "pill-fire" }, "🔥 " + st.streak.count));
       top.append(el("span", { class: "pill", title: "XP", id: "pill-xp" }, "⭐ " + st.xp));
     }
+    if (st.profile) {
+      // Back-up button, on every screen. The dot shows progress that is not in a back-up yet.
+      const b = el("button", { class: "iconbtn backup" + (VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Bewaar een back-up van je voortgang", title: "Bewaar een back-up" }, "💾");
+      b.addEventListener("click", () => VL.store.download().then((ok) => { if (ok) VL.ui.toast("Back-up bewaard. Bewaar het bestand goed: je kunt het later importeren."); }));
+      top.append(b);
+    }
     main.append(top);
     if (!opts.noTabs) {
       const bar = el("nav", { class: "tabbar", "aria-label": "Menu" });
@@ -96,6 +102,8 @@
     const f = document.getElementById("pill-fire"), x = document.getElementById("pill-xp");
     if (f) f.textContent = "🔥 " + st.streak.count;
     if (x) x.textContent = "⭐ " + st.xp;
+    const b = document.getElementById("btn-backup");
+    if (b) b.classList.toggle("todo", VL.store.unsaved());
   }
   VL.app = { render, route, refresh };
   window.addEventListener("hashchange", render);

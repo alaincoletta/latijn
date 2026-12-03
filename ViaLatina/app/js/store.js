@@ -27,6 +27,7 @@
       inv: { owned: [], equip: {} },
       exams: [], // { date, score, perRule }
       stats: { answers: 0, firstTry: 0, combo: 0, bestCombo: 0, lessons: 0, sentencesClean: 0 },
+      backup: { at: null, answers: 0 }, // last export: when, and stats.answers at that moment
     };
   }
 
@@ -68,21 +69,44 @@
     },
     reset() { store.state = fresh(); store.save(true); },
     exportJson() { return JSON.stringify({ app: "Via Latina", exported: new Date().toISOString(), state: store.state }, null, 1); },
+    // True when answers were given since the last export.
+    unsaved() { return store.state.stats.answers > ((store.state.backup && store.state.backup.answers) || 0); },
+    markSaved() { store.state.backup = { at: new Date().toISOString(), answers: store.state.stats.answers }; store.save(true); },
+    // Saves the back-up file. Resolves true when saved, false when the user cancelled.
+    // iPhone and iPad get the share sheet ("Bewaar in Bestanden"): a plain download does not
+    // work there when the app runs from the home screen.
     download() {
-      const blob = new Blob([store.exportJson()], { type: "application/json" });
-      const a = document.createElement("a");
+      const json = store.exportJson();
       const name = (store.state.profile && store.state.profile.name || "voortgang").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      a.href = URL.createObjectURL(blob);
-      a.download = `via-latina-${name}-${VL.u.today()}.json`;
-      document.body.append(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      const fileName = `via-latina-${name}-${VL.u.today()}.json`;
+      const viaLink = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.download = fileName;
+        document.body.append(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        store.markSaved();
+        return true;
+      };
+      const nav = typeof navigator !== "undefined" ? navigator : {};
+      const ios = /iPad|iPhone|iPod/.test(nav.userAgent || "") || (/Macintosh/.test(nav.userAgent || "") && nav.maxTouchPoints > 1);
+      if (ios && nav.canShare && typeof File !== "undefined") {
+        const file = new File([json], fileName, { type: "application/json" });
+        if (nav.canShare({ files: [file] })) {
+          return nav.share({ files: [file], title: "Via Latina back-up" })
+            .then(() => { store.markSaved(); return true; })
+            .catch((e) => (e && e.name === "AbortError" ? false : viaLink()));
+        }
+      }
+      return Promise.resolve(viaLink());
     },
     importJson(text) {
       const data = JSON.parse(text);
       const st = data && data.state ? data.state : data;
       if (!st || typeof st !== "object" || !("xp" in st) || !("settings" in st)) throw new Error("Dit is geen Via Latina-bestand.");
       store.state = migrate(st);
+      store.state.backup = { at: (data && data.exported) || store.state.backup.at, answers: store.state.stats.answers }; // the imported file is the back-up
       store.save(true);
       return store.state;
     },
