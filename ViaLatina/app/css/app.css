@@ -253,3 +253,26 @@ body[data-skin="nacht"] .actions { background: linear-gradient(rgba(31, 36, 48, 
 body[data-skin="nacht"] input.typed, body[data-skin="nacht"] .answer-line, body[data-skin="nacht"] .bucket { background: #20252f; color: var(--ink); }
 body[data-skin="marmer"] { --bg: #f4f4f2; --card: #ffffff; --line: #dcdcd6; --olive-l: #ececea; --gold-l: #f3efe2; }
 body[data-skin="marmer"] .region { background: #ebebe7 !important; }
+
+/* references in hints (js/refs.js): buttons, the panel under the hint, highlights */
+.refbtn { font: inherit; color: var(--ink); background: var(--gold-l); border: 1px solid #c9a43a; border-radius: 6px; padding: 0 5px; margin: 0 1px; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 2px; min-height: 24px; }
+.refbtn:hover, .refbtn:focus-visible { background: #f7e39a; outline: 2px solid var(--terra); outline-offset: 1px; }
+.refbtn .refmark { display: inline-block; font-size: .85em; line-height: 1; margin-left: 4px; font-weight: 700; text-decoration: none; transition: transform .15s; }
+.refbtn.open { background: var(--olive-l); border-color: var(--olive); }
+.refbtn.open .refmark { transform: rotate(180deg); }
+.refbtn.rule { color: #fff; background: var(--ink); border-color: var(--ink); text-decoration: none; padding: 1px 7px; font-size: .78rem; font-weight: 800; }
+.refbtn.rule.open { background: var(--olive); border-color: var(--olive); }
+.refpanel { margin: 6px 0 10px; border: 2px solid var(--olive); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); max-height: 45vh; overflow: auto; overscroll-behavior: contain; scroll-margin-bottom: 170px; animation: pop .2s ease-out; }
+.refpanel .rp-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--olive-l); border-bottom: 1px solid var(--line); }
+.refpanel .rp-title { flex: 1; font-size: .95rem; }
+.refpanel .rp-close { border: 1px solid var(--line); background: var(--card); border-radius: 8px; min-width: 36px; min-height: 36px; cursor: pointer; }
+.refpanel .rp-body { padding: 8px 10px; font-size: .95rem; }
+.refpanel .rp-body table { font-size: .85rem; }
+.refpanel .rp-foot { padding: 6px 10px 10px; font-size: .9rem; }
+.refpanel .rp-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.refpanel .rp-word { font: inherit; font-size: .9rem; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; min-height: 40px; cursor: pointer; }
+.refpanel .rp-word:hover, .refpanel .rp-word:focus-visible { border-color: var(--terra); }
+.hl, .cardhtml .hl, table.t .hl { background: #fff3c4 !important; box-shadow: inset 0 0 0 2px #d4a017; }
+.hl-strong, .cardhtml .hl-strong, table.t .hl-strong { background: #ffd966 !important; box-shadow: inset 0 0 0 3px #8e6d10; font-weight: 700; }
+li.hl, li.hl-strong, .lexrow.hl-strong, .passage .ln.hl, h3.hl { border-radius: 6px; padding-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .refpanel { animation: none; } .refbtn .refmark { transition: none; } }
