@@ -188,12 +188,15 @@
   // #/kaarten/paren/hl/3, #/kaarten/cultuur/hl/<topic>~<n>, #/kaarten/teksten/t4/hl/23.24,
   // #/kaarten/woorden/49 (or a lexicon id). The highlighted part scrolls into view.
   VL.screens.kaarten = {
-    chrome: () => ({ title: "Kaarten en woordenlijst" }),
+    chrome: () => ({ title: "Kaarten" }),
     render(body, args) {
       const tabs = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"], ["cultuur", "Cultuur"], ["teksten", "Teksten"], ["woorden", "Woordenlijst"], ["bundel", "Om te printen"]];
       const cur = args[0] || "k1";
       const hl = args[1] === "hl" ? args[2] : args[2] === "hl" ? args[3] : null;
-      body.append(el("div", { class: "row", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id }, lab))));
+      const tabRow = el("div", { class: "row kaartentabs", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id, "aria-current": id === cur ? "page" : null }, lab)));
+      body.append(tabRow);
+      // Phone: the tabs are one scrolling row; keep the open tab in view.
+      requestAnimationFrame(() => { const on = tabRow.querySelector("[aria-current]"); if (on && tabRow.scrollWidth > tabRow.clientWidth) tabRow.scrollLeft = on.offsetLeft - tabRow.offsetLeft - 12; });
       const card = el("div", { class: "card cardhtml" });
       body.append(card);
       if (/^k[123]$/.test(cur)) {

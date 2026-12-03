@@ -276,3 +276,38 @@ body[data-skin="marmer"] .region { background: #ebebe7 !important; }
 .hl-strong, .cardhtml .hl-strong, table.t .hl-strong { background: #ffd966 !important; box-shadow: inset 0 0 0 3px #8e6d10; font-weight: 700; }
 li.hl, li.hl-strong, .lexrow.hl-strong, .passage .ln.hl, h3.hl { border-radius: 6px; padding-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .refpanel { animation: none; } .refbtn .refmark { transition: none; } }
+
+/* ---------------------------------------------------------------------------
+   Kaarten: the looseleaf look of the start page (assets/looseleaf-lite.css).
+   Kevin Sans has no macrons, so it is only for Dutch headings and buttons;
+   Latin and the card text stay in the print font. Not with the night skin.
+   --------------------------------------------------------------------------- */
+.iconbtn.home { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) { background: var(--ll-desk); --line: rgba(143, 176, 212, .7); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar { background: linear-gradient(var(--ll-desk) 80%, rgba(168, 200, 187, 0)); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .title { font-family: var(--ll-hand); font-size: 1.25rem; color: var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .pill,
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .iconbtn { background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 2px 0 var(--ll-ink); color: var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .kaartentabs { gap: 8px; }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .kaartentabs .btn { font-family: var(--ll-hand); font-size: 1rem; color: var(--ll-ink); background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 2px 0 var(--ll-ink); min-height: 40px; }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .kaartentabs .btn:not(.ghost) { background: var(--ll-hi); transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card { background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r1); box-shadow: 4px 5px 0 var(--ll-shadow); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card h2,
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card h3 { font-family: var(--ll-hand); color: var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card h3 { border-bottom: 2px solid var(--ll-pencil-mark); border-radius: 0 0 40% 60% / 0 0 3px 2px; }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .cardhtml th { font-family: var(--ll-hand); background: transparent; border: 0; border-bottom: 2px solid var(--ll-ink); color: var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .cardhtml td { border: 0; border-bottom: 1px solid var(--line); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .cardhtml tr:hover td { background: rgba(248, 220, 76, .22); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .cardhtml .tip { background: var(--ll-sticky-yellow); border-left: 0; border-radius: 2px 3px 12px 3px / 3px 2px 14px 3px; box-shadow: 2px 3px 0 rgba(58, 44, 30, .16), 4px 7px 10px rgba(58, 44, 30, .18); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .lexrow { border-bottom: 1px solid var(--line); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card input,
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card select { border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); background: var(--ll-card); color: var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card .btn.small { font-family: var(--ll-hand); color: var(--ll-ink); background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 2px 0 var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card .btn.small:not(.ghost) { background: var(--ll-sticky-green); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .tabbar { background: var(--ll-paper); border-top: 2px solid var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .card select { min-height: 40px; padding: 6px 10px; font-size: .95rem; margin: 4px 0; }
+@media (max-width: 640px) {
+  /* phone: one scrolling row of tabs, as on the start page */
+  .kaartentabs { flex-wrap: nowrap; overflow-x: auto; padding: 2px 4px 8px 2px; -webkit-overflow-scrolling: touch; }
+  .kaartentabs .btn { flex: 0 0 auto; white-space: nowrap; }
+}
