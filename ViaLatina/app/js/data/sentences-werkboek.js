@@ -27,8 +27,8 @@ window.VL.bankSrc = (window.VL.bankSrc || []).concat([
   // ---- G set 2 ----
   { id: "g07", src: "G2.1", la: "Rex potens de scelere iudicabit.",
     tok: "rex.nom.enk:O potens.nom.enk^0 de scelus.abl.enk:BWB-waarover iudicare.3.enk.fs",
-    nl: "De machtige koning=0,1 | zal oordelen=4 ~oordeelt:R10 ~oordeelde:R10 | over de misdaad=2,3 ~o misdaad:R6",
-    orders: ["0 2 1"], nlFull: "De machtige koning zal over de misdaad oordelen." },
+    nl: "De machtige koning=0,1 | zal=4 ~oordeelt:R10 ~oordeelde:R10 | over de misdaad=2,3 ~o misdaad:R6 | oordelen=4",
+    orders: ["0 1 3 2"] },
   { id: "g08", src: "G2.2", la: "Quia hostes urbem incenderunt, cives in silvam fugerunt.",
     tok: "//1 quia hostis.nom.mv:O urbs.acc.enk:LV incendere.3.mv.perf //0 civis.nom.mv:O in silva.acc.enk:BWB-richting fugere.3.mv.perf",
     nl: "Omdat=0 | de vijanden=1 | de stad=2 | in brand staken,=3 ~in brand steken,:R9 | vluchtten=7 ~vluchten:R9 | de burgers=4 ~de burger:R3 | het bos in=5,6 ~in het bos:R5" },

@@ -20,7 +20,7 @@
   const M = () => VL.morph;
 
   const CASE_TAGS = ["nom", "acc", "gen", "dat", "abl", "voc"];
-  const TIJD_TAGS = ["praes", "imperf", "fs", "perf"];
+  const TIJD_TAGS = ["praes", "imperf", "fs", "perf", "plqperf"];
   const POS_TAGS = ["subst", "adj", "ww", "vnw", "bijw", "voegw", "voorz", "naam"];
   const ROL = {
     plaats: "plaats", richting: "richting", tijdstip: "tijdstip", tijdsduur: "tijdsduur", middel: "middel", wijze: "wijze",
@@ -139,6 +139,8 @@
         if (e.pos === "vnw" && !tok.cas && tok.pos === "vnw") tok.pos = "vnw";
       } else {
         tok.lemma = tok.lemmaRaw;
+        // A glossed text word written as its own form (narrabat{vertelde}): no infinitive to show.
+        if (mo.plain(tok.lemmaRaw) === mo.plain(form)) tok.noLemma = true;
         tok.pos = tok.pos || (tok.pers || tok.inf ? "ww" : tok.cas ? "subst" : "anders");
       }
       tok.form = form;

@@ -86,6 +86,7 @@
       imperf: "imperfectum: kenletters -ba- (amare, monere) of -eba- (tegere, audire, capere)",
       fs: "futurum simplex: kenletter -b- + bindklinker bij amare/monere; -e- (1ste p. enk. -a-) bij tegere, audire, capere",
       perf: "perfectum: perfectumstam (2e stamtijd) + -i, -isti, -it, -imus, -istis, -erunt",
+      plqperf: "plusquamperfectum (had … + volt. deelw.): perfectumstam + -eram, -eras, -erat …; in de tekst staat het erbij",
     };
     const e = t.id && M().byId(t.id);
     let s = `Kaart 2: ${KAART2[t.tijd] || ""}.`;
