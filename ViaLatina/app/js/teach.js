@@ -26,18 +26,18 @@
   }
 
   const CARD1_FN = {
-    nom: "nominatief = O · NWD (bij esse)",
-    gen: "genitief = BVB bij een substantief (van wie? van wat?)",
-    dat: "datief = MV (aan wie? voor wie?)",
-    acc: "accusatief zonder voorzetsel = LV; in, ad + acc. = BWB van richting; per + acc. = BWB van tijdsduur",
-    abl: "ablatief zonder voorzetsel = BWB van middel, wijze, oorzaak, tijdstip; in + abl. = plaats; a/ab + abl. + passief = handelend persoon; cum + abl. = begeleiding",
+    nom: "nominatief = O · NWD (bij esse, fieri, videri)",
+    gen: "genitief = BVB bij een kern (vertaald met 'van')",
+    dat: "datief = MV (aan wie?), vaak een persoon",
+    acc: "accusatief zonder voorzetsel = LV; na een voorzetsel = BWB van richting (in, ad), plaats (ante, ad, apud), tijdsduur (per) of tijdstip (post)",
+    abl: "ablatief zonder voorzetsel = BWB van middel, wijze, oorzaak, tijdstip; in, sub + abl. = plaats; a/ab + abl. + passief = handelend persoon; cum + abl. = begeleiding",
     voc: "vocatief = aanspreking",
   };
 
   // "Kaart 1: rex, regis, m. → 2e klasse; -is = gen. enk. · soms nom. enk."
   function caseLine(t) {
     const e = t.id && M().byId(t.id);
-    if (!e) return `${t.t} = ${M().CASE_LABEL[t.cas]} ${t.num}.`;
+    if (!e) return `Kaart 1: ${t.t} = ${M().CASE_LABEL[t.cas]} ${t.num}.`;
     if (e.pos === "vnw") return `Kaart 3: ${t.t} is een vorm van ${D(e.mac)} = ${M().CASE_LABEL[t.cas]} ${t.num}.`;
     if (e.pos === "naam" && e.table) return `${t.t} = ${M().CASE_LABEL[t.cas]} ${t.num}. van ${D(e.mac)}.`;
     const kl = e.klasse;
@@ -48,14 +48,14 @@
 
   function verbLine(t) {
     const KAART2 = {
-      praes: "praesens: stam + (bindvocaal) + uitgang",
-      imperf: "imperfectum: kenmerk -ba-",
-      fs: "futurum simplex: -b- + bindvocaal bij amare/monere; -a- / -e- bij tegere, audire, capere",
-      perf: "perfectum: 2e stamtijd + -i, -isti, -it, -imus, -istis, -erunt",
+      praes: "praesens: stam + (bindklinker i, e, u) + uitgang",
+      imperf: "imperfectum: kenletters -ba- (amare, monere) of -eba- (tegere, audire, capere)",
+      fs: "futurum simplex: kenletter -b- + bindklinker bij amare/monere; -e- (1ste p. enk. -a-) bij tegere, audire, capere",
+      perf: "perfectum: perfectumstam (2e stamtijd) + -i, -isti, -it, -imus, -istis, -erunt",
     };
     const e = t.id && M().byId(t.id);
     let s = `Kaart 2: ${KAART2[t.tijd] || ""}.`;
-    if (t.vox === "passief") s += " Passief: -r, -ris, -tur, -mur, -mini, -ntur.";
+    if (t.vox === "passief") s += " Passief: -(o)r, -ris, -tur, -mur, -mini, -ntur.";
     const r = M().analyse(t.form || t.t).find((x) => x.lemma === t.lemma && x.tijd === t.tijd && x.pers === t.pers && x.num === t.num);
     if (r && r.split) s += ` ${r.split.join("-")}.`;
     if (e) s += ` = ${M().determineVerb({ vox: t.vox, tijd: t.tijd, pers: t.pers, num: t.num, lemma: e.la })}`;

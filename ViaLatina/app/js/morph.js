@@ -342,32 +342,32 @@
           : [[S, "ba", "m"], [S, "bā", "s"], [S, "ba", "t"], [S, "bā", "mus"], [S, "bā", "tis"], [S, "ba", "nt"]];
       } else if (tijd === "fs") {
         rows = P
-          ? [[S, "b", "o", "r"], [S, "b", "e", "ris"], [S, "b", "i", "tur"], [S, "b", "i", "mur"], [S, "b", "i", "minī"], [S, "b", "u", "ntur"]]
+          ? [[S, "b", "or"], [S, "b", "e", "ris"], [S, "b", "i", "tur"], [S, "b", "i", "mur"], [S, "b", "i", "minī"], [S, "b", "u", "ntur"]]
           : [[S, "b", "ō"], [S, "b", "i", "s"], [S, "b", "i", "t"], [S, "b", "i", "mus"], [S, "b", "i", "tis"], [S, "b", "u", "nt"]];
       }
     } else {
       // tegere, audire, capere
       let S, Si, imp, fut;
-      if (e.model === "tegere") { S = inf.slice(0, -3); Si = S; imp = [S, "ē"]; fut = [S]; }
-      else if (e.model === "audire") { S = inf.slice(0, -2); Si = shortLast(S); imp = [Si, "ē"]; fut = [Si]; }
-      else { S = inf.slice(0, -3); Si = S + "i"; imp = [Si, "ē"]; fut = [Si]; } // capere
+      if (e.model === "tegere") { S = inf.slice(0, -3); Si = S; imp = [S]; fut = [S]; }
+      else if (e.model === "audire") { S = inf.slice(0, -2); Si = shortLast(S); imp = [Si]; fut = [Si]; }
+      else { S = inf.slice(0, -3); Si = S + "i"; imp = [Si]; fut = [Si]; } // capere: stem capi-
       if (tijd === "praes") {
         if (e.model === "tegere") {
           rows = P
-            ? [[S, "o", "r"], [S, "e", "ris"], [S, "i", "tur"], [S, "i", "mur"], [S, "i", "minī"], [S, "u", "ntur"]]
+            ? [[S, "or"], [S, "e", "ris"], [S, "i", "tur"], [S, "i", "mur"], [S, "i", "minī"], [S, "u", "ntur"]]
             : [[S, "ō"], [S, "i", "s"], [S, "i", "t"], [S, "i", "mus"], [S, "i", "tis"], [S, "u", "nt"]];
         } else if (e.model === "audire") {
           rows = P
-            ? [[Si, "o", "r"], [S, "ris"], [S, "tur"], [S, "mur"], [S, "minī"], [Si, "u", "ntur"]]
+            ? [[Si, "or"], [S, "ris"], [S, "tur"], [S, "mur"], [S, "minī"], [Si, "u", "ntur"]]
             : [[Si, "ō"], [S, "s"], [Si, "t"], [S, "mus"], [S, "tis"], [Si, "u", "nt"]];
         } else {
           rows = P
-            ? [[Si, "o", "r"], [S, "e", "ris"], [S, "i", "tur"], [S, "i", "mur"], [S, "i", "minī"], [Si, "u", "ntur"]]
-            : [[Si, "ō"], [S, "i", "s"], [S, "i", "t"], [S, "i", "mus"], [S, "i", "tis"], [Si, "u", "nt"]];
+            ? [[Si, "or"], [S + "e", "ris"], [Si, "tur"], [Si, "mur"], [Si, "minī"], [Si, "u", "ntur"]]
+            : [[Si, "ō"], [Si, "s"], [Si, "t"], [Si, "mus"], [Si, "tis"], [Si, "u", "nt"]];
         }
       } else if (tijd === "imperf") {
-        rows = (P ? [["ba", "r"], ["bā", "ris"], ["bā", "tur"], ["bā", "mur"], ["bā", "minī"], ["ba", "ntur"]]
-          : [["ba", "m"], ["bā", "s"], ["ba", "t"], ["bā", "mus"], ["bā", "tis"], ["ba", "nt"]]).map((x) => imp.concat(x));
+        rows = (P ? [["ēba", "r"], ["ēbā", "ris"], ["ēbā", "tur"], ["ēbā", "mur"], ["ēbā", "minī"], ["ēba", "ntur"]]
+          : [["ēba", "m"], ["ēbā", "s"], ["ēba", "t"], ["ēbā", "mus"], ["ēbā", "tis"], ["ēba", "nt"]]).map((x) => imp.concat(x));
       } else if (tijd === "fs") {
         rows = (P ? [["a", "r"], ["ē", "ris"], ["ē", "tur"], ["ē", "mur"], ["ē", "minī"], ["e", "ntur"]]
           : [["a", "m"], ["ē", "s"], ["e", "t"], ["ē", "mus"], ["ē", "tis"], ["e", "nt"]]).map((x) => fut.concat(x));

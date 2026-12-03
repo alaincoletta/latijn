@@ -178,19 +178,21 @@
   // ---------------------------------------------------------------------------
   // T13 Functies per naamval
   // ---------------------------------------------------------------------------
+  // Rows follow the teacher's sheet "Schema van de naamvallen en hun functies (+rol)".
   const FUNCS = [
-    ["onderwerp (O)", "nom"], ["naamwoordelijk deel (NWD) bij esse", "nom"], ["BVB bij een substantief: van wie? van wat?", "gen"],
-    ["meewerkend voorwerp (MV): aan wie? voor wie?", "dat"], ["lijdend voorwerp (LV), zonder voorzetsel", "acc"], ["BWB van richting na in of ad", "acc"],
-    ["BWB van tijdsduur na per", "acc"], ["BWB van middel of wijze, zonder voorzetsel", "abl"], ["BWB van plaats na in", "abl"],
-    ["BWB van handelend persoon na a/ab bij een passief", "abl"], ["BWB van begeleiding na cum", "abl"], ["aanspreking", "voc"],
-    ["BWB van tijdstip zonder voorzetsel (nocte)", "abl"], ["BWB van oorzaak zonder voorzetsel (fame)", "abl"],
+    ["onderwerp (O): wie of wat doet de handeling?", "nom"], ["naamwoordelijk deel (NWD) bij esse", "nom"], ["BVB bij een kern: vertaald met 'van'", "gen"],
+    ["meewerkend voorwerp (MV): aan wie?", "dat"], ["lijdend voorwerp (LV): wie of wat ondergaat de handeling?", "acc"], ["BWB van richting na in of ad: waarheen?", "acc"],
+    ["BWB van tijdsduur na per: hoelang?", "acc"], ["BWB van middel, zonder voorzetsel: waarmee?", "abl"], ["BWB van plaats na in of sub: waar?", "abl"],
+    ["BWB van handelend persoon na a/ab bij een passief: door wie?", "abl"], ["BWB van begeleiding na cum", "abl"], ["aanspreking, gescheiden door een komma", "voc"],
+    ["BWB van tijdstip zonder voorzetsel (nocte): wanneer?", "abl"], ["BWB van oorzaak zonder voorzetsel (fame): waardoor?", "abl"],
+    ["BWB van plaats na ante of apud: waar?", "acc"], ["BWB van tijdstip na post: wanneer?", "acc"], ["BWB van wijze, zonder voorzetsel (magno studio): hoe?", "abl"],
   ];
   reg("T13", {
     name: "Functies per naamval",
     keys() { return ["0", "1", "2", "3"]; },
     make(key) {
       const k = +key;
-      const rows = k === 0 ? FUNCS.slice(0, 7) : k === 1 ? FUNCS.slice(7) : sample(FUNCS, 7, VL.u.rng(key));
+      const rows = k === 0 ? FUNCS.slice(0, 7) : k === 1 ? FUNCS.slice(7, 14) : sample(FUNCS, 7, VL.u.rng(key));
       return { rules: ["R5", "R7", "R8"], topics: ["functies"], rows, desc: "Kaart 1 stap 2" };
     },
     render(f, it) {
