@@ -71,7 +71,11 @@
     exportJson() { return JSON.stringify({ app: "Via Latina", exported: new Date().toISOString(), state: store.state }, null, 1); },
     // True when answers were given since the last export.
     unsaved() { return store.state.stats.answers > ((store.state.backup && store.state.backup.answers) || 0); },
-    markSaved() { store.state.backup = { at: new Date().toISOString(), answers: store.state.stats.answers }; store.save(true); },
+    markSaved() {
+      store.state.backup = { at: new Date().toISOString(), answers: store.state.stats.answers };
+      store.save(true);
+      if (VL.sound && VL.sound.event) VL.sound.event("saved");
+    },
     // Saves the back-up file. Resolves true when saved, false when the user cancelled.
     // iPhone and iPad get the share sheet ("Bewaar in Bestanden"): a plain download does not
     // work there when the app runs from the home screen.
@@ -108,6 +112,7 @@
       store.state = migrate(st);
       store.state.backup = { at: (data && data.exported) || store.state.backup.at, answers: store.state.stats.answers }; // the imported file is the back-up
       store.save(true);
+      if (VL.sound && VL.sound.event) VL.sound.event("saved");
       return store.state;
     },
   };

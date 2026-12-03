@@ -56,7 +56,6 @@
         tiles[armed].style.outline = "";
         d.append(tiles[armed]);
         armed = null;
-        VL.sound.play("tap");
         f.setPrimary("Controleer", check, Object.keys(placed).length === words.length);
       });
       bEls[k] = d;

@@ -326,7 +326,7 @@
         el("div", { class: "card" }, el("h3", null, "Over jou"), el("label", null, "Naam"), name, el("p"), el("label", null, "Datum van je examen"), date),
         el("div", { class: "card" }, el("h3", null, "Weergave"),
           toggle("macrons", "Toon lengtetekens (ā, ē, ī)", "Op je toetsen staan ze niet. Zet ze aan om de uitspraak te leren."),
-          toggle("sound", "Geluid", "Korte piepjes bij juist en fout."),
+          toggle("sound", "Geluid", "Klikjes bij elke knop en korte piepjes bij juist en fout."),
           toggle("caput3", "Caput 3 hoort bij mijn examen", "Zet de regio Itinera en de woorden 3.2 en 3.3 aan of uit.")),
         el("div", { class: "card" }, el("h3", null, "Voortgang"),
           el("p", { class: "small" }, "Alles wordt op dit toestel bewaard. Maak een back-up met de knop 💾 bovenaan of hier, en importeer hem op een ander toestel."),
