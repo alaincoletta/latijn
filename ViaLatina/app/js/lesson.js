@@ -167,8 +167,14 @@
       const b = node.boss;
       const plan = VL.lessons.bossPlan(node);
       let sentences = plan.sentences.length ? plan.sentences : VL.bank.all().filter((s) => !s.text).map((s) => s.id).slice(0, 6);
-      const unseen = sentences.filter((id) => !VL.store.state.items["T1:" + id]);
-      sentences = (unseen.length >= 3 ? unseen : sentences).slice(0, 6);
+      // Prefer unseen sentences, but always include sentences that exercise all six steps,
+      // so every head can be cut.
+      const rich = (id) => { const s = VL.bank.get(id); return s && s.tokens.some((t) => t.adj) && s.tokens.some((t) => t.cas && !t.adj && t.fn && t.fn !== "O" && t.fn !== "LV"); };
+      const seen = (id) => !!VL.store.state.items["T1:" + id];
+      const ordered = sentences.filter((id) => !seen(id) && rich(id))
+        .concat(sentences.filter((id) => seen(id) && rich(id)).slice(0, 2))
+        .concat(sentences.filter((id) => !seen(id) && !rich(id)));
+      sentences = VL.u.uniq(ordered.length ? ordered : sentences).slice(0, 6);
       const cut = new Set();
       const headsEl = el("div", { class: "scylla", "aria-label": "koppen" });
       const drawHeads = () => {

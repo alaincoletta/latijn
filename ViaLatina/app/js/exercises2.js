@@ -178,19 +178,21 @@
   // ---------------------------------------------------------------------------
   // T13 Functies per naamval
   // ---------------------------------------------------------------------------
+  // Rows follow the teacher's sheet "Schema van de naamvallen en hun functies (+rol)".
   const FUNCS = [
-    ["onderwerp (O)", "nom"], ["naamwoordelijk deel (NWD) bij esse", "nom"], ["BVB bij een substantief: van wie? van wat?", "gen"],
-    ["meewerkend voorwerp (MV): aan wie? voor wie?", "dat"], ["lijdend voorwerp (LV), zonder voorzetsel", "acc"], ["BWB van richting na in of ad", "acc"],
-    ["BWB van tijdsduur na per", "acc"], ["BWB van middel of wijze, zonder voorzetsel", "abl"], ["BWB van plaats na in", "abl"],
-    ["BWB van handelend persoon na a/ab bij een passief", "abl"], ["BWB van begeleiding na cum", "abl"], ["aanspreking", "voc"],
-    ["BWB van tijdstip zonder voorzetsel (nocte)", "abl"], ["BWB van oorzaak zonder voorzetsel (fame)", "abl"],
+    ["onderwerp (O): wie of wat doet de handeling?", "nom"], ["naamwoordelijk deel (NWD) bij esse", "nom"], ["BVB bij een kern: vertaald met 'van'", "gen"],
+    ["meewerkend voorwerp (MV): aan wie?", "dat"], ["lijdend voorwerp (LV): wie of wat ondergaat de handeling?", "acc"], ["BWB van richting na in of ad: waarheen?", "acc"],
+    ["BWB van tijdsduur na per: hoelang?", "acc"], ["BWB van middel, zonder voorzetsel: waarmee?", "abl"], ["BWB van plaats na in of sub: waar?", "abl"],
+    ["BWB van handelend persoon na a/ab bij een passief: door wie?", "abl"], ["BWB van begeleiding na cum", "abl"], ["aanspreking, gescheiden door een komma", "voc"],
+    ["BWB van tijdstip zonder voorzetsel (nocte): wanneer?", "abl"], ["BWB van oorzaak zonder voorzetsel (fame): waardoor?", "abl"],
+    ["BWB van plaats na ante of apud: waar?", "acc"], ["BWB van tijdstip na post: wanneer?", "acc"], ["BWB van wijze, zonder voorzetsel (magno studio): hoe?", "abl"],
   ];
   reg("T13", {
     name: "Functies per naamval",
     keys() { return ["0", "1", "2", "3"]; },
     make(key) {
       const k = +key;
-      const rows = k === 0 ? FUNCS.slice(0, 7) : k === 1 ? FUNCS.slice(7) : sample(FUNCS, 7, VL.u.rng(key));
+      const rows = k === 0 ? FUNCS.slice(0, 7) : k === 1 ? FUNCS.slice(7, 14) : sample(FUNCS, 7, VL.u.rng(key));
       return { rules: ["R5", "R7", "R8"], topics: ["functies"], rows, desc: "Kaart 1 stap 2" };
     },
     render(f, it) {
@@ -577,7 +579,7 @@
             if (got.has(w.dataset.w)) return;
             if (need.has(w.dataset.w)) { w.classList.add("right"); got.add(w.dataset.w); VL.sound.play("good"); if (got.size === need.size) { f.good("Juist: " + q.answer.join(" ")); f.finish(); } return; }
             w.classList.add("wrong"); setTimeout(() => w.classList.remove("wrong"), 900);
-            f.miss(q.rules ? q.rules[0] : "R12", `Lees de regel${q.lines ? " " + q.lines.join(", ") : ""} nog eens. Kleine woorden tellen mee.`, w, "Dat woord is het niet.");
+            f.miss(q.rules ? q.rules[0] : "R12", `Tekst '${tx.title}'${q.lines ? ", r. " + q.lines.join(", ") : ""}: lees die regel nog eens. Kleine woorden tellen mee.`, w, "Dat woord is het niet.");
           },
         });
         box.prepend(head);
@@ -593,7 +595,7 @@
         const box = f.stage(null);
         box.append(wrap);
         return f.mc({ into: box, q: q.kind === "det" ? `Determineer ${q.word} (r. ${q.line}).` : q.q, options: shuffle(q.options).map((x) => ({ label: x, value: x })), correct: q.answer, cols: 1,
-          wrong: () => ({ rule: (q.rules || [])[0] || null, line: q.kind === "det" ? "Kaart 2: imperfectum -ba-, futurum -b- of -a-/-e-, passief -r, -ris, -tur …" : `Lees de tekst nog eens${q.q && /r\. \d/.test(q.q) ? " (" + q.q.match(/r\. [\d-]+/)[0] + ")" : ""}.` }),
+          wrong: () => ({ rule: (q.rules || [])[0] || null, line: q.kind === "det" ? "Kaart 2: imperfectum -ba-, futurum -b- of -a-/-e-, passief -r, -ris, -tur …" : `Tekst '${tx.title}'${q.q && /r\. \d/.test(q.q) ? ", " + q.q.match(/r\. [\d-]+/)[0] : ""}: lees die regels nog eens en zoek het antwoord in de tekst.` }),
           rightLine: q.split ? `Splitsing: ${q.split}` : null });
       }
       if (q.kind === "case") {
@@ -620,16 +622,43 @@
   });
 
   // ---------------------------------------------------------------------------
+  // T23 Genus: six nouns, pick m., v. or o. for each
+  // ---------------------------------------------------------------------------
+  reg("T23", {
+    name: "Genus: m., v. of o.?",
+    keys() { return Array.from({ length: 24 }, (_, k) => String(k)); },
+    make(key) {
+      const pool = H.lexPool({}, (e) => e.pos === "subst" && ["m", "v", "o"].includes(e.genus));
+      const rows = sample(pool, 6, VL.u.rng("genus" + key));
+      return { rules: ["R2"], topics: ["genus"], rows, desc: rows.map((e) => e.la).join(", ") };
+    },
+    render(f, it) {
+      const box = f.stage("Welk genus heeft elk woord?");
+      f.seg({
+        into: box,
+        rows: it.rows.map((e, i) => [String(i), `${D(e.mac)} – ${H.nlStr(e)}`, [["m", "m."], ["v", "v."], ["o", "o."]]]),
+        solution: () => Object.fromEntries(it.rows.map((e, i) => [String(i), e.genus])),
+        check(p) {
+          const wrongKeys = it.rows.map((e, i) => (p[String(i)] !== e.genus ? String(i) : null)).filter((x) => x != null);
+          if (!wrongKeys.length) return { ok: true, title: "Alles juist!" };
+          const e = it.rows[+wrongKeys[0]];
+          return { ok: false, wrongKeys, rule: "R2", line: `Woordenlijst: ${H.lexLine(e)}.${e.note ? " " + e.note : ""}` };
+        },
+      });
+    },
+  });
+
+  // ---------------------------------------------------------------------------
   // T20 Cultuur
   // ---------------------------------------------------------------------------
   reg("T20", {
     name: "Cultuur",
     keys(opts) { return VL.culture.map((c, k) => (!opts.topic || c.topic === opts.topic ? String(k) : null)).filter(Boolean); },
-    make(key) { const c = VL.culture[+key]; return c ? { rules: [], topics: ["cultuur", "cultuur-" + c.topic], c, desc: c.q } : null; },
+    make(key) { const c = VL.culture[+key]; return c ? { rules: [], topics: c.topic === "grammatica" ? ["theorie"] : ["cultuur", "cultuur-" + c.topic], c, desc: c.q } : null; },
     render(f, it) {
       const c = it.c;
       f.mc({ q: c.q, options: shuffle([c.a].concat(c.w)).map((x) => ({ label: x, value: x })), correct: c.a, cols: 1,
-        wrong: () => ({ line: `Cultuur (${c.topic === "voorspellen" ? "voorspellen in de oudheid" : c.topic === "paris" ? "Paris en Troje" : c.topic === "troje" ? "het paard van Troje" : "Odysseus"}): ${c.a}.` }) });
+        wrong: () => ({ line: c.topic === "grammatica" ? `Onthoud (samenvatting grammatica): ${c.a}.` : `Cultuur (${c.topic === "voorspellen" ? "voorspellen in de oudheid" : c.topic === "paris" ? "Paris en Troje" : c.topic === "troje" ? "het paard van Troje" : "Odysseus"}): ${c.a}.` }) });
     },
   });
 
