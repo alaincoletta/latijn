@@ -91,7 +91,7 @@
 | --- | --- | --- | --- | --- |
 | Kader 3.3 | cursor | cursōris, m. | de loper | < currere (persoon die handelt = m.) |
 | Kader 3.3 | **imperātor** | imperātōris, m. | de bevelhebber | < imperāre, ~ō (bevelen; opeisen) |
-| Kader 3.3 | scriptor | scriptōris, m. | de schrijver | < scrībere (persoon die handelt = m.) |
+| Kader 3.3 | scrīptor | scrīptōris, m. | de schrijver | < scrībere (persoon die handelt = m.) |
 | Kader 3.3 | **victor** | victōris, m. | de overwinnaar | < vincere (persoon die handelt = m.) |
 | Kader 3.3 | **amor** | amōris, m. | de liefde | < amāre (handeling op -or = m.) |
 | Kader 3.3 | **clāmor** | clāmōris, m. | het geroep | < clāmāre (Let op: Ndl. 'het', maar Latijn m.!) |
@@ -123,7 +123,7 @@
 | #234 (2.2) | **glōria** | glōriae | de roem | Ndl. glorie |
 | #262 (2.3) | hasta | hastae | de lans |  |
 | #263 (2.3) | ² **patria** | patriae | het vaderland | Let op: Ndl. 'het', maar Latijn v.! (Lat. pater) |
-| #289 (2.4) | ² invidia | invidiae | de jaloezie; de haat |  |
+| #289 (2.4) | ² **invidia** | invidiae | de jaloezie; de haat |  |
 | #318 (2.10) | rēgia | rēgiae | het paleis | Koninklijke familie; let op: Ndl. 'het', maar Latijn v.! |
 | #324 (3.2) | **umbra** | umbrae | de schaduw; de schim | Fr. l'ombre / Eng. umbrella |
 | #345 (3.3) | **porta** | portae | de poort | Fr. porte |
@@ -237,7 +237,7 @@
 ## 2A. Voorzetsels + accusatief (`+ acc.`)
 | Nr. | Voorzetsel + naamval | Vertaling | TIP / Uitleg |
 | --- | --- | --- | --- |
-| #160 (1.5) | **ad + acc.** | naar; tot; bij | Met beweging: naar/tot bij (richting); zonder beweging: bij (plaats) |
+| #160 (1.5) | ad + acc. | naar; tot; bij | Met beweging: naar/tot bij (richting); zonder beweging: bij (plaats) |
 | #161 (1.5) | **ante + acc.** | vóór |  |
 | #162 (1.5) | **apud + acc.** | bij |  |
 | #163 (1.5) | ² **circum + acc.** | rondom |  |
@@ -289,7 +289,7 @@
 | #73 (1.0) | **is, ea, id** | eius, ~, ~ | hij, zij, het | Speciale genitief: eius |
 | #74 (1.0) | **nōs** | nostrī/nostrum | wij | Fr. nous |
 | #75 (1.0) | **vōs** | vestrī/vestrum | jullie | Fr. vous |
-| #76 (1.0) | iī, eae, ea | eōrum, eārum, eōrum | zij | Meervoud van is, ea, id |
+| #76 (1.0) | **iī, eae, ea** | eōrum, eārum, eōrum | zij | Meervoud van is, ea, id |
 | #82 (1.0) | **hic, haec, hoc** | huius, ~, ~ | deze, dit | Dichtbij! Speciale gen.: huius |
 | #83 (1.0) | **iste, ista, istud** | istīus, ~, ~ | die, dat | Verder weg! Speciale gen.: istīus |
 | #84 (1.0) | **ille, illa, illud** | illīus, ~, ~ | die, dat | Verder weg! Speciale gen.: illīus (Fr. il) |
@@ -346,7 +346,7 @@
 | #99 (1.0) | **dēnique** | ten slotte | tijd / opeenvolging | Signaalwoord opeenvolging |
 | #100 (1.0) | domum | naar huis | plaats / richting | Lat. domus |
 | #101 (1.0) | **etiam** | ook; zelfs; nog | graad / verbinding |  |
-| #102 (1.0) | **hic** | hier | plaats | Niet verwarren met hic, haec, hoc (deze, dit)! |
+| #102 (1.0) | **hīc** | hier | plaats | Niet verwarren met hic, haec, hoc (deze, dit)! |
 | #103 (1.0) | **iam** | al; dadelijk | tijd |  |
 | #104 (1.0) | **ibi** | daar | plaats |  |
 | #105 (1.0) | ideō | daarom | gevolg / reden | Signaalwoord gevolgtrekking |
@@ -437,7 +437,7 @@
 | #23 (1.0) | īrātus + dat. | ~a, ~um | woedend op | Met datief! (Ndl. irriteren) |
 | #24 (1.0) | **longus** | ~a, ~um | lang | Fr. long |
 | #25 (1.0) | **magnus** | ~a, ~um | groot; belangrijk | Magnum |
-| #26 (1.0) | medius | ~a, ~um | middelste; het midden van | Ndl. mediaan |
+| #26 (1.0) | **medius** | ~a, ~um | middelste; het midden van | Ndl. mediaan |
 | #27 (1.0) | **novus** | ~a, ~um | nieuw | Fr. nouveau |
 | #28 (1.0) | **prīmus** | ~a, ~um | eerste; het eerste van |  |
 | #29 (1.0) | **Rōmānus** | ~a, ~um | Romeins |  |
@@ -456,9 +456,9 @@
 | #313 (2.10) | ² **reliquus** | ~a, ~um | overig | Ndl. relikwie / Lat. relinquere |
 | #320 (2.10) | rēgius | ~a, ~um | koninklijk | Koninklijke familie |
 | #327 (3.2) | ² **aequus** | ~a, ~um | gelijk; eerlijk | Eng. equal |
-| #328 (3.2) | aliēnus | ~a, ~um | van een ander; vreemd | Eng. alien |
+| #328 (3.2) | **aliēnus** | ~a, ~um | van een ander; vreemd | Eng. alien |
 | #329 (3.2) | ² **parātus** | ~a, ~um | bereid | Ndl. paraat |
-| #330 (3.2) | ² patrius | ~a, ~um | vaderlijk; voorvaderlijk | Lat. pater / patria |
+| #330 (3.2) | ² **patrius** | ~a, ~um | vaderlijk; voorvaderlijk | Lat. pater / patria |
 
 ### Adjectieven van de 2e klasse (`-is, -e` / 1 uitgang / 3 uitgangen)
 | Nr. | Grondwoord | Middenkolom | Vertaling | Let op |
@@ -494,7 +494,7 @@
 | #73 (1.0) | **is, ea, id** | eius, ~, ~ | hij, zij, het | Speciale genitief: eius |
 | #74 (1.0) | **nōs** | nostrī/nostrum | wij | Fr. nous |
 | #75 (1.0) | **vōs** | vestrī/vestrum | jullie | Fr. vous |
-| #76 (1.0) | iī, eae, ea | eōrum, eārum, eōrum | zij | Meervoud van is, ea, id |
+| #76 (1.0) | **iī, eae, ea** | eōrum, eārum, eōrum | zij | Meervoud van is, ea, id |
 
 ### Bezittelijke voornaamwoorden
 | Nr. | Grondwoord | Middenkolom | Vertaling | Let op |
@@ -555,7 +555,7 @@
 | #238 (2.2) | ōrnāre, ~ō | — | versieren; in orde brengen | Ndl. ornament |
 | #239 (2.2) | ² **vetāre, ~ō** | vetuī, vetitum | verbieden | Ndl. veto |
 | #275 (2.3) | certāre, ~ō | — | strijden |  |
-| #276 (2.3) | ² iactāre, ~ō | — | slingeren | Lat. iacere |
+| #276 (2.3) | ² **iactāre, ~ō** | — | slingeren | Lat. iacere |
 | #290 (2.4) | vexāre, ~ō | — | kwellen; plagen |  |
 | #311 (2.7) | ² damnāre, ~ō | — | veroordelen | Eng. damn |
 | #314 (2.10) | appropinquāre, ~ō + dat. | — | naderen | Met datief! (Eng. approach) |
@@ -612,15 +612,15 @@
 | #255 (2.2) | ² **tendere, ~ō** | tetendī, tentum | spannen; streven; gaan | Ndl. tent |
 | #256 (2.2) | ² **dēfendere, ~ō** | dēfendī, dēfēnsum | afweren; verdedigen | Ndl. defensie |
 | #279 (2.3) | ² **accidere, ~it** | accidit, - | het gebeurt | 3p. enk. (Ndl. accident) |
-| #280 (2.3) | ² incendere, ~ō | incendī, incēnsum | in brand steken | Fr. incendie |
+| #280 (2.3) | ² **incendere, ~ō** | incendī, incēnsum | in brand steken | Fr. incendie |
 | #281 (2.3) | **occīdere, ~ō** | occīdī, occīsum | doden | ob + caedere |
 | #282 (2.3) | **petere, ~ō** | petīvī, petītum | gaan naar; vragen | Ndl. petitie |
 | #291 (2.4) | **metuere, ~ō** | metuī, metūtum | vrezen |  |
 | #292 (2.4) | **ostendere, ~ō** | ostendī, ostentum | tonen | Ndl. ostentatief |
 | #293 (2.4) | ² **ruere, ~ō** | ruī, rūtum | vooruitstormen; instorten | Ndl. ruïne |
-| #294 (2.4) | **vincere, ~ō** | vīcī, victum | overwinnen; overtreffen | Opgelet: vincīre, ~iō (#315) = binden; boeien! |
+| #294 (2.4) | vincere, ~ō | vīcī, victum | overwinnen; overtreffen | Opgelet: vincīre, ~iō (#315) = binden; boeien! |
 | #298 (2.4) | ² **compōnere, ~ō** | composuī, compositum | samenplaatsen; opstellen | Voorvoegsel con- (cum + pōnere) |
-| #299 (2.4) | cōnsīdere, ~ō | cōnsēdī, cōnsessum | gaan zitten | Voorvoegsel con- (cum + sedēre) |
+| #299 (2.4) | **cōnsīdere, ~ō** | cōnsēdī, cōnsessum | gaan zitten | Voorvoegsel con- (cum + sedēre) |
 | #303 (2.4) | prōcēdere, ~ō | prōcessī, prōcessum | vooruitgaan | Voorvoegsel prō- (Ndl. processie) |
 | #305 (2.4) | **reddere, ~ō** | reddidī, redditum | teruggeven; maken tot | Voorvoegsel re- (re + dare) |
 | #336 (3.2) | ² **dēserere, ~ō** | dēseruī, dēsertum | verlaten | Ndl. deserteren |
