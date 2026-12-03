@@ -80,8 +80,10 @@
       return t;
     }
     if (e.la === "domus") {
-      const sg = [["domus"], ["domum"], ["domūs"], ["domuī", "domō"], ["domō", "domū"], ["domus"]];
-      const pl = [["domūs"], ["domōs", "domūs"], ["domuum", "domōrum"], ["domibus"], ["domibus"], ["domūs"]];
+      // As the textbook teaches it: 3e klasse, with domō (abl. enk.), domōs (acc. mv.) and domōrum (gen. mv.)
+      // borrowed from the 1e klasse.
+      const sg = [["domus"], ["domum"], ["domūs"], ["domuī"], ["domō"], ["domus"]];
+      const pl = [["domūs"], ["domōs"], ["domōrum"], ["domibus"], ["domibus"], ["domūs"]];
       CASES.forEach((c, i) => { set("enk", c, sg[i]); set("mv", c, pl[i]); });
       return t;
     }
@@ -143,7 +145,12 @@
   // Adjectives (and adjective-like pronouns)
   // ---------------------------------------------------------------------------
   function declineAdj(e) {
-    if (e.la === "omnes") return declineAdj(byId("omnis") || Object.assign({}, e, { la: "omnis", mac: "omnis", f: "omnis", n: "omne", pl: false }));
+    if (e.la === "omnes") {
+      // omnēs is the plural of omnis: no singular forms.
+      const t = declineAdj(byId("omnis") || Object.assign({}, e, { la: "omnis", mac: "omnis", f: "omnis", n: "omne", pl: false }));
+      GENERA.forEach((g) => { t[g] = { enk: {}, mv: t[g].mv }; });
+      return t;
+    }
     const out = { m: emptyTable(), v: emptyTable(), o: emptyTable() };
     const put = (gen, num, arr) => CASES.forEach((c, i) => { out[gen][num][c] = arr[i] == null ? [] : Array.isArray(arr[i]) ? arr[i] : [arr[i]]; });
     if (e.klasse === 1 || e.adjLike) {
@@ -334,7 +341,7 @@
       const S1 = e.model === "amare" ? S.slice(0, -1) : s; // am / mone
       if (tijd === "praes") {
         rows = P
-          ? [[S1, "or"], [S, "ris"], [S, "tur"], [S, "mur"], [S, "minī"], [s, "ntur"]]
+          ? [e.shortStem ? null : [S1, "or"], [S, "ris"], [S, "tur"], [S, "mur"], [S, "minī"], [s, "ntur"]] // dare: no *dor
           : [[S1, "ō"], [e.shortStem ? longLast(S) : S, "s"], [s, "t"], [S, "mus"], [S, "tis"], [s, "nt"]];
       } else if (tijd === "imperf") {
         rows = P
@@ -390,6 +397,7 @@
     const base = { id: e.id, nr: e.nr, lemma: e.la, pos: e.pos };
     if (e.pos === "ww") {
       TIJDEN.forEach((tijd) => VOICES.forEach((vox) => {
+        if (vox === "passief" && !canPassive(e)) return; // no *audeor, *dormior, *venior
         const rows = conjugate(e, tijd, vox);
         if (!rows) return;
         rows.forEach((r, i) => {
@@ -437,7 +445,10 @@
   function analyse(form) {
     const idx = formIndex || buildFormIndex();
     const k = plain(String(form).replace(/[.,;:!?'"“”‘’()]/g, ""));
-    const res = (idx.get(k) || []).slice();
+    let res = (idx.get(k) || []).slice();
+    // mēcum, tēcum, sēcum, nōbīscum, vōbīscum: the pronoun in the ablative + cum.
+    const enc = !res.length && k.match(/^(me|te|se|nobis|vobis)cum$/);
+    if (enc) res = (idx.get(enc[1]) || []).filter((r) => r.cas === "abl").map((r) => Object.assign({}, r, { enclitic: "cum" }));
     // Deduplicate identical readings (e.g. is#73 / is#85 share forms; keep both lemmas but not dupes).
     const seen = new Set();
     return res.filter((r) => {

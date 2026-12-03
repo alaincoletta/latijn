@@ -74,7 +74,7 @@ ok(JSON.stringify(ro) === JSON.stringify(["dat.enk", "gen.enk", "nom.mv"]), `ros
   ["cep-erunt", "capere", "perf", "actief"], ["ama-tur", "amare", "praes", "passief"], ["ama-ba-tur", "amare", "imperf", "passief"],
   ["ama-b-i-tur", "amare", "fs", "passief"], ["teg-u-ntur", "tegere", "praes", "passief"],
   // SPEC section 4 splitting examples
-  ["mone-ba-t", "monere", "imperf", "actief"], ["clama-b-i-tur", "clamare", "fs", "passief"], ["mane-b-u-nt", "manere", "fs", "actief"],
+  ["mone-ba-t", "monere", "imperf", "actief"], ["porta-b-i-tur", "portare", "fs", "passief"], ["mane-b-u-nt", "manere", "fs", "actief"],
   ["duc-u-ntur", "ducere", "praes", "passief"], ["dormi-a-m", "dormire", "fs", "actief"], ["rapi-eba-tis", "rapere", "imperf", "actief"],
   ["capi-u-ntur", "capere", "praes", "passief"], ["faci-t", "facere", "praes", "actief"], ["am-or", "amare", "praes", "passief"], ["teg-or", "tegere", "praes", "passief"],
   ["ama-b-or", "amare", "fs", "passief"], ["capi-eba-m", "capere", "imperf", "actief"], ["teg-e-ris", "tegere", "praes", "passief"],
