@@ -579,7 +579,7 @@
             if (got.has(w.dataset.w)) return;
             if (need.has(w.dataset.w)) { w.classList.add("right"); got.add(w.dataset.w); VL.sound.play("good"); if (got.size === need.size) { f.good("Juist: " + q.answer.join(" ")); f.finish(); } return; }
             w.classList.add("wrong"); setTimeout(() => w.classList.remove("wrong"), 900);
-            f.miss(q.rules ? q.rules[0] : "R12", `Lees de regel${q.lines ? " " + q.lines.join(", ") : ""} nog eens. Kleine woorden tellen mee.`, w, "Dat woord is het niet.");
+            f.miss(q.rules ? q.rules[0] : "R12", `Tekst '${tx.title}'${q.lines ? ", r. " + q.lines.join(", ") : ""}: lees die regel nog eens. Kleine woorden tellen mee.`, w, "Dat woord is het niet.");
           },
         });
         box.prepend(head);
@@ -595,7 +595,7 @@
         const box = f.stage(null);
         box.append(wrap);
         return f.mc({ into: box, q: q.kind === "det" ? `Determineer ${q.word} (r. ${q.line}).` : q.q, options: shuffle(q.options).map((x) => ({ label: x, value: x })), correct: q.answer, cols: 1,
-          wrong: () => ({ rule: (q.rules || [])[0] || null, line: q.kind === "det" ? "Kaart 2: imperfectum -ba-, futurum -b- of -a-/-e-, passief -r, -ris, -tur …" : `Lees de tekst nog eens${q.q && /r\. \d/.test(q.q) ? " (" + q.q.match(/r\. [\d-]+/)[0] + ")" : ""}.` }),
+          wrong: () => ({ rule: (q.rules || [])[0] || null, line: q.kind === "det" ? "Kaart 2: imperfectum -ba-, futurum -b- of -a-/-e-, passief -r, -ris, -tur …" : `Tekst '${tx.title}'${q.q && /r\. \d/.test(q.q) ? ", " + q.q.match(/r\. [\d-]+/)[0] : ""}: lees die regels nog eens en zoek het antwoord in de tekst.` }),
           rightLine: q.split ? `Splitsing: ${q.split}` : null });
       }
       if (q.kind === "case") {

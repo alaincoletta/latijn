@@ -74,7 +74,20 @@
     // Test hook: perform the correct action for the current step (used by tools/qa_*.py).
     VL.ex = VL.ex || {};
     VL.ex._solve = () => { if (st.solve) st.solve(); };
-    VL.ex._wrong = null;
+    // Test hook: give a wrong answer in the current step.
+    VL.ex._wrong = () => {
+      const k = st.steps[st.si];
+      const opts = [...panel.querySelectorAll(".opt:not([disabled])")];
+      if (opts.length && st.wrongValue) { const b = opts.find((x) => x.dataset.v !== st.wrongValue); if (b) return b.click(); }
+      const pickTok = (pred) => T.findIndex((t, i) => pred(t, i) && !st.labels[i].length);
+      let i = -1;
+      if (k === "s1") i = pickTok((t) => !t.pv);
+      else if (k === "s2") i = pickTok((t) => t.fn !== "O" && !t.pv);
+      else if (k === "s3") i = pickTok((t) => t.fn !== "LV" && t.fn !== "O" && !t.pv);
+      else if (k === "s5") i = pickTok((t) => !t.adj);
+      if (i >= 0 && st.onTap) return st.onTap(i, chips[i]);
+      if (st.solve) st.solve();
+    };
     host.append(root);
     VL.ui.setPrimary(primary);
     let primaryFn = null;
@@ -145,6 +158,7 @@
       st.si++;
       st.onTap = null;
       st.solve = null;
+      st.wrongValue = null;
       panel.innerHTML = "";
       focus([]);
       chips.forEach((b) => b.classList.remove("sel"));
@@ -406,6 +420,7 @@
         q.append(`Stap 4 · De rest (${gi + 1}/${groups.length}) · Welke naamval heeft `, el("span", { class: "lat" }, t.t), "?");
         panel.innerHTML = "";
         st.solve = () => { const b = panel.querySelector(`.opt[data-v="${t.cas}"]`); if (b && !b.disabled) b.click(); };
+        st.wrongValue = t.cas;
         VL.ui.options(panel, CASE_OPTS.map((c) => ({ label: M.CASE_NAME[c], value: c })), (v, b) => {
           if (v === t.cas) {
             lockPanel();
@@ -427,6 +442,7 @@
         q.append(`${M.CASE_NAME[t.cas]} ${t.num}. · Welke functie heeft `, el("span", { class: "lat" }, t.t), "?");
         panel.innerHTML = "";
         st.solve = () => { const b = [...panel.querySelectorAll(".opt")].find((x) => x.dataset.v === correct); if (b && !b.disabled) b.click(); };
+        st.wrongValue = correct;
         VL.ui.options(panel, opts.map((o) => ({ label: o, value: o })), (v, b) => {
           if (v === correct) {
             lockPanel();
