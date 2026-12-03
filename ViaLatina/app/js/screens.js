@@ -114,7 +114,7 @@
       body.append(el("div", { class: "card" }, el("div", { style: "font-size:2rem" }, n.icon || "📖"), el("h2", null, n.name), el("p", null, desc),
         el("p", { class: "small" }, s.gold ? "🥇 Deze knoop is goud!" : `Meesterschap: ${s.avg}%. Goud bij 85% op elke regel en elk onderwerp.`)));
       const bars = el("div", { class: "card bars" }, el("h3", null, "Meesterschap"));
-      n.rules.forEach((r) => { const v = G().mastery("rules", r); bars.append(el("div", { class: "barrow" }, el("span", null, VL.ui.ruleChip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))); });
+      n.rules.forEach((r) => { const v = G().mastery("rules", r); bars.append(el("div", { class: "barrow", "data-refhost": "" }, el("span", null, VL.refs.chip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))); });
       (n.topics || []).forEach((t) => { const v = G().mastery("topics", t); bars.append(el("div", { class: "barrow" }, el("span", { class: "small" }, topicName(t)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))); });
       body.append(bars);
       const list = el("div", { class: "lessons" });
@@ -155,7 +155,7 @@
         Object.entries(S().hydra).sort((a, b) => a[1].rule.localeCompare(b[1].rule)).slice(0, 40).forEach(([id, e]) => {
           const it = VL.ex.fromId(id);
           const tname = it && VL.ex.types[it.type] ? VL.ex.types[it.type].name.toLowerCase() : "overig";
-          list.append(el("div", { class: "lexrow small" }, /^R/.test(e.rule) ? VL.ui.ruleChip(e.rule) : el("span", { class: "rule", style: "background:var(--olive)" }, tname), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · vak ${e.box + 1}/5 · ${e.due <= VL.u.today() ? "vandaag" : e.due}`)));
+          list.append(el("div", { class: "lexrow small", "data-refhost": "" }, /^R/.test(e.rule) ? VL.refs.chip(e.rule) : el("span", { class: "rule", style: "background:var(--olive)" }, tname), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · vak ${e.box + 1}/5 · ${e.due <= VL.u.today() ? "vandaag" : e.due}`)));
         });
         body.append(list);
       }
@@ -372,7 +372,7 @@
         el("p", null, `Examen: ${st.profile ? st.profile.examDate : "?"} (${G().daysToExam() != null ? G().daysToExam() + " dagen" : "?"}). ${st.stats.lessons} lessen, ${st.stats.answers} vragen, ${acc}% in één keer juist, ${Math.round(totalMin)} ${Math.round(totalMin) === 1 ? "minuut" : "minuten"} geoefend.`),
         el("p", null, `${G().wordsMastered()} woorden volledig gekend · ${Object.keys(st.hydra).length} open fouten in de Hydra · ${st.exams.length} proefexamens${st.exams.length ? ` (laatste ${st.exams[st.exams.length - 1].score}/20)` : ""}.`)));
       const rb = el("div", { class: "card bars" }, el("h3", null, "Meesterschap per regel"));
-      G().RULES.forEach((r) => { const v = G().mastery("rules", r); rb.append(el("div", { class: "barrow" }, el("span", null, VL.ui.ruleChip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%"))); });
+      G().RULES.forEach((r) => { const v = G().mastery("rules", r); rb.append(el("div", { class: "barrow", "data-refhost": "" }, el("span", null, VL.refs.chip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%"))); });
       body.append(rb);
       const tb = el("div", { class: "card bars" }, el("h3", null, "Meesterschap per onderwerp"));
       const topics = Object.entries(st.mastery.topics).sort((a, b) => a[1] - b[1]);
@@ -390,7 +390,7 @@
       const wk = el("div", { class: "card" }, el("h3", null, "De tien zwakste items"));
       const weak = Object.entries(st.items).filter(([, x]) => x.wrong).sort((a, b) => b[1].wrong - a[1].wrong || (b[1].wrong / b[1].seen) - (a[1].wrong / a[1].seen)).slice(0, 10);
       if (!weak.length) wk.append(el("p", { class: "muted" }, "Nog geen fouten."));
-      weak.forEach(([id, x]) => { const it = VL.ex.fromId(id); wk.append(el("div", { class: "lexrow small" }, (it ? it.rules : []).map((r) => VL.ui.ruleChip(r)), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · ${x.wrong} fout / ${x.seen} keer · ${id.split(":")[0]}`))); });
+      weak.forEach(([id, x]) => { const it = VL.ex.fromId(id); wk.append(el("div", { class: "lexrow small", "data-refhost": "" }, (it ? it.rules : []).map((r) => VL.refs.chip(r)), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · ${x.wrong} fout / ${x.seen} keer · ${id.split(":")[0]}`))); });
       body.append(wk);
       const fl = el("div", { class: "card" }, el("h3", null, `Gemelde items (Klopt dit niet?): ${st.flags.length}`));
       if (!st.flags.length) fl.append(el("p", { class: "muted" }, "Geen meldingen."));

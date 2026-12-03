@@ -100,7 +100,7 @@
     }
     if (sum.mistakes.length) {
       body.append(el("div", { class: "card" }, el("h3", null, "Je fouten (ze gaan naar de Hydra)"),
-        sum.mistakes.map((m) => el("div", { class: "lexrow" }, m.rules.map((x) => VL.ui.ruleChip(x)), " ", el("span", { class: "lat" }, m.desc || m.id)))));
+        sum.mistakes.map((m) => el("div", { class: "lexrow", "data-refhost": "" }, m.rules.map((x) => VL.refs.chip(x)), " ", el("span", { class: "lat" }, m.desc || m.id)))));
     }
     body.append(el("div", { class: "row" },
       opts.again ? el("a", { class: "btn", href: opts.again }, opts.againLabel || "Volgende les") : null,
@@ -264,7 +264,7 @@
     const card = el("div", { class: "card bars" }, el("h3", null, "Rapport per regel"));
     rows.forEach(([r, v]) => {
       const pct = Math.round((100 * v.ok) / v.n);
-      card.append(el("div", { class: "barrow" }, el("span", null, VL.ui.ruleChip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct}%;background:${pct < 70 ? "var(--bad)" : "var(--olive)"}` })), el("span", null, pct + "%")));
+      card.append(el("div", { class: "barrow", "data-refhost": "" }, el("span", null, VL.refs.chip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct}%;background:${pct < 70 ? "var(--bad)" : "var(--olive)"}` })), el("span", null, pct + "%")));
       if (pct < 70) card.append(el("div", { style: "margin:2px 0 8px 0" }, el("a", { class: "btn small", href: "#/les/regel/" + r }, `Oefen dit: ${VL.ruleById[r].short}`)));
     });
     if (!rows.length) card.append(el("p", { class: "muted" }, "Geen regels gemeten."));
