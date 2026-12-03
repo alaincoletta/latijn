@@ -725,7 +725,7 @@
         if (i < form.length - 1) {
           const at = i + 1;
           const b = el("button", { class: "cut", type: "button", "aria-label": `knip na ${form.slice(0, at)}` });
-          b.addEventListener("click", () => { if (cuts.has(at)) cuts.delete(at); else cuts.add(at); b.classList.toggle("on"); VL.sound.play("tap"); f.setPrimary("Controleer", check, true); });
+          b.addEventListener("click", () => { if (cuts.has(at)) cuts.delete(at); else cuts.add(at); b.classList.toggle("on"); f.setPrimary("Controleer", check, true); });
           cutBtns.push([at, b]);
           word.append(b);
         }
