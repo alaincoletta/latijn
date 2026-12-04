@@ -6,7 +6,7 @@
   VL.screens = VL.screens || {};
 
   const TABS = [
-    ["home", "🏛️", "Kaart"], ["hydra", "🐉", "Hydra"], ["arena", "⚔️", "Arena"], ["kaarten", "📜", "Kaarten"], ["winkel", "🪙", "Winkel"], ["instellingen", "⚙️", "Instellingen"],
+    ["home", "🏛️", "Kaart"], ["hydra", "🐉", "Hydra"], ["arena", "⚔️", "Arena"], ["kaarten", "📜", "Kaarten"], ["overhoor", "🃏", "Overhoor"], ["winkel", "🪙", "Winkel"], ["instellingen", "⚙️", "Instellingen"],
   ];
 
   function route() {

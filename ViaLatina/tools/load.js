@@ -18,7 +18,7 @@ function scriptList() {
 }
 
 // Only data files and modules that need no DOM at load time run in Node.
-const NODE_SAFE = /^js\/(data\/.*|morph|bank|dutch|util|store|teach|exercises|exercises2|plan)\.js$/;
+const NODE_SAFE = /^js\/(data\/.*|morph|bank|dutch|util|store|teach|exercises|exercises2|plan|flash)\.js$/;
 
 function load(opts = {}) {
   const ctx = { console, window: {} };
