@@ -26,7 +26,10 @@
       items: {}, // itemId -> { seen, wrong, last }
       inv: { owned: [], equip: {} },
       exams: [], // { date, score, perRule }
-      stats: { answers: 0, firstTry: 0, combo: 0, bestCombo: 0, lessons: 0, sentencesClean: 0 },
+      stats: { answers: 0, firstTry: 0, combo: 0, bestCombo: 0, lessons: 0, sentencesClean: 0, flashReviews: 0 },
+      flash: {}, // Overhoor: lexicon id -> { step, due, right, wrong, last } (js/flash.js)
+      flashDay: { day: null, new: 0, extra: 0 }, // new flashcards seen today
+      flashDeck: { kind: "", cap: "" },
       backup: { at: null, answers: 0 }, // last export: when, and stats.answers at that moment
     };
   }
@@ -69,10 +72,12 @@
     },
     reset() { store.state = fresh(); store.save(true); },
     exportJson() { return JSON.stringify({ app: "Via Latina", exported: new Date().toISOString(), state: store.state }, null, 1); },
-    // True when answers were given since the last export.
-    unsaved() { return store.state.stats.answers > ((store.state.backup && store.state.backup.answers) || 0); },
+    // Everything practised: exercise answers plus flashcards turned over.
+    progress(st) { st = st || store.state; return ((st.stats && st.stats.answers) || 0) + ((st.stats && st.stats.flashReviews) || 0); },
+    // True when something was practised since the last export.
+    unsaved() { return store.progress() > ((store.state.backup && store.state.backup.answers) || 0); },
     markSaved() {
-      store.state.backup = { at: new Date().toISOString(), answers: store.state.stats.answers };
+      store.state.backup = { at: new Date().toISOString(), answers: store.progress() };
       store.save(true);
       if (VL.sound && VL.sound.event) VL.sound.event("saved");
     },
@@ -115,7 +120,7 @@
     importJson(text) {
       const data = JSON.parse(text);
       store.state = store.peek(text).state;
-      store.state.backup = { at: (data && data.exported) || store.state.backup.at, answers: store.state.stats.answers }; // the imported file is the back-up
+      store.state.backup = { at: (data && data.exported) || store.state.backup.at, answers: store.progress() }; // the imported file is the back-up
       store.save(true);
       if (VL.sound && VL.sound.event) VL.sound.event("saved");
       return store.state;
