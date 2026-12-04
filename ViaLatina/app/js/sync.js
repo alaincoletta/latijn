@@ -6,8 +6,8 @@
   const { el } = VL.u;
 
   const when = (iso) => (iso ? new Date(iso).toLocaleString("nl-BE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend");
-  const answers = (st) => (st.stats && st.stats.answers) || 0;
-  const line = (st) => `${st.xp || 0} XP · ${answers(st)} antwoorden · ${Object.keys(st.lessons || {}).length} knopen geoefend`;
+  const answers = (st) => VL.store.progress(st);
+  const line = (st) => `${st.xp || 0} XP · ${(st.stats && st.stats.answers) || 0} antwoorden · ${(st.stats && st.stats.flashReviews) || 0} kaarten overhoord · ${Object.keys(st.lessons || {}).length} knopen geoefend`;
 
   function bewaar() {
     return VL.store.download().then((ok) => { if (ok) VL.ui.toast("Voortgang bewaard. Laad dit bestand op je andere toestel."); });
