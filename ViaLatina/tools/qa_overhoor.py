@@ -40,6 +40,7 @@ def main():
                 page.close()
                 continue
 
+            page.evaluate("window.__tones = []; const p = VL.sound.play; VL.sound.play = (n) => { window.__tones.push(n); return p(n); }")
             new = int(page.inner_text("#fc-new"))
             if new != 15:
                 errors.append(f"expected 15 new cards today, got {new}")
@@ -64,6 +65,9 @@ def main():
             if first not in seen or seen.index(first) != 3:
                 errors.append(f"a wrong card should come back as the 4th card, got position {seen.index(first) if first in seen else None}")
             page.screenshot(path=str(OUT / f"{w}-klaar.png"))
+            tones = page.evaluate("window.__tones")
+            if tones.count("bad") != 1 or tones.count("good") != 15 or tones[-1:] != ["win"]:
+                errors.append(f"answer tones: expected 1 bad, 15 good, then win; got {tones}")
             st = page.evaluate("VL.store.state")
             tomorrow = page.evaluate("VL.u.addDays(VL.u.today(), 1)")
             if len(st["flash"]) != 15 or any(c["due"] != tomorrow for c in st["flash"].values()):

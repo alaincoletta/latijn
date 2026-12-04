@@ -93,6 +93,23 @@ def main():
         expect_click(page, "option", page.locator(".opt"))
         go(page, "#/debug/t1/g04/stap")
         expect_click(page, "tile", page.locator(".sentence .w"))
+        # Overhoor: start, turn the card (tile click), a second tap on it is silent, grade (primary)
+        go(page, "#/overhoor")
+        expect_click(page, "primary", page.locator("#fc-start"), label="fc-start")
+        expect_click(page, "tile", page.locator("#fc-card"), label="card")
+        expect_click(page, "tile", page.locator("#fc-card"), sound_on=False, label="card2")
+        expect_click(page, "primary", page.locator("#fc-good"), label="goed")
+        # the keyboard sounds like the taps: Space = card click, 2 = button click
+        for key, role in ((" ", "tile"), ("2", "primary")):
+            before = stats(page)
+            page.keyboard.press(key)
+            page.wait_for_timeout(250)
+            after = stats(page)
+            got = (after["down"] - before["down"], after["up"] - before["up"], after["byRole"].get(role, 0) - before["byRole"].get(role, 0))
+            if got != (1, 1, 2):
+                errors.append(f"key {key!r} ({role}): down/up/role {got}, expected (1, 1, 2)")
+            else:
+                ok_lines.append(f"key {key!r:4s} sound on : +1 down, +1 up ({role})")
         go(page, "#/instellingen")
         expect_click(page, "toggle", page.locator("#set-macrons"), label="toggle")
         # "saved" is an event after a successful back-up (the press on the button is "primary")
