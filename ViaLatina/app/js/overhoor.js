@@ -127,6 +127,7 @@
       const flip = () => {
         if (face.classList.contains("flipped")) return;
         face.classList.add("flipped");
+        face.dataset.nosound = ""; // turned over: a second tap does nothing, so it makes no click
         face.querySelector(".fc-hint").remove();
         face.append(back(e));
         btns.classList.remove("hidden");
@@ -136,9 +137,11 @@
       host.append(face, btns);
       keyHandler = (ev) => {
         if (ev.target.closest && ev.target.closest("input,select,textarea")) return;
-        if (!face.classList.contains("flipped") && (ev.key === " " || ev.key === "Enter")) { ev.preventDefault(); flip(); }
-        else if (face.classList.contains("flipped") && (ev.key === "1" || ev.key === "ArrowLeft")) answer(false);
-        else if (face.classList.contains("flipped") && (ev.key === "2" || ev.key === "ArrowRight")) answer(true);
+        // Keys sound like the taps they replace: the card click, then the button click.
+        const click = (role) => { if (VL.sound && VL.sound.event) VL.sound.event(role); };
+        if (!face.classList.contains("flipped") && (ev.key === " " || ev.key === "Enter")) { ev.preventDefault(); click("tile"); flip(); }
+        else if (face.classList.contains("flipped") && (ev.key === "1" || ev.key === "ArrowLeft")) { click("primary"); answer(false); }
+        else if (face.classList.contains("flipped") && (ev.key === "2" || ev.key === "ArrowRight")) { click("primary"); answer(true); }
       };
       document.addEventListener("keydown", keyHandler);
       function answer(good) {
@@ -163,6 +166,7 @@
       if (keyHandler) document.removeEventListener("keydown", keyHandler);
       bar.firstChild.style.width = "100%";
       info.textContent = "Klaar!";
+      if (VL.sound && VL.sound.play) VL.sound.play("win");
       const tomorrow = Object.values(VL.store.state.flash).filter((x) => x.due === VL.u.addDays(today(), 1)).length;
       host.innerHTML = "";
       host.append(VL.ui.feedback("good", { title: `Klaar! ${right} keer goed, ${wrong} keer fout.`, line: tomorrow ? `Morgen komen ${tomorrow} kaarten terug.` : "Kom morgen terug voor de volgende herhaling." }),
