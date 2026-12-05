@@ -309,8 +309,8 @@
     }));
   }
   function storyIndex(card) {
-    card.append(el("h2", null, "Cultuur"), el("p", { class: "small" }, "Vier verhalen uit je cursus, met kunstwerken uit musea. Lees ze, test jezelf en duid aan wat je kent."));
-    card.append(el("div", { class: "storylist" }, (VL.stories || []).map((st) => {
+    card.append(el("h2", null, "Cultuur"), el("p", { class: "small" }, "Verhalen uit je cursus, met kunstwerken uit musea. Lees ze, test jezelf en duid aan wat je kent."));
+    card.append(el("div", { class: "storylist" }, ST().storiesInScope().map((st) => {
       const first = st.panels.find((p) => p.img);
       const im = first && VL.cultuurImg[first.img];
       return el("a", { class: "storycard", href: "#/kaarten/cultuur/" + st.id },
@@ -328,11 +328,27 @@
       card.append(el("section", { class: "panel" + (im ? "" : " noimg") },
         im ? el("figure", null, el("img", { src: im.file, alt: p.caption, loading: k ? "lazy" : "eager" }),
           el("figcaption", { class: "small muted" }, p.caption, " · ", im.license === "Public domain" ? "publiek domein" : im.license, " · ", el("a", { href: im.source, target: "_blank", rel: "noopener" }, "bron"))) : null,
-        el("h3", null, `${k + 1}. ${p.title}`),
+        el("h3", null, st.ownNumbers ? p.title : `${k + 1}. ${p.title}`),
         el("p", { html: p.text }),
         words.length ? el("p", { class: "storywords small" }, "Uit je woordenlijst: ", words.map((e) => el("a", { class: "wchip", href: "#/kaarten/woorden/" + e.id }, el("span", { class: "lat" }, H.D(e.mac)), " ", H.nlStr(e).split(";")[0]))) : null));
     });
+    if (st.terms) card.append(terms(st.terms));
     card.append(el("h3", null, "Test jezelf"), el("p", { class: "small muted" }, "Tik op een vraag om het antwoord te zien."), quiz(id, hiIndex), pager("c:" + id, "cultuur"));
+  }
+  // Woordverklaring, to study "in twee richtingen": word -> explanation, or explanation -> word.
+  function terms(list) {
+    const box = el("div", { class: "terms" });
+    let flip = false;
+    const btn = el("button", { class: "btn small ghost", type: "button", id: "terms-flip" }, "⇄ Draai om: uitleg → woord");
+    const draw = () => {
+      box.innerHTML = "";
+      list.forEach(([t, d]) => box.append(el("details", { class: "qa" }, el("summary", null, flip ? d : el("b", null, t)), el("p", null, flip ? el("b", null, t) : d))));
+      btn.textContent = flip ? "⇄ Draai om: woord → uitleg" : "⇄ Draai om: uitleg → woord";
+    };
+    btn.addEventListener("click", () => { flip = !flip; draw(); });
+    draw();
+    return el("div", null, el("h3", null, "Woordverklaring: in twee richtingen"),
+      el("p", { class: "small muted" }, "Ken je wat elk woord betekent, en ook welk woord bij de uitleg hoort? Tik om het antwoord te zien."), btn, box);
   }
   function theory(card, hiIndex) {
     card.append(el("h2", null, "Theorievragen: test jezelf"), ST().markbar("g:theorie"), el("p", { class: "small muted" }, "Vragen over de grammatica, zoals in je cursus. Tik op een vraag om het antwoord te zien."), quiz("grammatica", hiIndex), pager("g:theorie", "grammatica"));

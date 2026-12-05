@@ -14,8 +14,8 @@
   const CASE_NAME = Object.fromEntries(Object.entries(CASES).map(([k, v]) => [v, k]));
   const TENSES = [["praesens", "praes"], ["imperfectum", "imperf"], ["futurum", "fs"], ["f.s.", "fs"], ["perfectum", "perf"], ["praes.", "praes"], ["imperf.", "imperf"], ["perf.", "perf"]];
   const TENSE_NAME = { praes: "praesens", imperf: "imperfectum", fs: "futurum simplex", perf: "perfectum" };
-  const CULT_TOPIC = { "voorspellen in de oudheid": "voorspellen", "paris en troje": "paris", "het paard van troje": "troje", odysseus: "odysseus", "samenvatting grammatica": "grammatica" };
-  const CULT_TITLE = { voorspellen: "Voorspellen in de oudheid", paris: "Paris en Troje", troje: "Het paard van Troje", odysseus: "Odysseus (Ulixes)", grammatica: "Grammatica (samenvatting)" };
+  const CULT_TOPIC = { "voorspellen in de oudheid": "voorspellen", "paris en troje": "paris", "de trojaanse oorlog": "troje", "het paard van troje": "troje", "het echte troje": "echt-troje", "reizen in de oudheid": "reizen", odysseus: "odysseus", "samenvatting grammatica": "grammatica" };
+  const CULT_TITLE = { voorspellen: "Voorspellen in de oudheid", paris: "Paris en Troje", troje: "De Trojaanse oorlog", "echt-troje": "Het echte Troje", reizen: "Reizen in de oudheid", odysseus: "Odysseus (Ulixes)", grammatica: "Grammatica (samenvatting)" };
   const ESSE_LIKE = { esse: "esse", posse: "posse", prodesse: "esse", ire: "ire", redire: "ire" };
 
   // ---------------------------------------------------------------------------

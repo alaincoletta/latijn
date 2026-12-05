@@ -665,14 +665,16 @@
   // ---------------------------------------------------------------------------
   // T20 Cultuur
   // ---------------------------------------------------------------------------
+  // Topic names as they appear in hints: "Cultuur (…)" (js/refs.js turns them into a link).
+  const CULT_LABEL = { voorspellen: "voorspellen in de oudheid", paris: "Paris en Troje", troje: "de Trojaanse oorlog", "echt-troje": "het echte Troje", reizen: "reizen in de oudheid", odysseus: "Odysseus" };
   reg("T20", {
     name: "Cultuur",
-    keys(opts) { return VL.culture.map((c, k) => (!opts.topic || c.topic === opts.topic ? String(k) : null)).filter(Boolean); },
+    keys(opts) { return VL.culture.map((c, k) => ((!opts.topic || c.topic === opts.topic) && (!opts.topics || opts.topics.includes(c.topic)) ? String(k) : null)).filter(Boolean); },
     make(key) { const c = VL.culture[+key]; return c ? { rules: [], topics: c.topic === "grammatica" ? ["theorie"] : ["cultuur", "cultuur-" + c.topic], c, desc: c.q } : null; },
     render(f, it) {
       const c = it.c;
       f.mc({ q: c.q, options: shuffle([c.a].concat(c.w)).map((x) => ({ label: x, value: x })), correct: c.a, cols: 1,
-        wrong: () => ({ line: c.topic === "grammatica" ? `Onthoud (samenvatting grammatica): ${c.a}.` : `Cultuur (${c.topic === "voorspellen" ? "voorspellen in de oudheid" : c.topic === "paris" ? "Paris en Troje" : c.topic === "troje" ? "het paard van Troje" : "Odysseus"}): ${c.a}.` }) });
+        wrong: () => ({ line: c.topic === "grammatica" ? `Onthoud (samenvatting grammatica): ${c.a}.` : `Cultuur (${CULT_LABEL[c.topic] || c.topic}): ${c.a}.` }) });
     },
   });
 
