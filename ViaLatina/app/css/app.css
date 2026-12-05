@@ -522,3 +522,8 @@ body.ll .quest { border-bottom: 1px solid rgba(143, 176, 212, .7); }
 body.ll table.t th { background: transparent; border: 0; border-bottom: 2px solid var(--ll-ink); font-family: var(--ll-hand); }
 body.ll table.t td { border: 0; border-bottom: 1px solid rgba(143, 176, 212, .7); }
 @media (prefers-reduced-motion: reduce) { body.ll .btn:active { transform: none; } }
+/* Voor ouders in another language: the rule card with its explanation under it */
+.bars .barrow.wide { grid-template-columns: minmax(0, 1.5fr) 1fr 44px; }
+.rulelab { display: grid; gap: 2px; justify-items: start; }
+/* Home title: who it is for */
+.home-intro h1 .audience { display: block; font-size: .95rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
