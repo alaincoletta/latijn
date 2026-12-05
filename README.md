@@ -4,6 +4,8 @@ A free study and practice app for **Latin in the 2nd year of secondary school in
 
 **Live:** <https://alaincoletta.github.io/latijn/>
 
+Done with Claude Opus 5-5, Fable 5-2, audited with Gemini Carbon 4
+
 > Nederlandstalig: een gratis app om Latijn te studeren en te oefenen voor het 2de middelbaar, met Lupa de wolvenwelp. Geen account, geen reclame; je voortgang blijft in je eigen browser.
 
 ## Why this exists
