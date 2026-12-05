@@ -442,3 +442,9 @@ body[data-screen="kaarten"]:not([data-skin="nacht"]) .stickybar { background: va
 .notebox:empty { display: none; }
 .notebox { margin: 4px 0 8px; }
 .lupa.cheer { animation: bob .6s 3; }
+
+/* Voor ouders: language choice; right-to-left for Arabic */
+.langpick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.langpick .btn.small { min-height: 38px; }
+.screen[dir="rtl"] .barrow { direction: rtl; }
+.screen[dir="rtl"] ul { padding-right: 1.3em; padding-left: 0; }
