@@ -30,6 +30,7 @@ Latin trainer for Maia (see `SPEC.md`). Open `app/index.html` by double-clicking
 | `uv run --with playwright python tools/qa_nav.py` | Home, Studeren / Oefenen and the top bar; old progress and old addresses keep working |
 | `uv run --with playwright python tools/qa_studie.py` | Studeren: word sections, samenvatting chapters, ✓ / ? marks, Mijn vragen, back-up |
 | `uv run --with playwright python tools/build-studie.py` | Rebuilds `js/data/studie.js` from `Studieplan/samenvatting.html` |
+| `python3 tools/fetch-cultuur-images.py` | Downloads the Cultuur artworks (Wikimedia Commons, public domain only) into `app/img/cultuur/` and writes their credits to `js/data/cultuur-img.js` |
 | `uv run --with playwright python tools/qa_overhoor.py` | Overhoor: tab fits on a 360 px phone, wrong cards return in the session, right cards come back later, back-up carries the memory |
 | `node tools/flash.test.js` | Flashcard memory: 1, 3, 5, 14, 30, 60, 120 days; a wrong answer starts again |
 | `uv run --with playwright python tools/qa_refs.py` | Hint references: every generated hint line opens its passage with a highlight; panel behaviour and routes |

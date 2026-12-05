@@ -249,6 +249,23 @@ if (TARGETS) {
     if (tx.id === "t1b") covered.add(5);
     tx.lines.forEach((_, i) => { if (!covered.has(i + 1)) err("targets", `text ${tx.id} line ${i + 1} is in no annotated sentence`); });
   });
+  // Cultuur stories: every artwork exists, is public domain and is in the app; every word is in the lexicon.
+  (VL.stories || []).forEach((st) => {
+    const topics = new Set((VL.culture || []).map((c) => c.topic));
+    if (!topics.has(st.id)) err("cultuur", `story ${st.id} has no 'Test jezelf' questions`);
+    st.panels.forEach((p, k) => {
+      if (p.img) {
+        const im = (VL.cultuurImg || {})[p.img];
+        if (!im) err("cultuur", `${st.id} panel ${k + 1}: image ${p.img} has no credits`);
+        else {
+          if (!/^(Public domain|CC0)/i.test(im.license)) err("cultuur", `${p.img}: licence ${im.license}`);
+          if (!require("fs").existsSync(require("path").join(__dirname, "..", "app", im.file))) err("cultuur", `${p.img}: file ${im.file} missing`);
+        }
+        if (!p.caption) err("cultuur", `${st.id} panel ${k + 1}: no caption`);
+      }
+      (p.words || []).forEach((w) => { if (!VL.morph.byId(w)) err("cultuur", `${st.id} panel ${k + 1}: word ${w} not in the lexicon`); });
+    });
+  });
   if (VL.curriculum && VL.lessons) {
     VL.curriculum.nodes.forEach((n) => {
       if (n.kind === "boss") {
