@@ -4,7 +4,7 @@ Alles voor het examen Latijn van het tweede jaar, in één map.
 
 | Wat | Waar | Waarvoor |
 |---|---|---|
-| Woordenschat-overzicht | `index.html` | Alle 358 woorden en de kaderwoorden, te ordenen per genus, naamval en woordsoort; met flashcards |
+| Woordenschat-overzicht | `woordenschat.html` (de startpagina `index.html` opent de app) | Alle 358 woorden en de kaderwoorden, te ordenen per genus, naamval en woordsoort; met flashcards |
 | Samenvatting | `Studieplan/samenvatting.pdf` (bron: `samenvatting.html`) | Grammatica en woordenschat om te printen: 12 bladzijden |
 | Examenwerkboek | `Studieplan/werkboek.pdf` (bron: `werkboek.html`) | Planning, drie kaarten, oefeningen met sleutel |
 | Via Latina | `ViaLatina/app/index.html` | Oefenapp: ontleden in zes stappen, 23 oefentypes, woordenlijst per genus |
@@ -24,6 +24,6 @@ De woordenschatpagina gebruikt `assets/looseleaf-lite.css`: een kleine versie in
 
 | Gewijzigd | Doe |
 |---|---|
-| Een woord in `index.html` (`const DATA`) | Pas ook `Woordenschat_Latijn_Overzicht.md` aan; `python3 Studieplan/build_samenvatting.py`; `node ViaLatina/tools/build-lexicon.js`; `node ViaLatina/tools/validate.js` |
+| Een woord in `woordenschat.html` (`const DATA`) | Pas ook `Woordenschat_Latijn_Overzicht.md` aan; `python3 Studieplan/build_samenvatting.py`; `node ViaLatina/tools/build-lexicon.js`; `node ViaLatina/tools/validate.js` |
 | `Studieplan/werkboek.html` | `node ViaLatina/tools/build-seeds.js` (de kaarten in de app komen uit het werkboek) |
 | `samenvatting.html` of `werkboek.html` | Opnieuw naar pdf printen vanuit de browser |

@@ -30,9 +30,15 @@ def main():
             page.fill('input[type="text"]', "Livia")
             page.get_by_role("button", name="Ave! We beginnen").click()
             page.wait_for_timeout(300)
-            over = page.evaluate("(() => { const b = document.querySelector('.tabbar'); return [...b.children].some(a => a.scrollWidth > a.clientWidth + 1) || b.scrollWidth > b.clientWidth + 1; })()")
-            if over:
-                errors.append(f"[{w}] the bottom menu overflows")
+            # Overhoor is in both bottom bars (Studeren and Oefenen), and both fit on the screen
+            for part in ("studeren", "oefenen"):
+                page.evaluate(f"location.hash = '#/{part}'")
+                page.wait_for_timeout(250)
+                over = page.evaluate("(() => { const b = document.querySelector('.tabbar'); return [...b.children].some(a => a.scrollWidth > a.clientWidth + 1) || b.scrollWidth > b.clientWidth + 1; })()")
+                if over:
+                    errors.append(f"[{w}] the {part} bottom bar overflows")
+                if not page.locator(".tabbar a", has_text="Overhoor").count():
+                    errors.append(f"[{w}] no Overhoor in the {part} bottom bar")
             page.locator(".tabbar a", has_text="Overhoor").click()
             page.wait_for_timeout(300)
             page.screenshot(path=str(OUT / f"{w}-overzicht.png"))

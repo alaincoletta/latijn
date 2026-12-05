@@ -24,8 +24,40 @@ h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 
 /* ---- shell ---- */
 #app { max-width: 820px; margin: 0 auto; padding: 0 12px 96px; }
-.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 0; background: linear-gradient(var(--bg) 80%, rgba(251, 246, 236, 0)); }
-.topbar .title { font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar { position: sticky; top: 0; z-index: 20; padding: 8px 0 6px; background: linear-gradient(var(--bg) 85%, rgba(251, 246, 236, 0)); }
+/* Top bar: Home · Studeren · Oefenen on the left, 💾 and the name menu on the right */
+.topnav { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.navleft, .navright { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.navlink { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border-radius: 12px; text-decoration: none; color: var(--ink); font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+.navlink .ic { font-size: 1.15rem; }
+.navlink.on { background: var(--card); border-color: var(--line); box-shadow: 0 2px 0 var(--line); }
+.userwrap { position: relative; }
+.userbtn { min-height: 44px; max-width: 132px; padding: 0 10px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; }
+.userbtn .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usermenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 190px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: grid; }
+.usermenu a { padding: 12px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); font-weight: 600; }
+.usermenu a:hover, .usermenu a:focus-visible { background: var(--gold-l); }
+.pagehead { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pagehead .title { font-weight: 700; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 430px) {
+  /* phone: Home is an icon; Studeren / Oefenen are words without icon */
+  .topnav { gap: 2px; }
+  .navleft, .navright { gap: 2px; }
+  .navlink { padding: 0 7px; font-size: .95rem; }
+  .navlink.home .lab { display: none; }
+  .navlink:not(.home) .ic { display: none; }
+  .navright .iconbtn { min-width: 40px; padding: 0 6px; }
+  .userbtn { max-width: 76px; padding: 0 7px; }
+}
+@media (max-width: 345px) { .navlink { padding: 0 5px; font-size: .88rem; } .userbtn { max-width: 54px; } }
+/* Home page and the choice screen */
+.home-intro h1 { margin: 0 0 4px; }
+.home-steps { margin: 12px 0 8px; padding-left: 1.3em; display: grid; gap: 8px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 4px 14px; }
+.choice.ll-note { min-height: 130px; font-size: 1.05rem; }
+.choice.ll-note b { font-size: 1.45rem; }
+.choice.ll-note:nth-child(1) { transform: rotate(-1.2deg); } .choice.ll-note:nth-child(2) { transform: rotate(1deg); }
+@media (max-width: 520px) { .choices { grid-template-columns: 1fr; } }
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 12px; min-width: 44px; height: 44px; padding: 0 10px; cursor: pointer; }
 .iconbtn:active { transform: translateY(1px); }
@@ -285,7 +317,7 @@ li.hl, li.hl-strong, .lexrow.hl-strong, .passage .ln.hl, h3.hl { border-radius: 
 .iconbtn.home { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) { background: var(--ll-desk); --line: rgba(143, 176, 212, .7); }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar { background: linear-gradient(var(--ll-desk) 80%, rgba(168, 200, 187, 0)); }
-body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .title { font-family: var(--ll-hand); font-size: 1.25rem; color: var(--ll-ink); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .title, body[data-screen="studeren"]:not([data-skin="nacht"]) .topbar .title { font-family: var(--ll-hand); font-size: 1.25rem; color: var(--ll-ink); }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .pill,
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .iconbtn { background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 2px 0 var(--ll-ink); color: var(--ll-ink); }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .kaartentabs { gap: 8px; }
