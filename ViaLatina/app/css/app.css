@@ -24,7 +24,7 @@ h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 
 /* ---- shell ---- */
 #app { max-width: 820px; margin: 0 auto; padding: 0 12px 96px; }
-.topbar { position: sticky; top: 0; z-index: 20; padding: 8px 0 6px; background: linear-gradient(var(--bg) 85%, rgba(251, 246, 236, 0)); }
+.topbar { position: sticky; top: 0; z-index: 20; padding: 8px 0 6px; background: var(--bg); } /* solid: sticky bars sit right under it */
 /* Top bar: Home · Studeren · Oefenen on the left, 💾 and the name menu on the right */
 .topnav { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .navleft, .navright { display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -280,7 +280,7 @@ textarea { width: 100%; min-height: 80px; font: inherit; border-radius: 10px; bo
 /* map skins from the shop */
 body[data-skin="nacht"] { --bg: #1f2430; --card: #2a3040; --ink: #f1ead9; --muted: #b9b1a0; --line: #3b4357; --olive-l: #33402a; --gold-l: #4a3f1c; }
 body[data-skin="nacht"] .region { background: #262c3a !important; }
-body[data-skin="nacht"] .topbar { background: linear-gradient(var(--bg) 80%, rgba(31, 36, 48, 0)); }
+body[data-skin="nacht"] .topbar { background: var(--bg); }
 body[data-skin="nacht"] .actions { background: linear-gradient(rgba(31, 36, 48, 0), var(--bg) 30%); }
 body[data-skin="nacht"] input.typed, body[data-skin="nacht"] .answer-line, body[data-skin="nacht"] .bucket { background: #20252f; color: var(--ink); }
 body[data-skin="marmer"] { --bg: #f4f4f2; --card: #ffffff; --line: #dcdcd6; --olive-l: #ececea; --gold-l: #f3efe2; }
@@ -316,7 +316,7 @@ li.hl, li.hl-strong, .lexrow.hl-strong, .passage .ln.hl, h3.hl { border-radius: 
    --------------------------------------------------------------------------- */
 .iconbtn.home { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) { background: var(--ll-desk); --line: rgba(143, 176, 212, .7); }
-body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar { background: linear-gradient(var(--ll-desk) 80%, rgba(168, 200, 187, 0)); }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar { background: var(--ll-desk); }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .title, body[data-screen="studeren"]:not([data-skin="nacht"]) .topbar .title { font-family: var(--ll-hand); font-size: 1.25rem; color: var(--ll-ink); }
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .pill,
 body[data-screen="kaarten"]:not([data-skin="nacht"]) .topbar .iconbtn { background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 2px 0 var(--ll-ink); color: var(--ll-ink); }
@@ -429,3 +429,16 @@ details.qa { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px
 details.qa summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 details.qa[open] summary { border-bottom: 1px dashed var(--line); }
 details.qa p { margin: 8px 0 10px; }
+
+/* Sticky bar of a word section: stays under the top bar while the list scrolls */
+.stickybar { position: sticky; top: var(--topbar-h, 96px); z-index: 15; margin: -14px -14px 8px; padding: 10px 14px 8px; background: var(--card); border-bottom: 2px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+body[data-screen="kaarten"]:not([data-skin="nacht"]) .stickybar { background: var(--ll-paper); border-bottom: 2px solid var(--ll-ink); box-shadow: 0 4px 0 rgba(58, 44, 30, .12); }
+.stickybar h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.stickybar .sb-tools { gap: 6px; }
+.stickybar .markbar { margin: 0; }
+.stickybar .markbar .row { gap: 6px; }
+.stickybar .btn.small { min-height: 38px; padding: 4px 10px; }
+@media (max-width: 430px) { .stickybar h2 { font-size: 1.15rem; } .stickybar .btn.small { font-size: .85rem; padding: 4px 8px; } }
+.notebox:empty { display: none; }
+.notebox { margin: 4px 0 8px; }
+.lupa.cheer { animation: bob .6s 3; }

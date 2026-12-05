@@ -12,23 +12,46 @@
     toga: '<path d="M22 84 Q50 100 78 84 L82 100 L18 100Z" fill="#fff" stroke="#b5532c" stroke-width="3"/>',
     sjaal: '<path d="M26 80 Q50 92 74 80 L72 88 Q50 98 28 88Z" fill="#c0392b"/>',
   };
+  // Lupa is never angry or sad: every expression is friendly and supportive.
+  //   happy      eyes closed, big smile           (right answers, greetings)
+  //   cheer      eyes closed, open laughing mouth  (great results)
+  //   encourage  open eyes, kind raised brows, warm smile (after a mistake: "je kunt het!")
+  //   think      looking up, small smile           (info, thinking along)
+  //   wink       one eye winks, smile              (tips)
+  // Old names map to a friendly face: sad -> encourage.
+  const LUPA_MOODS = ["happy", "cheer", "encourage", "think", "wink"];
   function lupa(mood, size) {
-    mood = mood || "happy";
+    mood = { sad: "encourage", angry: "encourage", bad: "encourage" }[mood] || mood;
+    if (!LUPA_MOODS.includes(mood)) mood = "happy";
     const eq = (VL.store && VL.store.state.inv && VL.store.state.inv.equip) || {};
-    const eyes = mood === "happy"
-      ? '<path d="M33 50 Q38 44 43 50" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M57 50 Q62 44 67 50" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-      : '<circle cx="38" cy="50" r="4.2" fill="#2b2118"/><circle cx="62" cy="50" r="4.2" fill="#2b2118"/><circle cx="39.5" cy="48.5" r="1.3" fill="#fff"/><circle cx="63.5" cy="48.5" r="1.3" fill="#fff"/>';
-    const mouth = { happy: "M42 70 Q50 79 58 70", sad: "M42 75 Q50 68 58 75", think: "M43 72 L57 71" }[mood] || "M42 70 Q50 79 58 70";
-    const brows = mood === "sad" ? '<path d="M32 42 L43 45 M68 42 L57 45" stroke="#5c4b3d" stroke-width="2.5" stroke-linecap="round"/>' : "";
+    const closed = (x) => `<path d="M${x - 5} 50 Q${x} 44 ${x + 5} 50" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    const open = (x, dx, dy) => `<circle cx="${x}" cy="50" r="4.4" fill="#2b2118"/><circle cx="${x + (dx || 1.5)}" cy="${48.5 + (dy || 0)}" r="1.4" fill="#fff"/>`;
+    const eyes = {
+      happy: closed(38) + closed(62),
+      cheer: closed(38) + closed(62),
+      encourage: open(38) + open(62),
+      think: open(38, 1.5, -1.5) + open(62, 1.5, -1.5),
+      wink: closed(38) + open(62),
+    }[mood];
+    // Brows only on 'encourage': raised at the inner end = kind and caring, never frowning.
+    const brows = mood === "encourage" ? '<path d="M31 41 Q37 37 43 37" stroke="#5c4b3d" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M69 41 Q63 37 57 37" stroke="#5c4b3d" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : "";
+    const mouth = {
+      happy: '<path d="M42 70 Q50 79 58 70" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+      cheer: '<path d="M41 69 Q50 83 59 69 Z" fill="#7a2e2e" stroke="#2b2118" stroke-width="2.2" stroke-linejoin="round"/><path d="M45 75 Q50 79 55 75" fill="#e98a8a"/>',
+      encourage: '<path d="M43 71 Q50 77 57 71" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+      think: '<path d="M44 72 Q51 76 57 71" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+      wink: '<path d="M42 70 Q50 78 58 70" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    }[mood];
+    const cheeks = mood === "encourage" || mood === "cheer" || mood === "happy" ? '<ellipse cx="30" cy="62" rx="5" ry="3" fill="#e8a5a0" opacity=".55"/><ellipse cx="70" cy="62" rx="5" ry="3" fill="#e8a5a0" opacity=".55"/>' : "";
     const svg = `<svg class="lupa ${mood}" viewBox="0 0 100 100" width="${size || 52}" height="${size || 52}" role="img" aria-label="Lupa de wolvenwelp">
       ${eq.outfit === "toga" ? OUTFIT.toga : ""}${eq.outfit === "sjaal" ? OUTFIT.sjaal : ""}
       <polygon points="18,44 26,8 46,32" fill="#8a7765"/><polygon points="82,44 74,8 54,32" fill="#8a7765"/>
       <polygon points="24,38 28,16 40,32" fill="#e8b4a0"/><polygon points="76,38 72,16 60,32" fill="#e8b4a0"/>
       <ellipse cx="50" cy="56" rx="34" ry="30" fill="#9c8873"/>
       <ellipse cx="50" cy="69" rx="20" ry="15" fill="#f2e7d8"/>
-      ${brows}${eyes}
+      ${cheeks}${brows}${eyes}
       <ellipse cx="50" cy="62" rx="5.5" ry="3.8" fill="#2b2118"/>
-      <path d="${mouth}" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      ${mouth}
       ${eq.hat ? OUTFIT[eq.hat] || "" : ""}
     </svg>`;
     const wrap = document.createElement("span");
@@ -55,7 +78,7 @@
       opts.line ? el("p", { class: "small" }, R ? R.render(opts.line, R.nearLatin(document.body)) : opts.line) : null,
       opts.extra ? (opts.extra.nodeType ? opts.extra : el("p", { class: "small", html: opts.extra })) : null);
     const box = el("div", { class: `fb ${kind} pop`, role: kind === "bad" ? "alert" : "status", "data-refhost": "" },
-      lupa(kind === "good" ? "happy" : kind === "bad" ? "sad" : "think"), msg);
+      lupa(kind === "good" ? "happy" : kind === "bad" ? "encourage" : "think"), msg);
     const wrap = el("div", { class: "fbwrap" }, box);
     if (opts.autoOpen && R) R.openBest(box);
     return wrap;
@@ -153,5 +176,5 @@
     }, "Klopt dit niet?");
   }
 
-  VL.ui = { lupa, ruleChip, feedback, shake, setOptions, setPrimary, keys, options, toast, modal, flagButton };
+  VL.ui = { LUPA_MOODS, lupa, ruleChip, feedback, shake, setOptions, setPrimary, keys, options, toast, modal, flagButton };
 })();

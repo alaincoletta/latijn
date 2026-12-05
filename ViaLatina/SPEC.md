@@ -249,7 +249,7 @@ A node holds four lessons of about 12 items (five to seven minutes): three teach
 - **Dagopdrachten:** three per day drawn from her weakest rules ("Maak 5 zinnen zonder fout op R5"), plus "Orakel van de dag": one unseen sentence in Meester mode for a bonus.
 - **Insignes:** one per rule R1 to R12 for ten correct in a row on that rule, plus milestones (first gold node, seven-day fire, 100 words mastered).
 - **Bosses:** one per region. The final boss is Scylla, whose six heads are the six steps: each clean step on an unseen sentence removes a head. A boss fight is a passage from `bronnen.md` played as T19 with ontleding of its sentences.
-- **Mascot:** Lupa, a wolf cub, reacts to answers and delivers the rule explanations.
+- **Mascot:** Lupa, a wolf cub, reacts to answers and delivers the rule explanations. Lupa is never angry or sad: she has many expressions (happy, cheer, encourage, think, wink), and all of them are positive and supportive, also after a mistake (`encourage`: kind raised brows and a warm smile). See `VL.ui.lupa` and `LUPA_MOODS`; `tools/qa_studie.py` checks it.
 - **Mistakes cost nothing and block nothing.** A wrong item returns at the end of the lesson and enters the Hydra (section 12). The app has no lives and no lockouts.
 - **Proefexamen:** 20 minutes, mixed types in her test formats, score out of 20, then a report per rule with a "Oefen dit" button for each weak rule.
 - **Examenteller:** first run asks her name and the exam date; the home screen shows days left and a daily goal.
