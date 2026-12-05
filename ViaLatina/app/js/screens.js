@@ -10,42 +10,86 @@
   const pct = (v) => Math.max(0, Math.min(100, Math.round(v || 0)));
 
   // ---------------------------------------------------------------------------
-  VL.screens.welkom = {
-    chrome: () => ({ title: "Welkom bij Via Latina", noTabs: true }),
+  // ---------------------------------------------------------------------------
+  // Home (#/): what this is, then "Start hier" (known name) or the name form (new device).
+  // #/welkom is the old address of the name form and shows the same page.
+  // ---------------------------------------------------------------------------
+  function intro() {
+    return el("div", { class: "card home-intro" },
+      el("div", { class: "row", style: "align-items:center;gap:14px" }, VL.ui.lupa("happy", 84),
+        el("div", { class: "grow" }, el("h1", null, "Latijn met Lupa"),
+          el("p", null, "Alles voor je examen Latijn op één plek: Caput 1 ", el("i", null, "Oraculum"), ", Caput 2 ", el("i", null, "Troia"), " en Caput 3 ", el("i", null, "Itinera"), "."))),
+      el("ol", { class: "home-steps" },
+        el("li", null, el("b", null, "📖 Studeren"), " – je woordenlijst, de grammatica, de teksten en de cultuur. Lees, leer en duid aan wat je al kent."),
+        el("li", null, el("b", null, "⚔️ Oefenen"), " – korte lessen op de kaart, de Hydra die je fouten terugbrengt, en de Arena met het proefexamen.")),
+      el("p", { class: "small muted" }, "🃏 Overhoor (flashcards) vind je in allebei. Je voortgang blijft op dit toestel; met 💾 neem je hem mee naar een ander toestel."));
+  }
+  function nameForm(body) {
+    const name = el("input", { class: "typed", type: "text", placeholder: "Je voornaam", "aria-label": "Je voornaam", style: "font-family:var(--sans)", id: "nm" });
+    const def = VL.u.addDays(VL.u.today(), 10);
+    const date = el("input", { class: "typed", type: "date", value: def, "aria-label": "Datum van je examen", style: "font-family:var(--sans)" });
+    const c3 = el("input", { type: "checkbox", checked: true, id: "c3" });
+    const go = el("button", { class: "btn wide", type: "button" }, "Ave! We beginnen");
+    const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden", "aria-label": "Back-up kiezen" });
+    file.addEventListener("change", () => {
+      const f = file.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => VL.sync.confirmLoad(String(rd.result));
+      rd.readAsText(f);
+    });
+    body.append(
+      el("div", { class: "card" },
+        el("h2", null, "Eerst even kennismaken"),
+        el("label", { for: "nm" }, el("b", null, "Hoe heet je?")), name,
+        el("p", null), el("label", null, el("b", null, "Wanneer is je examen Latijn?")), date,
+        el("p", { class: "row" }, c3, el("label", { for: "c3" }, "Caput 3 hoort bij mijn examen"))),
+      go,
+      el("p", { class: "small", style: "text-align:center" }, "Heb je al een bestand van een ander toestel? ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, "Laad je voortgang"), file));
+    VL.ui.setPrimary(go);
+    go.addEventListener("click", () => {
+      const st = S();
+      st.profile = { name: name.value.trim() || "Maia", examDate: date.value || def, created: new Date().toISOString() };
+      st.settings.caput3 = c3.checked;
+      VL.store.save(true);
+      G().ensureQuests();
+      location.hash = "#/app";
+    });
+  }
+  VL.screens.start = {
+    chrome: () => ({}),
     render(body) {
-      const name = el("input", { class: "typed", type: "text", placeholder: "Je voornaam", "aria-label": "Je voornaam", style: "font-family:var(--sans)" });
-      const def = VL.u.addDays(VL.u.today(), 10);
-      const date = el("input", { class: "typed", type: "date", value: def, "aria-label": "Datum van je examen", style: "font-family:var(--sans)" });
-      const c3 = el("input", { type: "checkbox", checked: true, id: "c3" });
-      const go = el("button", { class: "btn wide", type: "button" }, "Ave! We beginnen");
-      body.append(el("div", { class: "card", style: "text-align:center" }, VL.ui.lupa("happy", 110), el("h1", null, "Salve! Ik ben Lupa."),
-        el("p", null, "Ik help je om Latijnse zinnen te lezen zoals een echte Romein: eerst de uitgang, dan de vertaling.")),
-        el("div", { class: "card" },
-          el("label", { for: "nm" }, el("b", null, "Hoe heet je?")), name,
-          el("p", null), el("label", null, el("b", null, "Wanneer is je examen Latijn?")), date,
-          el("p", { class: "row" }, c3, el("label", { for: "c3" }, "Caput 3 hoort bij mijn examen"))),
-        go);
-      name.id = "nm";
-      const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden", "aria-label": "Back-up kiezen" });
-      file.addEventListener("change", () => {
-        const f = file.files[0];
-        if (!f) return;
-        const rd = new FileReader();
-        rd.onload = () => VL.sync.confirmLoad(String(rd.result));
-        rd.readAsText(f);
-      });
-      body.append(el("p", { class: "small", style: "text-align:center" }, "Heb je al een back-up? ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, "Importeer je voortgang"), file));
+      const st = S();
+      body.append(intro());
+      if (!st.profile) return nameForm(body);
+      const go = el("a", { class: "btn wide", href: "#/app", id: "start-here" }, `Start hier, ${st.profile.name} →`);
+      body.append(go);
       VL.ui.setPrimary(go);
-      go.addEventListener("click", () => {
-        const st = S();
-        st.profile = { name: name.value.trim() || "Maia", examDate: date.value || def, created: new Date().toISOString() };
-        st.settings.caput3 = c3.checked;
-        VL.store.save(true);
-        G().ensureQuests();
-        location.hash = "#/home";
-      });
     },
   };
+  VL.screens.welkom = VL.screens.start;
+
+  // #/app: the choice after "Start hier": Studeren or Oefenen.
+  VL.screens.app = {
+    chrome: () => ({ title: "Wat wil je doen?" }),
+    render(body) {
+      const st = S();
+      const days = G().daysToExam();
+      const fc = VL.overhoor ? VL.overhoor.counts(VL.overhoor.deck({ kind: "", cap: "" })).due.length : 0;
+      body.append(el("div", { class: "choices" },
+        el("a", { class: "choice ll-note ll-blue", href: "#/studeren", id: "go-studeren" },
+          el("b", null, "📖 Studeren"), el("small", null, "Woorden, grammatica, teksten en cultuur"), el("span", { class: "ll-go", "aria-hidden": "true" }, "→")),
+        el("a", { class: "choice ll-note ll-yellow", href: "#/oefenen", id: "go-oefenen" },
+          el("b", null, "⚔️ Oefenen"), el("small", null, "Lessen op de kaart, Hydra en Arena"), el("span", { class: "ll-go", "aria-hidden": "true" }, "→"))),
+        el("div", { class: "card small" },
+          days != null && days >= 0 ? el("p", null, days > 1 ? `Nog ${days} dagen tot je examen.` : days === 1 ? "Morgen is je examen!" : "Vandaag is je examen. Succes!") : null,
+          el("p", null, el("a", { href: "#/overhoor" }, "🃏 Overhoor"), fc ? `: ${fc} kaart${fc === 1 ? "" : "en"} om te herhalen.` : ": flashcards met geheugen."),
+          st.settings && !st.settings.caput3 ? el("p", { class: "muted" }, "Caput 3 staat uit (Instellingen).") : null));
+    },
+  };
+  // Short addresses for the two parts.
+  VL.screens.studeren = { chrome: (args) => VL.screens.kaarten.chrome(["woorden"]), render: (body) => VL.screens.kaarten.render(body, ["woorden"]) };
+  VL.screens.oefenen = { chrome: () => VL.screens.home.chrome(), render: (body) => VL.screens.home.render(body) };
 
   // ---------------------------------------------------------------------------
   function nodeCard(n, suggested) {
@@ -62,7 +106,7 @@
   }
 
   VL.screens.home = {
-    chrome: () => ({ title: "Via Latina" }),
+    chrome: () => ({ title: "Oefenen" }),
     render(body) {
       const st = S();
       const q = G().ensureQuests();
@@ -187,16 +231,24 @@
   // Routes: #/kaarten/k1/hl/<token> (card with a highlight, see js/refs.js), #/kaarten/regels/R5,
   // #/kaarten/paren/hl/3, #/kaarten/cultuur/hl/<topic>~<n>, #/kaarten/teksten/t4/hl/23.24,
   // #/kaarten/woorden/49 (or a lexicon id). The highlighted part scrolls into view.
+  // Studeren. The bottom bar picks the section (Woorden, Grammatica, Teksten, Cultuur, Printen);
+  // Grammatica has its own row of tabs (Kaart 1-3, 12 regels, Verwarringsparen).
+  const GRAMMAR_TABS = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"]];
+  const SECTION_TITLE = { woorden: "Woorden", teksten: "Teksten", cultuur: "Cultuur", bundel: "Printen" };
   VL.screens.kaarten = {
-    chrome: () => ({ title: "Kaarten" }),
+    chrome: (args) => ({ title: SECTION_TITLE[(args || [])[0]] || "Grammatica" }),
     render(body, args) {
-      const tabs = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"], ["cultuur", "Cultuur"], ["teksten", "Teksten"], ["woorden", "Woordenlijst"], ["bundel", "Om te printen"]];
       const cur = args[0] || "k1";
       const hl = args[1] === "hl" ? args[2] : args[2] === "hl" ? args[3] : null;
-      const tabRow = el("div", { class: "row kaartentabs", style: "margin:6px 0" }, tabs.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id, "aria-current": id === cur ? "page" : null }, lab)));
-      body.append(tabRow);
-      // Phone: the tabs are one scrolling row; keep the open tab in view.
-      requestAnimationFrame(() => { const on = tabRow.querySelector("[aria-current]"); if (on && tabRow.scrollWidth > tabRow.clientWidth) tabRow.scrollLeft = on.offsetLeft - tabRow.offsetLeft - 12; });
+      if (GRAMMAR_TABS.some(([id]) => id === cur)) {
+        const tabRow = el("div", { class: "row kaartentabs", style: "margin:6px 0" }, GRAMMAR_TABS.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id, "aria-current": id === cur ? "page" : null }, lab)));
+        body.append(tabRow);
+        // Phone: the tabs are one scrolling row; keep the open tab in view.
+        requestAnimationFrame(() => { const on = tabRow.querySelector("[aria-current]"); if (on && tabRow.scrollWidth > tabRow.clientWidth) tabRow.scrollLeft = on.offsetLeft - tabRow.offsetLeft - 12; });
+        body.append(el("p", { class: "small", style: "margin:4px 0 0" }, "📄 Alles op een rij: ", el("a", { href: "../../Studieplan/samenvatting.html" }, "de samenvatting (grammatica en woordenschat)"), "."));
+      } else if (cur === "woorden") {
+        body.append(el("p", { class: "small", style: "margin:4px 0 0" }, "📄 Leren per genus, naamval en woordsoort, met tabbladen: ", el("a", { href: "../../woordenschat.html" }, "het woordenschat-overzicht"), "."));
+      }
       const card = el("div", { class: "card cardhtml" });
       body.append(card);
       if (/^k[123]$/.test(cur)) {
@@ -230,7 +282,7 @@
       } else if (cur === "bundel") {
         card.append(el("h2", null, "Alles om te printen"), el("p", null, "Deze bladen horen bij Via Latina. Print ze en studeer ook op papier."));
         [["../../Studieplan/samenvatting.pdf", "Samenvatting: grammatica en woordenschat (pdf)"], ["../../Studieplan/werkboek.pdf", "Examenwerkboek met oefeningen en sleutel (pdf)"],
-          ["../../index.html", "Woordenschat-overzicht (webpagina)"]].forEach(([href, lab]) => card.append(el("div", { class: "lexrow" }, el("a", { href, target: "_blank", rel: "noopener" }, lab))));
+          ["../../woordenschat.html", "Woordenschat-overzicht (webpagina)"]].forEach(([href, lab]) => card.append(el("div", { class: "lexrow" }, el("a", { href, target: "_blank", rel: "noopener" }, lab))));
       } else {
         const a = args[1] ? decodeURIComponent(args[1]) : null;
         const focus = a ? (/^\d+$/.test(a) ? VL.morph.byNr(+a) : VL.morph.byId(a)) : null;
@@ -361,7 +413,7 @@
           el("p", { class: "small muted" }, st.backup && st.backup.at ? `Laatste back-up: ${new Date(st.backup.at).toLocaleDateString("nl-BE", { day: "numeric", month: "long" })}${VL.store.unsaved() ? " (er is nieuwe voortgang)" : ""}.` : "Je hebt nog geen back-up gemaakt."),
           el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Laad een nieuwer bestand"), file),
           el("p"),
-          el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Bewaar eerst een back-up als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/welkom"; } }]) }, "Opnieuw beginnen (reset)")),
+          el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Bewaar eerst een back-up als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/"; } }]) }, "Opnieuw beginnen (reset)")),
         el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes")));
     },
   };

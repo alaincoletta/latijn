@@ -5,40 +5,99 @@
   const { el } = VL.u;
   VL.screens = VL.screens || {};
 
-  const TABS = [
-    ["home", "🏛️", "Kaart"], ["hydra", "🐉", "Hydra"], ["arena", "⚔️", "Arena"], ["kaarten", "📜", "Kaarten"], ["overhoor", "🃏", "Overhoor"], ["winkel", "🪙", "Winkel"], ["instellingen", "⚙️", "Instellingen"],
+  // ---------------------------------------------------------------------------
+  // Navigation. Top bar on every screen: Home · Studeren · Oefenen (left), 💾 and the name menu
+  // (right). Studeren and Oefenen each have their own bottom bar; Overhoor is in both and shows
+  // the bar of the part you came from. Old addresses (#/home, #/kaarten/..., #/les/...) keep working.
+  // ---------------------------------------------------------------------------
+  const STUDY_TABS = [
+    ["#/kaarten/woorden", "📖", "Woorden", (r) => (r.name === "kaarten" && r.args[0] === "woorden") || r.name === "studeren"],
+    ["#/kaarten/k1", "🧭", "Grammatica", (r) => r.name === "kaarten" && (!r.args[0] || /^(k[123]|regels|paren)$/.test(r.args[0]))],
+    ["#/kaarten/teksten", "📜", "Teksten", (r) => r.name === "kaarten" && r.args[0] === "teksten"],
+    ["#/kaarten/cultuur", "🏺", "Cultuur", (r) => r.name === "kaarten" && r.args[0] === "cultuur"],
+    ["#/overhoor", "🃏", "Overhoor", (r) => r.name === "overhoor"],
+    ["#/kaarten/bundel", "🖨️", "Printen", (r) => r.name === "kaarten" && r.args[0] === "bundel"],
   ];
+  const PRACTICE_TABS = [
+    ["#/home", "🏛️", "Kaart", (r) => r.name === "home" || r.name === "oefenen" || r.name === "knoop"],
+    ["#/hydra", "🐉", "Hydra", (r) => r.name === "hydra"],
+    ["#/arena", "⚔️", "Arena", (r) => r.name === "arena"],
+    ["#/overhoor", "🃏", "Overhoor", (r) => r.name === "overhoor"],
+    ["#/winkel", "🪙", "Winkel", (r) => r.name === "winkel"],
+  ];
+  const AREA = { kaarten: "studeren", studeren: "studeren", home: "oefenen", oefenen: "oefenen", knoop: "oefenen", hydra: "oefenen", arena: "oefenen", winkel: "oefenen", les: "oefenen", boss: "oefenen", examen: "oefenen" };
+  let lastArea = (() => { try { return sessionStorage.getItem("vl-area") || "oefenen"; } catch (e) { return "oefenen"; } })();
+  function areaOf(r) {
+    if (r.name === "overhoor") return lastArea; // shared: keep the part you came from
+    const a = AREA[r.name] || null;
+    if (a && a !== lastArea) { lastArea = a; try { sessionStorage.setItem("vl-area", a); } catch (e) { /* private mode */ } }
+    return a;
+  }
 
   function route() {
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, "").replace(/\?.*$/, ""));
     const [name, ...args] = h.split("/");
-    return { name: name || "home", args };
+    return { name: name || "start", args };
+  }
+
+  // The name menu: settings and the parents' page.
+  function userMenu(btn) {
+    const old = document.querySelector(".usermenu");
+    if (old) { old.remove(); btn.setAttribute("aria-expanded", "false"); return; }
+    const menu = el("div", { class: "usermenu", role: "menu" },
+      el("a", { href: "#/instellingen", role: "menuitem" }, "⚙️ Instellingen"),
+      el("a", { href: "#/ouders", role: "menuitem" }, "👪 Voor ouders"));
+    btn.after(menu);
+    btn.setAttribute("aria-expanded", "true");
+    const close = (e) => {
+      if (e && e.type === "click" && (menu.contains(e.target) && e.target.tagName !== "A" || btn.contains(e.target))) return;
+      if (e && e.type === "keydown" && e.key !== "Escape") return;
+      menu.remove(); btn.setAttribute("aria-expanded", "false");
+      document.removeEventListener("click", close, true); document.removeEventListener("keydown", close); window.removeEventListener("hashchange", close);
+    };
+    setTimeout(() => { document.addEventListener("click", close, true); document.addEventListener("keydown", close); window.addEventListener("hashchange", close); }, 0);
   }
 
   function chrome(main, r, opts) {
     const st = VL.store.state;
+    const area = areaOf(r);
     const top = el("div", { class: "topbar" });
-    // Back to the start page of the bundle (woordenschat, samenvatting, werkboek). Relative, so it works on file:// too.
-    top.append(el("a", { class: "iconbtn home", href: "../../index.html", "aria-label": "Naar de startpagina Latijn", title: "Startpagina: woordenschat, samenvatting en werkboek" }, "🏠"));
-    if (opts.back) top.append(el("a", { class: "iconbtn", href: opts.back, "aria-label": "Terug", style: "display:inline-flex;align-items:center;text-decoration:none" }, "←"));
-    top.append(el("div", { class: "title" }, opts.title || "Via Latina"));
-    if (VL.game) {
-      top.append(el("span", { class: "pill", title: "Vuur van Vesta", id: "pill-fire" }, "🔥 " + st.streak.count));
-      top.append(el("span", { class: "pill", title: "XP", id: "pill-xp" }, "⭐ " + st.xp));
-    }
+    const nav = el("nav", { class: "topnav", "aria-label": "Hoofdmenu" });
+    const link = (href, ic, lab, on, cls) => el("a", { href, class: "navlink" + (on ? " on" : "") + (cls ? " " + cls : ""), "aria-current": on ? "page" : null }, el("span", { class: "ic", "aria-hidden": "true" }, ic), el("span", { class: "lab" }, lab));
+    const left = el("div", { class: "navleft" },
+      link("#/", "🏠", "Home", r.name === "start" || r.name === "welkom" || r.name === "app", "home"),
+      st.profile ? link("#/studeren", "📖", "Studeren", area === "studeren") : null,
+      st.profile ? link("#/oefenen", "⚔️", "Oefenen", area === "oefenen") : null);
+    // 💾 on every screen, also before the name is known (to load a file from another device).
+    const b = el("button", { class: "iconbtn backup" + (st.profile && VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Voortgang bewaren of laden", title: "Voortgang bewaren of laden" }, "💾");
+    b.addEventListener("click", () => VL.sync.menu());
+    const right = el("div", { class: "navright" }, b);
     if (st.profile) {
-      // Back-up button, on every screen. The dot shows progress that is not in a back-up yet.
-      // Opens a small menu: save the progress to a file, or load a newer file from another device.
-      const b = el("button", { class: "iconbtn backup" + (VL.store.unsaved() ? " todo" : ""), id: "btn-backup", type: "button", "aria-label": "Voortgang bewaren of laden", title: "Voortgang bewaren of laden" }, "💾");
-      b.addEventListener("click", () => VL.sync.menu());
-      top.append(b);
+      const u = el("button", { class: "userbtn", id: "btn-user", type: "button", "aria-haspopup": "menu", "aria-expanded": "false" }, el("span", { class: "nm" }, st.profile.name || "Ik"), " ▾");
+      u.addEventListener("click", () => userMenu(u));
+      right.append(el("div", { class: "userwrap" }, u));
+    }
+    nav.append(left, right);
+    top.append(nav);
+    // Page line: back arrow, title and (in Oefenen) the fire and XP counters.
+    if (opts.title || opts.back) {
+      const head = el("div", { class: "pagehead" });
+      if (opts.back) head.append(el("a", { class: "iconbtn", href: opts.back, "aria-label": "Terug", style: "display:inline-flex;align-items:center;text-decoration:none" }, "←"));
+      head.append(el("div", { class: "title" }, opts.title || ""));
+      if (VL.game && st.profile && area === "oefenen") {
+        head.append(el("span", { class: "pill", title: "Vuur van Vesta", id: "pill-fire" }, "🔥 " + st.streak.count));
+        head.append(el("span", { class: "pill", title: "XP", id: "pill-xp" }, "⭐ " + st.xp));
+      }
+      top.append(head);
     }
     main.append(top);
-    if (!opts.noTabs) {
-      const bar = el("nav", { class: "tabbar", "aria-label": "Menu" });
-      TABS.forEach(([n, ic, lab]) => bar.append(el("a", { href: "#/" + n, class: r.name === n ? "on" : "" }, el("span", { class: "ic", "aria-hidden": "true" }, ic), lab)));
+    const tabs = area === "studeren" ? STUDY_TABS : area === "oefenen" ? PRACTICE_TABS : null;
+    if (tabs && !opts.noTabs) {
+      const bar = el("nav", { class: "tabbar " + area, "aria-label": area === "studeren" ? "Studeren" : "Oefenen" });
+      tabs.forEach(([href, ic, lab, on]) => bar.append(el("a", { href, class: on(r) ? "on" : "" }, el("span", { class: "ic", "aria-hidden": "true" }, ic), lab)));
       main.append(bar);
     }
+    document.body.dataset.area = area || "none";
   }
 
   let current = null;
@@ -50,11 +109,12 @@
     VL.ui.setOptions([]);
     VL.ui.setPrimary(null);
     const st = VL.store.state;
-    if (!st.profile && r.name !== "welkom" && r.name !== "debug" && VL.screens.welkom) { location.hash = "#/welkom"; return; }
-    const screen = VL.screens[r.name] || VL.screens.home || VL.screens.debug;
+    // Without a name, everything starts on the home page (it asks the name or loads a file).
+    if (!st.profile && !["start", "welkom", "debug"].includes(r.name)) { location.hash = "#/"; return; }
+    const screen = VL.screens[r.name] || VL.screens.start || VL.screens.home;
     const body = el("div", { class: "screen" });
     const opts = (screen.chrome && screen.chrome(r.args)) || {};
-    document.body.dataset.screen = VL.screens[r.name] ? r.name : "home"; // per-screen skin (Kaarten: looseleaf, as on the start page)
+    document.body.dataset.screen = r.name === "studeren" ? "kaarten" : VL.screens[r.name] ? r.name : "start"; // per-screen skin (Kaarten: looseleaf, as on the start page)
     chrome(main, r, opts);
     main.append(body);
     current = screen.render(body, r.args) || null;
