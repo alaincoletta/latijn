@@ -32,7 +32,7 @@
       langSelect(),
       el("div", { class: "card home-intro" },
         el("div", { class: "row", style: "align-items:center;gap:14px" }, VL.ui.lupa("happy", 84),
-          el("div", { class: "grow" }, el("h1", null, "Latijn met Lupa"), el("p", null, t.tagline))),
+          el("div", { class: "grow" }, el("h1", null, "Latijn met Lupa ", el("span", { class: "audience" }, `(${t.audience})`)), el("p", null, t.tagline))),
         el("ol", { class: "home-steps" }, el("li", null, t.study), el("li", null, t.practice)),
         el("p", { class: "small muted" }, t.flash),
         el("ul", { class: "home-badges" },
@@ -616,8 +616,10 @@
       const rb = el("div", { class: "card bars" }, el("h3", null, t.rules), el("p", { class: "small muted" }, t.rulesNote));
       G().RULES.forEach((r) => {
         const v = G().mastery("rules", r);
-        const label = L === "nl" ? el("span", null, VL.refs.chip(r)) : el("span", { class: "small" }, el("b", { dir: "ltr" }, r), " · ", t.rulesText[r]);
-        rb.append(el("div", { class: "barrow", "data-refhost": "" }, label, el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", { dir: "ltr" }, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%")));
+        // The rule card (clickable, opens the card in Dutch, as in the course) in every language;
+        // in another language the rule is also explained under it.
+        const label = L === "nl" ? el("span", null, VL.refs.chip(r)) : el("span", { class: "rulelab" }, el("span", { dir: "ltr" }, VL.refs.chip(r)), el("span", { class: "small" }, t.rulesText[r]));
+        rb.append(el("div", { class: "barrow" + (L === "nl" ? "" : " wide"), "data-refhost": "" }, label, el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", { dir: "ltr" }, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%")));
       });
       body.append(rb);
       const tb = el("div", { class: "card bars" }, el("h3", null, t.topics), L === "nl" ? null : el("p", { class: "small muted" }, t.topicsNote));
