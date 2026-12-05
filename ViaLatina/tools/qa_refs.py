@@ -46,7 +46,7 @@ COVERAGE_JS = r"""
     if (q.lines) add("T19 word", `Tekst '${tx.title}', r. ${q.lines.join(", ")}: lees die regel nog eens. Kleine woorden tellen mee.`, true);
     if (q.q && /r\. \d/.test(q.q)) add("T19 mc", `Tekst '${tx.title}', ${q.q.match(/r\. [\d-]+/)[0]}: lees die regels nog eens en zoek het antwoord in de tekst.`, true);
   }));
-  const CT = { voorspellen: "voorspellen in de oudheid", paris: "Paris en Troje", troje: "het paard van Troje", odysseus: "Odysseus" };
+  const CT = { voorspellen: "voorspellen in de oudheid", paris: "Paris en Troje", troje: "de Trojaanse oorlog", "echt-troje": "het echte Troje", reizen: "reizen in de oudheid", odysseus: "Odysseus" };
   VL.culture.forEach((c) => add("T20", c.topic === "grammatica" ? `Onthoud (samenvatting grammatica): ${c.a}.` : `Cultuur (${CT[c.topic]}): ${c.a}.`, true));
   (VL.seeds.Cstudy || []).forEach((row) => add("T16", `vici = hij overwon. Onthoud: ${row[0].replace(/<[^>]+>/g, "")}`, true));
   ["nom", "gen", "dat", "acc", "abl", "voc"].forEach((c) => add("T13", `Kaart 1, stap 2: ${TE.CARD1_FN[c]}. ('x' hoort bij de ${M.CASE_NAME[c]}.)`, true));

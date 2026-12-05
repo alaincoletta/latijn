@@ -87,6 +87,8 @@ window.VL = window.VL || {};
       mix: [["T7", 2, { ids: ["vis", "vir"], single: true }], ["T5", 4, { ids: ["vis", "vir"] }], ["T16", 2], ["T12", 2, { lemmas: ["vis", "vir"] }], ["T1", 2, { topics: ["vis-vir"] }]] }),
     N("t-tekst", "troia", "Tekst: De equo Troiano", { kind: "text", topics: ["t3"], rules: ["R9"], icon: "🐴",
       mix: [["T19", 6, { texts: ["t3"] }], ["T11", 1, { only: "t3" }], ["T22", 2], ["T12", 1, { texts: ["t3"] }], ["T1", 2, { texts: ["t3"] }]] }),
+    N("t-cult", "troia", "Cultuur: Troje", { kind: "culture", topics: ["cultuur-paris", "cultuur-troje", "cultuur-echt-troje"], icon: "🏺",
+      mix: [["T20", 12, { topics: ["paris", "troje", "echt-troje"] }]] }),
     N("t-boss", "troia", "Eindbaas: Scylla", { kind: "boss", boss: { monster: "Scylla", icon: "🐍", text: "t4", final: true }, rules: ["R11", "R7", "R9"] }),
 
     // ---- Itinera (Caput 3) ----
@@ -94,6 +96,8 @@ window.VL = window.VL || {};
     N("i-w33", "itinera", "Woorden 3.3", words("3.3")),
     N("i-suf", "itinera", "Achtervoegsels -tor, -or, -ium", { kind: "words", topics: ["sec3.2"], icon: "🏗️",
       mix: [["T2", 5, { secs: ["3.2"], kader: true }], ["T21", 3, { secs: ["3.2"], kader: true }], ["T4", 3, { secs: ["3.2"], kader: true }], ["T1", 1, { secs: ["3.2"] }]] }),
+    N("i-cult", "itinera", "Cultuur: reizen", { kind: "culture", topics: ["cultuur-reizen"], icon: "🗺️",
+      mix: [["T20", 12, { topic: "reizen" }]] }),
     N("i-boss", "itinera", "Baas: de Cycloop", { kind: "boss", boss: { monster: "Cycloop", icon: "👁️", sentences: { cap: 3 } }, rules: ["R2", "R9"] }),
   ];
 

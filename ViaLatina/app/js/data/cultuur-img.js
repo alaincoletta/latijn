@@ -112,5 +112,101 @@ window.VL.cultuurImg = {
   "date": "between 1794 and 1796",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Johann_Heinrich_F%C3%BCssli_054.jpg"
+ },
+ "komeet": {
+  "file": "img/cultuur/komeet.jpg",
+  "title": "Bayeux Tapestry scene32 Halley comet",
+  "artist": "Myrabella",
+  "date": "1070s",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_scene32_Halley_comet.jpg"
+ },
+ "suovetaurilia": {
+  "file": "img/cultuur/suovetaurilia.jpg",
+  "title": "Suovetaurile Louvre",
+  "artist": "onbekend",
+  "date": "6 January 2005, 15:13:03",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Suovetaurile_Louvre.jpg"
+ },
+ "croesus": {
+  "file": "img/cultuur/croesus.jpg",
+  "title": "Croesus and Solon",
+  "artist": "Claude Vignon",
+  "date": "1630s",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Claude_Vignon_-_Croesus_and_Solon.jpg"
+ },
+ "iphigenia": {
+  "file": "img/cultuur/iphigenia.jpg",
+  "title": "The Sacrifice of Iphigeneia label QS:Lit,\"Sacrificio di Ifigenia\" label QS:Lfr,\"Le Sacrifice d'Iphigénie\" label QS:Lpl,\"Ofiarowanie Ifigenii\" label QS:Lnl,\"Het Offer van Iphigeneia\" label QS:Lru,\"Жертвоприношение Ифигении\" label QS:Lde,\"Das Opfer der Iphigenie\" label QS:Len,\"The Sacrifice of Iphigeneia\" label QS:Lmk,\"Жртвувањето на Ифигенија\"",
+  "artist": "Giovanni Battista Tiepolo",
+  "date": "1757",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Tiepolo_-_The_Sacrifice_of_Iphigenia_-_WGA22333.jpg"
+ },
+ "hector": {
+  "file": "img/cultuur/hector.jpg",
+  "title": "French: Achille vainqueurHector Achilles Vanquishes Hectorlabel QS:Lfr,\"Achille vainqueur d'Hector\"",
+  "artist": "Peter Paul Rubens",
+  "date": "1630",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Achille_vainqueur_d%27Hector_01.jpg"
+ },
+ "clytaemnestra": {
+  "file": "img/cultuur/clytaemnestra.jpg",
+  "title": "Clytemnestra by John Collier, 1882",
+  "artist": "John Collier (d. 1934)",
+  "date": "1882",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Clytemnestra_by_John_Collier,_1882.jpg"
+ },
+ "schliemann": {
+  "file": "img/cultuur/schliemann.jpg",
+  "title": "Sophia Schliemann wearing Treasure A, Troy",
+  "artist": "Elizabeth Simpson",
+  "date": "circa 1873",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Sophia_Schliemann_wearing_Treasure_A,_Troy.jpg"
+ },
+ "schip": {
+  "file": "img/cultuur/schip.jpg",
+  "title": "Relief quinquennales corporis fabrum navalium Torlonia Collection MT431",
+  "artist": "Marie-Lan Taÿ Pamart",
+  "date": "2024-07-28",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Relief_quinquennales_corporis_fabrum_navalium_Torlonia_Collection_MT431.jpg"
+ },
+ "tabula": {
+  "file": "img/cultuur/tabula.jpg",
+  "title": "Roma - Tabula Peutingeriana (ÖNB) 07 (cropped)",
+  "artist": "Unknown authorUnknown author Peutinger, Konrad (1465-1547)",
+  "date": "12th century",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Roma_-_Tabula_Peutingeriana_(%C3%96NB)_07_(cropped).jpg"
+ },
+ "alexander": {
+  "file": "img/cultuur/alexander.jpg",
+  "title": "Alexander and Bucephalus - Battle of Issus mosaic - Museo Archeologico Nazionale - Naples BW",
+  "artist": "Unknown creatorUnknown creator",
+  "date": "circa 100 BC",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Alexander_and_Bucephalus_-_Battle_of_Issus_mosaic_-_Museo_Archeologico_Nazionale_-_Naples_BW.jpg"
+ },
+ "hannibal": {
+  "file": "img/cultuur/hannibal.jpg",
+  "title": "Snow Storm, Hannibal and his Army Crossing the Alps",
+  "artist": "J. M. W. Turner",
+  "date": "1812",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Joseph_Mallord_William_Turner_-_Snow_Storm,_Hannibal_and_his_Army_Crossing_the_Alps_-_WGA23167.jpg"
+ },
+ "herodotus": {
+  "file": "img/cultuur/herodotus.jpg",
+  "title": "Herodotus Massimo Inv124478",
+  "artist": "onbekend",
+  "date": "",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Herodotus_Massimo_Inv124478.jpg"
  }
 };

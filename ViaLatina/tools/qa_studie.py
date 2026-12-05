@@ -124,8 +124,9 @@ def main():
 
         # Cultuur: four stories, every artwork loads, credits, Test jezelf, old hint addresses
         go("#/kaarten/cultuur")
-        if page.locator(".storycard").count() != 4:
-            errors.append(f"Cultuur: expected 4 stories, got {page.locator('.storycard').count()}")
+        n_st = page.evaluate("VL.stories.length")
+        if page.locator(".storycard").count() != n_st:
+            errors.append(f"Cultuur: expected {n_st} stories, got {page.locator('.storycard').count()}")
         for sid in page.evaluate("VL.stories.map(s => s.id)"):
             go(f"#/kaarten/cultuur/{sid}")
             page.evaluate("Promise.all([...document.images].map(i => i.decode().catch(() => null)))")
@@ -143,6 +144,13 @@ def main():
             if not q.evaluate("d => d.open"):
                 errors.append(f"story {sid}: a 'Test jezelf' question does not open")
         page.screenshot(path=str(OUT / "5-verhaal.png"), full_page=True)
+        # Woordverklaring in two directions (Voorspellen)
+        go("#/kaarten/cultuur/voorspellen")
+        first = page.locator(".terms details summary").first.inner_text()
+        page.click("#terms-flip")
+        flipped = page.locator(".terms details summary").first.inner_text()
+        if first != "auspex" or "vlucht van de vogels" not in flipped:
+            errors.append(f"Woordverklaring does not flip: {first!r} -> {flipped!r}")
         ti = page.evaluate("VL.culture.findIndex(c => c.topic === 'troje')")
         go(f"#/kaarten/cultuur/hl/troje~{ti}")
         if page.locator("details.qa.hl-strong[open]").count() != 1 or page.evaluate("document.body.dataset.area") != "studeren":
@@ -158,11 +166,16 @@ def main():
         if not page.locator(f"h2", has_text=f"Woorden {sec}").count() or not page.locator(".wordtbl tr.hl-strong").count():
             errors.append("#/kaarten/woorden/49 does not open the highlighted word in its section")
 
-        # Caput 3 off: no 3.x sections
+        # Caput 3 off: no 3.x sections and no Reizen story
         page.evaluate("VL.store.state.settings.caput3 = false; VL.store.save(true)")
         go("#/studeren")
         if page.locator(".secitem", has_text=re.compile(r"Woorden 3\.")).count():
             errors.append("Caput 3 word sections shown while Caput 3 is off")
+        if page.locator(".secitem", has_text="Reizen in de oudheid").count():
+            errors.append("the Caput 3 story Reizen is shown while Caput 3 is off")
+        go("#/kaarten/cultuur")
+        if page.locator(".storycard", has_text="Reizen").count():
+            errors.append("Cultuur shows Reizen while Caput 3 is off")
         browser.close()
     if errors:
         print("FAIL")
