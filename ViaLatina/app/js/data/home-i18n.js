@@ -4,6 +4,7 @@
 window.VL = window.VL || {};
 window.VL.homeI18n = {
   nl: {
+    audience: "voor Nederlandstalige leerlingen van het 2de middelbaar in België",
     tagline: "Alles voor je examen Latijn op één plek: Caput 1 Oraculum, Caput 2 Troia en Caput 3 Itinera.",
     study: "📖 Studeren – je woordenlijst, de grammatica, de teksten en de cultuur. Lees, leer en duid aan wat je al kent.",
     practice: "⚔️ Oefenen – korte lessen op de kaart, de Hydra die je fouten terugbrengt, en de Arena met het proefexamen.",
@@ -13,6 +14,7 @@ window.VL.homeI18n = {
     go: "Ave! We beginnen", loadQ: "Heb je al een bestand van een ander toestel?", load: "Laad je voortgang", start: "Start hier, {name} →", lang: "Taal",
   },
   fr: {
+    audience: "pour les élèves néerlandophones de 2e secondaire en Belgique",
     tagline: "Tout pour ton examen de latin au même endroit : Caput 1 Oraculum, Caput 2 Troia et Caput 3 Itinera.",
     study: "📖 Étudier – ton vocabulaire, la grammaire, les textes et la culture. Lis, apprends et indique ce que tu connais déjà.",
     practice: "⚔️ S’entraîner – de courtes leçons sur la carte, l’Hydre qui te fait revoir tes erreurs, et l’Arène avec l’examen blanc.",
@@ -22,6 +24,7 @@ window.VL.homeI18n = {
     go: "Ave ! On commence", loadQ: "Tu as déjà un fichier d’un autre appareil ?", load: "Charger ta progression", start: "Commence ici, {name} →", lang: "Langue",
   },
   en: {
+    audience: "for Dutch-speaking students in the 2nd year of secondary school in Belgium",
     tagline: "Everything for your Latin exam in one place: Caput 1 Oraculum, Caput 2 Troia and Caput 3 Itinera.",
     study: "📖 Study – your word list, the grammar, the texts and the culture. Read, learn and mark what you already know.",
     practice: "⚔️ Practise – short lessons on the map, the Hydra that brings back your mistakes, and the Arena with the practice exam.",
@@ -31,6 +34,7 @@ window.VL.homeI18n = {
     go: "Ave! Let’s start", loadQ: "Do you already have a file from another device?", load: "Load your progress", start: "Start here, {name} →", lang: "Language",
   },
   es: {
+    audience: "para alumnos de habla neerlandesa de 2.º de secundaria en Bélgica",
     tagline: "Todo para tu examen de latín en un solo lugar: Caput 1 Oraculum, Caput 2 Troia y Caput 3 Itinera.",
     study: "📖 Estudiar – tu vocabulario, la gramática, los textos y la cultura. Lee, aprende y marca lo que ya sabes.",
     practice: "⚔️ Practicar – lecciones cortas en el mapa, la Hidra que te devuelve tus errores y la Arena con el examen de prueba.",
@@ -40,6 +44,7 @@ window.VL.homeI18n = {
     go: "¡Ave! Empezamos", loadQ: "¿Ya tienes un archivo de otro dispositivo?", load: "Cargar tu progreso", start: "Empieza aquí, {name} →", lang: "Idioma",
   },
   ar: {
+    audience: "لتلاميذ السنة الثانية من التعليم الثانوي الناطقين بالهولندية في بلجيكا",
     tagline: "كل ما تحتاجه لامتحان اللاتينية في مكان واحد: Caput 1 Oraculum وCaput 2 Troia وCaput 3 Itinera.",
     study: "📖 الدراسة – قائمة المفردات والقواعد والنصوص والثقافة. اقرأ وتعلّم وحدّد ما تعرفه بالفعل.",
     practice: "⚔️ التمرين – دروس قصيرة على الخريطة، والهيدرا التي تعيد إليك أخطاءك، والساحة مع الامتحان التجريبي.",
@@ -49,6 +54,7 @@ window.VL.homeI18n = {
     go: "Ave! لنبدأ", loadQ: "هل لديك ملف من جهاز آخر؟", load: "حمّل تقدّمك", start: "ابدأ هنا يا {name} ←", lang: "اللغة",
   },
   tr: {
+    audience: "Belçika'da ortaöğretim 2. yıldaki Felemenkçe konuşan öğrenciler için",
     tagline: "Latince sınavın için her şey tek bir yerde: Caput 1 Oraculum, Caput 2 Troia ve Caput 3 Itinera.",
     study: "📖 Çalış – kelime listen, dil bilgisi, metinler ve kültür. Oku, öğren ve bildiklerini işaretle.",
     practice: "⚔️ Alıştırma yap – haritada kısa dersler, hatalarını geri getiren Hydra ve deneme sınavıyla Arena.",
@@ -58,6 +64,7 @@ window.VL.homeI18n = {
     go: "Ave! Başlayalım", loadQ: "Başka bir cihazdan bir dosyan var mı?", load: "İlerlemeni yükle", start: "Buradan başla, {name} →", lang: "Dil",
   },
   pl: {
+    audience: "dla niderlandzkojęzycznych uczniów 2. klasy szkoły średniej w Belgii",
     tagline: "Wszystko do egzaminu z łaciny w jednym miejscu: Caput 1 Oraculum, Caput 2 Troia i Caput 3 Itinera.",
     study: "📖 Nauka – twoje słówka, gramatyka, teksty i kultura. Czytaj, ucz się i zaznaczaj to, co już umiesz.",
     practice: "⚔️ Ćwiczenia – krótkie lekcje na mapie, Hydra, która przypomina twoje błędy, i Arena z egzaminem próbnym.",
@@ -67,6 +74,7 @@ window.VL.homeI18n = {
     go: "Ave! Zaczynamy", loadQ: "Masz już plik z innego urządzenia?", load: "Wczytaj postępy", start: "Zacznij tutaj, {name} →", lang: "Język",
   },
   ro: {
+    audience: "pentru elevii vorbitori de neerlandeză din anul 2 de învățământ secundar din Belgia",
     tagline: "Tot ce îți trebuie pentru examenul de latină, într-un singur loc: Caput 1 Oraculum, Caput 2 Troia și Caput 3 Itinera.",
     study: "📖 Studiu – vocabularul, gramatica, textele și cultura. Citește, învață și marchează ce știi deja.",
     practice: "⚔️ Exersare – lecții scurte pe hartă, Hydra care îți readuce greșelile și Arena cu examenul de probă.",
@@ -76,6 +84,7 @@ window.VL.homeI18n = {
     go: "Ave! Începem", loadQ: "Ai deja un fișier de pe alt dispozitiv?", load: "Încarcă-ți progresul", start: "Începe aici, {name} →", lang: "Limba",
   },
   uk: {
+    audience: "для нідерландськомовних учнів 2-го року середньої школи в Бельгії",
     tagline: "Усе для іспиту з латини в одному місці: Caput 1 Oraculum, Caput 2 Troia і Caput 3 Itinera.",
     study: "📖 Навчання – твій словник, граматика, тексти й культура. Читай, вчи й позначай, що вже знаєш.",
     practice: "⚔️ Вправи – короткі уроки на мапі, Гідра, що повертає твої помилки, і Арена з пробним іспитом.",
