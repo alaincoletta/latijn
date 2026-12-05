@@ -118,7 +118,7 @@
     VL.ui.setPrimary(null);
     const st = VL.store.state;
     // Without a name, everything starts on the home page (it asks the name or loads a file).
-    if (!st.profile && !["start", "welkom", "debug"].includes(r.name)) { location.hash = "#/"; return; }
+    if (!st.profile && !["start", "welkom", "debug", "ouders"].includes(r.name)) { location.hash = "#/"; return; } // parents may read their page first
     const screen = VL.screens[r.name] || VL.screens.start || VL.screens.home;
     const body = el("div", { class: "screen" });
     const opts = (screen.chrome && screen.chrome(r.args)) || {};
