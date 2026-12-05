@@ -17,8 +17,8 @@
     VL.store.importJson(text);
     if (VL.game && VL.game.applySkin) VL.game.applySkin();
     VL.ui.toast("Voortgang geladen!");
-    if (location.hash === "#/home") window.dispatchEvent(new HashChangeEvent("hashchange"));
-    else location.hash = "#/home";
+    if (location.hash === "#/app") window.dispatchEvent(new HashChangeEvent("hashchange"));
+    else location.hash = "#/app";
   }
 
   // Ask before replacing: show both sides; warn when the file has less progress than this device.
@@ -66,10 +66,10 @@
     const st = VL.store.state;
     const m = VL.ui.modal(el("div", { class: "syncmenu" },
       el("h3", null, "Je voortgang"),
-      el("p", { class: "small" }, "Op dit toestel: ", line(st), ".", el("br"),
+      !st.profile ? el("p", { class: "small" }, "Heb je al geoefend op een ander toestel? Laad hier het bestand dat je daar bewaarde.") : el("p", { class: "small" }, "Op dit toestel: ", line(st), ".", el("br"),
         el("span", { class: "muted" }, st.backup && st.backup.at ? `Laatste back-up: ${when(st.backup.at)}${VL.store.unsaved() ? " (daarna nog geoefend)" : ""}.` : "Nog geen back-up.")),
-      el("button", { class: "btn wide", type: "button", id: "sync-save", onclick: () => { m.close(); bewaar(); } }, "💾 Bewaar je voortgang in een bestand"),
-      el("p"),
+      st.profile ? el("button", { class: "btn wide", type: "button", id: "sync-save", onclick: () => { m.close(); bewaar(); } }, "💾 Bewaar je voortgang in een bestand") : null,
+      st.profile ? el("p") : null,
       el("button", { class: "btn ghost wide", type: "button", id: "sync-load", onclick: () => { m.close(); laad(); } }, "📂 Laad een nieuwer bestand"),
       el("p", { class: "small muted" }, "Wissel je van toestel? Bewaar hier, laad het bestand op het andere toestel. Kom je terug: laad dan hier het nieuwste bestand.")),
     [{ label: "Sluiten", ghost: true }]);

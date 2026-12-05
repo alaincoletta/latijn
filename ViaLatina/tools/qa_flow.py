@@ -49,8 +49,8 @@ def main():
 
         page.goto(APP)
         page.wait_for_timeout(400)
-        if "welkom" not in page.url:
-            errors.append("fresh profile did not start on the welcome screen")
+        if not page.locator("#nm").count():
+            errors.append("fresh profile did not start on the home page with the name form")
         page.screenshot(path=str(OUT / "01-welkom.png"), full_page=True)
         page.fill('input[type="text"]', "Livia")
         page.get_by_role("button", name="Ave! We beginnen").click()
@@ -84,7 +84,7 @@ def main():
         page2.goto(APP)
         page2.wait_for_timeout(500)
         st2 = page2.evaluate("VL.store.state")
-        if st2["xp"] != st["xp"] or "welkom" in page2.url:
+        if st2["xp"] != st["xp"] or page2.locator("#nm").count():
             errors.append(f"state not restored after reopening: xp {st2['xp']} vs {st['xp']}")
         page2.screenshot(path=str(OUT / "05-home-reopened.png"), full_page=True)
 

@@ -1,4 +1,4 @@
-"""Refresh the vocabulary data inside samenvatting.html from ../index.html (const DATA).
+"""Refresh the vocabulary data inside samenvatting.html from ../woordenschat.html (const DATA).
 
 Run:  python3 build_samenvatting.py
 Then print samenvatting.html to PDF (the page is static after this step).
@@ -6,7 +6,7 @@ Then print samenvatting.html to PDF (the page is static after this step).
 import json, re, pathlib
 
 here = pathlib.Path(__file__).parent
-src = (here.parent / "index.html").read_text(encoding="utf-8")
+src = (here.parent / "woordenschat.html").read_text(encoding="utf-8")
 i = src.index("const DATA = ") + len("const DATA = ")
 DATA, _ = json.JSONDecoder().raw_decode(src[i:])
 
