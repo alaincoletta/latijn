@@ -21,6 +21,9 @@
     { role: "option", sel: ".opt, .seg button, .btn.ghost, .chip, .flag, .refbtn, .rp-word", sound: "uhk-soft", volume: 0.35 },
     { role: "tile", sel: ".tile, .cut, .sentence .w, .passage .pw, .bucket, .fcard, .wordtbl td", sound: "sd-clicky", volume: 0.30 },
     { role: "nav", sel: ".tabbar a, .node, .iconbtn, a.barrow, .navlink, .userbtn, .usermenu a, a.choice, a.secitem, .pager a, a.storycard, a.wchip, details.qa > summary", sound: "mx-master-3", volume: 0.30 },
+    // Catch-alls (last, so the roles above win): every other link, menu and button also clicks.
+    { role: "link", sel: "a[href], summary", sound: "mx-master-3", volume: 0.25 },
+    { role: "button", sel: "button, select, [role='button']", sound: "uhk-soft", volume: 0.30 },
     { role: "saved", sound: "lock-closed", volume: 0.45, event: true },
   ];
   const PITCH = 0.04; // playbackRate varies by ±4% per sample
