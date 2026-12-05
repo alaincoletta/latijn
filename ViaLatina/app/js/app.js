@@ -11,8 +11,8 @@
   // the bar of the part you came from. Old addresses (#/home, #/kaarten/..., #/les/...) keep working.
   // ---------------------------------------------------------------------------
   const STUDY_TABS = [
-    ["#/kaarten/woorden", "📖", "Woorden", (r) => (r.name === "kaarten" && r.args[0] === "woorden") || r.name === "studeren"],
-    ["#/kaarten/k1", "🧭", "Grammatica", (r) => r.name === "kaarten" && (!r.args[0] || /^(k[123]|regels|paren)$/.test(r.args[0]))],
+    ["#/kaarten/woorden", "📖", "Woorden", (r) => r.name === "kaarten" && r.args[0] === "woorden"],
+    ["#/kaarten/gram", "🧭", "Grammatica", (r) => r.name === "kaarten" && (!r.args[0] || /^(gram|sv|k[123]|regels|paren)$/.test(r.args[0]))],
     ["#/kaarten/teksten", "📜", "Teksten", (r) => r.name === "kaarten" && r.args[0] === "teksten"],
     ["#/kaarten/cultuur", "🏺", "Cultuur", (r) => r.name === "kaarten" && r.args[0] === "cultuur"],
     ["#/overhoor", "🃏", "Overhoor", (r) => r.name === "overhoor"],
@@ -25,7 +25,7 @@
     ["#/overhoor", "🃏", "Overhoor", (r) => r.name === "overhoor"],
     ["#/winkel", "🪙", "Winkel", (r) => r.name === "winkel"],
   ];
-  const AREA = { kaarten: "studeren", studeren: "studeren", home: "oefenen", oefenen: "oefenen", knoop: "oefenen", hydra: "oefenen", arena: "oefenen", winkel: "oefenen", les: "oefenen", boss: "oefenen", examen: "oefenen" };
+  const AREA = { kaarten: "studeren", studeren: "studeren", vragen: "studeren", home: "oefenen", oefenen: "oefenen", knoop: "oefenen", hydra: "oefenen", arena: "oefenen", winkel: "oefenen", les: "oefenen", boss: "oefenen", examen: "oefenen" };
   let lastArea = (() => { try { return sessionStorage.getItem("vl-area") || "oefenen"; } catch (e) { return "oefenen"; } })();
   function areaOf(r) {
     if (r.name === "overhoor") return lastArea; // shared: keep the part you came from
@@ -45,6 +45,7 @@
     const old = document.querySelector(".usermenu");
     if (old) { old.remove(); btn.setAttribute("aria-expanded", "false"); return; }
     const menu = el("div", { class: "usermenu", role: "menu" },
+      el("a", { href: "#/vragen", role: "menuitem" }, `❓ Mijn vragen (${VL.studie ? VL.studie.questions().length : 0})`),
       el("a", { href: "#/instellingen", role: "menuitem" }, "⚙️ Instellingen"),
       el("a", { href: "#/ouders", role: "menuitem" }, "👪 Voor ouders"));
     btn.after(menu);
@@ -114,7 +115,7 @@
     const screen = VL.screens[r.name] || VL.screens.start || VL.screens.home;
     const body = el("div", { class: "screen" });
     const opts = (screen.chrome && screen.chrome(r.args)) || {};
-    document.body.dataset.screen = r.name === "studeren" ? "kaarten" : VL.screens[r.name] ? r.name : "start"; // per-screen skin (Kaarten: looseleaf, as on the start page)
+    document.body.dataset.screen = ["studeren", "vragen"].includes(r.name) ? "kaarten" : VL.screens[r.name] ? r.name : "start"; // per-screen skin (Kaarten: looseleaf, as on the start page)
     chrome(main, r, opts);
     main.append(body);
     current = screen.render(body, r.args) || null;

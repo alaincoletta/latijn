@@ -30,6 +30,7 @@
       flash: {}, // Overhoor: lexicon id -> { step, due, right, wrong, last } (js/flash.js)
       flashDay: { day: null, new: 0, extra: 0 }, // new flashcards seen today
       flashDeck: { kind: "", cap: "" },
+      marks: {}, // Studeren: section key -> { m: "ok" | "q", at, note } (js/studie.js)
       backup: { at: null, answers: 0 }, // last export: when, and stats.answers at that moment
     };
   }
@@ -73,7 +74,7 @@
     reset() { store.state = fresh(); store.save(true); },
     exportJson() { return JSON.stringify({ app: "Via Latina", exported: new Date().toISOString(), state: store.state }, null, 1); },
     // Everything practised: exercise answers plus flashcards turned over.
-    progress(st) { st = st || store.state; return ((st.stats && st.stats.answers) || 0) + ((st.stats && st.stats.flashReviews) || 0); },
+    progress(st) { st = st || store.state; const s = st.stats || {}; return (s.answers || 0) + (s.flashReviews || 0) + (s.marks || 0); },
     // True when something was practised since the last export.
     unsaved() { return store.progress() > ((store.state.backup && store.state.backup.answers) || 0); },
     markSaved() {
