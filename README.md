@@ -1,5 +1,7 @@
 # Latijn – examenbundel (Caput 1 tot 3.3)
 
+Done with Claude Opus 5-5, Fable 5-2, audited with Gemini Carbon 4
+
 Alles voor het examen Latijn van het tweede jaar, in één map.
 
 | Wat | Waar | Waarvoor |
