@@ -101,6 +101,13 @@
     document.body.dataset.area = area || "none";
   }
 
+  // Sticky parts of a screen (the word-section bar) sit just below the sticky top bar.
+  function topbarHeight() {
+    const t = document.querySelector(".topbar");
+    if (t) document.documentElement.style.setProperty("--topbar-h", t.offsetHeight + "px");
+  }
+  window.addEventListener("resize", topbarHeight);
+
   let current = null;
   function render() {
     const r = route();
@@ -119,6 +126,7 @@
     chrome(main, r, opts);
     main.append(body);
     current = screen.render(body, r.args) || null;
+    topbarHeight();
     window.scrollTo(0, 0);
     if (VL.game && VL.game.tickMinutes) VL.game.tickMinutes();
   }

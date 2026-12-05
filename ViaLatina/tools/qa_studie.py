@@ -60,6 +60,22 @@ def main():
         if hidden == shown:
             errors.append("tap does not reveal a hidden cell")
         page.screenshot(path=str(OUT / "2-woorden-1.2.png"), full_page=True)
+        # The bar (title, ✓ / ?, verberg) sticks under the top bar while the list scrolls
+        go("#/kaarten/woorden/s/1.0")
+        page.mouse.wheel(0, 2500)
+        page.wait_for_timeout(300)
+        gap = page.evaluate("Math.round(document.querySelector('.stickybar').getBoundingClientRect().top - document.querySelector('.topbar').getBoundingClientRect().bottom)")
+        if abs(gap) > 2 or page.evaluate("scrollY") < 1000:
+            errors.append(f"the word-section bar is not sticky under the top bar (gap {gap}px)")
+        go("#/kaarten/woorden/s/1.2")
+
+        # Lupa is never sad or angry: wrong answers get the encouraging face
+        moods = page.evaluate("""(() => ({
+          bad: VL.ui.feedback('bad', { title: 'x' }).querySelector('.lupa').getAttribute('class'),
+          sad: VL.ui.lupa('sad').getAttribute('class'),
+          all: VL.ui.LUPA_MOODS }))()""")
+        if "encourage" not in moods["bad"] or "encourage" not in moods["sad"] or "sad" in moods["all"] or "angry" in moods["all"]:
+            errors.append(f"Lupa can look sad or angry: {moods}")
 
         # Marks: ? with a note on Woorden 1.2, ✓ on samenvatting 1
         page.get_by_role("button", name="? Ik heb een vraag").click()

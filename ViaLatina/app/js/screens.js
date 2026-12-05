@@ -114,7 +114,7 @@
       const today = G().lessonsToday();
       const examLine = days == null ? "" : days > 1 ? `Nog ${days} dagen tot je examen.` : days === 1 ? "Morgen is je examen!" : days === 0 ? "Vandaag is je examen. Succes!" : "Je examen is voorbij. Blijf oefenen!";
       const goal = days != null && days > 0 && days <= 7 ? 2 : 1;
-      body.append(el("div", { class: "card hero" }, VL.ui.lupa(today >= goal ? "happy" : "think", 76),
+      body.append(el("div", { class: "card hero" }, VL.ui.lupa(today >= goal ? "cheer" : "wink", 76),
         el("div", { class: "grow" }, el("h1", null, `Salve, ${st.profile ? st.profile.name : "discipula"}!`), el("p", null, examLine),
           el("p", { class: "small" }, `Dagdoel: ${Math.min(today, goal)}/${goal} les${goal > 1 ? "sen" : ""} ${today >= goal ? "✓" : ""}`))));
       const fireOn = st.streak.last === VL.u.today();
@@ -283,8 +283,12 @@
       return b;
     };
     tbl.addEventListener("click", (ev) => { const td = ev.target.closest("td"); if (td) td.classList.toggle("shown"); });
-    card.append(el("h2", null, `Woorden ${sec}`), ST().markbar(key),
-      el("div", { class: "row", style: "margin:8px 0" }, hide("nl", "Verberg Nederlands"), hide("la", "Verberg Latijn")),
+    // Sticky bar: title, ✓ / ? and the two 'verberg' buttons stay in view while you scroll the list.
+    const note = el("div", { class: "notebox" });
+    card.append(el("div", { class: "stickybar" },
+        el("h2", null, `Woorden ${sec}`),
+        el("div", { class: "row sb-tools" }, ST().markbar(key, { noteInto: note }), hide("nl", "Verberg Nederlands"), hide("la", "Verberg Latijn"))),
+      note,
       el("p", { class: "small muted" }, `${words.length} woorden. Vet = kernwoord. Iets verborgen? Tik op het vakje om het te zien.`),
       el("div", { class: "tablewrap" }, tbl), pager(key, "woorden"));
   }
