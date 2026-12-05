@@ -109,6 +109,11 @@ The full list of browser checks (lessons, sentences, sounds, navigation, studyin
 - The live site counts anonymously which screens are viewed (Umami). The name, answers and progress are never sent, and each device can opt out.
 - `Data/` holds photos of the student's course and tests. It is in `.gitignore` and is never published.
 
+## Special thanks
+
+- **Josh W. Comeau** ([@joshwcomeau](https://github.com/joshwcomeau)) for [button-sounds](https://github.com/joshwcomeau/button-sounds): every tap in the app clicks thanks to his lovely recorded sounds.
+- **Kevin Ngo** ([@kevintngo](https://github.com/kevintngo)) for [Looseleaf](https://github.com/kevintngo/looseleaf) and the Kevin Sans font: the fun paper-and-ink look of the whole app comes from his work.
+
 ## Credits and licences
 
 - Paper-and-ink look and the **Kevin Sans** font: [Looseleaf](https://github.com/kevintngo/looseleaf), MIT (`assets/fonts/LICENSE-looseleaf.txt`).
@@ -116,4 +121,4 @@ The full list of browser checks (lessons, sentences, sounds, navigation, studyin
 - Artworks: public domain, from [Wikimedia Commons](https://commons.wikimedia.org). Each picture shows its maker, year and source in the app (`ViaLatina/app/js/data/cultuur-img.js`).
 - The content (word list, texts, test questions) follows the *Pegasus* Latin course and the class notes of one student. It is meant for personal study.
 - Translations of the home page and the parents' page: made with AI (Claude), not checked by a translator.
-- The project's own code has no licence file yet.
+- The project's own code is released under the **MIT licence** ([`LICENSE`](LICENSE)). The parts above keep their own licences.
