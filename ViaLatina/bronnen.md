@@ -1,6 +1,6 @@
 # Bronnen: teksten, toetsvragen en cultuur
 
-Transcribed from photos of Maia's graded tests (`Data/Exams/`). Macrons are left out. Glosses in brackets are the ones printed under the text. If a word looks wrong, check the photo named in the heading.
+Transcribed from photos of the student's graded tests (`Data/Exams/`). Macrons are left out. Glosses in brackets are the ones printed under the text. If a word looks wrong, check the photo named in the heading.
 
 Words with a gloss are outside the lexicon: tag them `gloss` in the sentence bank.
 

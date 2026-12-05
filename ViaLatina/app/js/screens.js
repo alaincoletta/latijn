@@ -69,7 +69,7 @@
     VL.ui.setPrimary(go);
     go.addEventListener("click", () => {
       const st = S();
-      st.profile = { name: name.value.trim() || "Maia", examDate: date.value || def, created: new Date().toISOString() };
+      st.profile = { name: name.value.trim() || "Leerling", examDate: date.value || def, created: new Date().toISOString() };
       st.settings.caput3 = c3.checked;
       VL.store.save(true);
       G().ensureQuests();
@@ -550,7 +550,7 @@
       };
       const name = el("input", { class: "typed", type: "text", value: st.profile ? st.profile.name : "", "aria-label": "Naam", style: "font-family:var(--sans)" });
       const date = el("input", { class: "typed", type: "date", value: st.profile ? st.profile.examDate : "", "aria-label": "Examendatum", style: "font-family:var(--sans)" });
-      const saveProf = () => { st.profile = Object.assign(st.profile || {}, { name: name.value.trim() || "Maia", examDate: date.value }); VL.store.save(true); VL.ui.toast("Opgeslagen"); };
+      const saveProf = () => { st.profile = Object.assign(st.profile || {}, { name: name.value.trim() || "Leerling", examDate: date.value }); VL.store.save(true); VL.ui.toast("Opgeslagen"); };
       name.addEventListener("change", saveProf);
       date.addEventListener("change", saveProf);
       const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden" });

@@ -23,7 +23,7 @@ OUT = ROOT / "qa" / "nav"
 
 # Progress as saved by the version before this navigation (keys and shapes of store.js v1).
 OLD = {
-    "v": 1, "profile": {"name": "Maia", "examDate": "2026-12-15", "created": "2026-11-20T10:00:00.000Z"},
+    "v": 1, "profile": {"name": "Livia", "examDate": "2026-12-15", "created": "2026-11-20T10:00:00.000Z"},
     "settings": {"macrons": False, "sound": True, "caput3": True}, "xp": 640, "denarii": 75,
     "streak": {"count": 4, "last": "2026-12-01", "freezes": 0, "best": 4},
     "lessons": {"c-k1": {"0": {"best": 3, "done": True, "last": "2026-12-01"}, "1": {"best": 2, "done": True}}},
@@ -63,10 +63,10 @@ def main():
         for k in ("xp", "denarii", "lessons", "hydra", "words", "flash", "badges", "items"):
             if st[k] != OLD[k]:
                 errors.append(f"old progress changed: {k}")
-        if st["stats"]["answers"] != 88 or st["profile"]["name"] != "Maia":
+        if st["stats"]["answers"] != 88 or st["profile"]["name"] != "Livia":
             errors.append("old progress changed: stats or profile")
-        if not page.locator("#start-here", has_text="Start hier, Maia").count():
-            errors.append("home page does not say 'Start hier, Maia' for a known name")
+        if not page.locator("#start-here", has_text="Start hier, Livia").count():
+            errors.append("home page does not say 'Start hier, Livia' for a known name")
         page.screenshot(path=str(OUT / "2-home-met-naam.png"), full_page=True)
         page.click("#start-here")
         page.wait_for_timeout(300)

@@ -52,7 +52,7 @@ def main():
         if not page.locator("#nm").count():
             errors.append("fresh profile did not start on the home page with the name form")
         page.screenshot(path=str(OUT / "01-welkom.png"), full_page=True)
-        page.fill('input[type="text"]', "Maia")
+        page.fill('input[type="text"]', "Livia")
         page.get_by_role("button", name="Ave! We beginnen").click()
         page.wait_for_timeout(400)
         page.screenshot(path=str(OUT / "02-home.png"), full_page=True)

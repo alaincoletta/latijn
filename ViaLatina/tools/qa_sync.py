@@ -21,7 +21,7 @@ TMP = pathlib.Path(tempfile.gettempdir())
 def onboard(page):
     page.goto(URL)
     page.wait_for_timeout(300)
-    page.fill('input[type="text"]', "Maia")
+    page.fill('input[type="text"]', "Livia")
     page.get_by_role("button", name="Ave! We beginnen").click()
     page.wait_for_timeout(300)
 

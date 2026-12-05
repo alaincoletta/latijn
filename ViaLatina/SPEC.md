@@ -1,10 +1,10 @@
 # Via Latina: build spec
 
-A gamified Latin trainer ("Duolingo on steroids") for Maia, 13, second year of Latin at a Flemish school. You build it; this file is the whole brief.
+A gamified Latin trainer ("Duolingo on steroids") for a 13-year-old student in the second year of Latin at a Flemish school. You build it; this file is the whole brief.
 
 ## 1. Goal
 
-Maia recites grammar theory perfectly (16/16 on the functions of the cases) but applies it at about 30% (4/12 on case + function in a text). She translates by word order and by guessing, where Latin needs her to read endings. Her exam is in December.
+The student recites grammar theory perfectly (16/16 on the functions of the cases) but applies it at about 30% (4/12 on case + function in a text). She translates by word order and by guessing, where Latin needs her to read endings. Her exam is in December.
 
 The app turns theory into habit through one core mechanic, the **ontleding**: a six-step dissection of a Latin sentence. Every other exercise trains a sub-skill that the ontleding needs.
 
@@ -36,7 +36,7 @@ The six steps, as she learned them:
 | `Studieplan/werkboek.html` | Content already checked: JS constants `A` (stamtijden), `B` (genitives), `Cstudy`/`C` (confusables), `D` (case + function), `E1`/`E2` (verbs), `F1`/`F2` (pronouns), `G` (sentences with translations and notes); static sections with the 12 rules and three reference cards | Seed items and Dutch wording |
 | `ViaLatina/bronnen.md` | Class and test texts with glosses, culture facts | Text nodes, boss fights, culture quiz |
 
-Paths are relative to `/Users/alaincoletta/Code/Maia/Latijn/`. The course theory pages are not available: grammar scope comes from section 4 of this file.
+Paths are relative to the repository root. The course theory pages are not available: grammar scope comes from section 4 of this file.
 
 ## 4. School conventions
 
@@ -140,7 +140,7 @@ Proper names (Paris, Priamus, Hecuba, Helena, Venus, Iuno, Minerva, Iuppiter, Ul
 
 Adjectives carry `bij: <token index>` of their noun. A noun after a preposition carries `prep: <token index>`. Words outside the lexicon carry `gloss: "…"`.
 
-`alt` entries are the wrong tiles. Write the ones Maia would actually pick: wrong number, wrong tense, object as subject, adjective read as noun or adverb, a confusable word.
+`alt` entries are the wrong tiles. Write the ones the student would actually pick: wrong number, wrong tense, object as subject, adjective read as noun or adverb, a confusable word.
 
 **Validator** (`tools/validate.js`, run with Node, loads the same data files as the app). It fails on:
 

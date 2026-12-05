@@ -1,6 +1,6 @@
 # Via Latina
 
-Latin trainer for Maia (see `SPEC.md`). Open `app/index.html` by double-clicking it, or serve
+Latin trainer for a second-year student (see `SPEC.md`). Open `app/index.html` by double-clicking it, or serve
 `app/` from any static host. No network, no build step in the browser.
 
 ## Layout

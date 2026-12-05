@@ -51,7 +51,7 @@ def main():
             errors.append("the home page link to Voor ouders does not open it before a name is entered")
         page.goto(APP)
         page.wait_for_timeout(300)
-        page.fill('input[type="text"]', "Maia")
+        page.fill('input[type="text"]', "Livia")
         page.get_by_role("button", name="Ave! We beginnen").click()
         page.wait_for_timeout(300)
         page.click("#btn-user")

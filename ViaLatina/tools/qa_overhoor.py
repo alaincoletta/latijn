@@ -27,7 +27,7 @@ def main():
             page = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True).new_page()
             page.on("pageerror", lambda e: errors.append(f"[{w}] pageerror: {e}"))
             page.goto(URL)
-            page.fill('input[type="text"]', "Maia")
+            page.fill('input[type="text"]', "Livia")
             page.get_by_role("button", name="Ave! We beginnen").click()
             page.wait_for_timeout(300)
             # Overhoor is in both bottom bars (Studeren and Oefenen), and both fit on the screen
