@@ -550,7 +550,8 @@
           el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => VL.store.download() }, "Bewaar een back-up"), el("button", { class: "btn ghost", type: "button", onclick: () => file.click() }, "Laad een nieuwer bestand"), file),
           el("p"),
           el("button", { class: "btn ghost", type: "button", onclick: () => VL.ui.modal(el("p", null, "Alles wissen? Je XP, sterren en fouten verdwijnen. Bewaar eerst een back-up als je twijfelt."), [{ label: "Annuleer", ghost: true }, { label: "Wis alles", onClick: () => { VL.store.reset(); location.hash = "#/"; } }]) }, "Opnieuw beginnen (reset)")),
-        el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes")));
+        el("div", { class: "card" }, el("a", { href: "#/ouders" }, "👪 Voor ouders"), " · ", el("a", { href: "#/debug" }, "🛠️ Alle oefentypes"),
+          el("p", { class: "small muted" }, "📊 Deze site telt anoniem welke schermen bekeken worden (Umami, zonder cookies, zonder je naam of antwoorden). Niet meetellen kan bij Voor ouders.")));
     },
   };
 
@@ -574,6 +575,7 @@
       body.append(el("div", { class: "card langpick", role: "group", "aria-label": t.lang }, el("span", { class: "small muted" }, "🌐 " + t.lang + ":"),
         PARENT_LANGS.map((l) => el("button", { class: "btn small " + (l === L ? "" : "ghost"), type: "button", lang: l, dir: VL.parentI18n[l].dir || "ltr", "aria-pressed": String(l === L), "data-lang": l,
           onclick: () => { st.settings.parentLang = l; VL.store.save(true); VL.app.render(); } }, VL.parentI18n[l].name))));
+      if (L !== "nl") body.append(el("div", { class: "card warn-ai small", role: "note" }, "🤖 ", t.aiNote));
       const name = st.profile ? st.profile.name : "…";
       const totalMin = Math.round(Object.values(st.minutes).reduce((a, b) => a + b, 0));
       const acc = st.stats.answers ? Math.round((100 * st.stats.firstTry) / st.stats.answers) : 0;
@@ -619,6 +621,13 @@
       st.flags.slice().reverse().forEach((f) => fl.append(el("div", { class: "lexrow small" }, el("b", { dir: "ltr" }, f.id), " · ", el("span", { class: "lat" }, f.what || ""), el("div", null, f.note ? `“${f.note}”` : el("span", { class: "muted" }, t.noNote), el("span", { class: "muted", dir: "ltr" }, " · " + f.date.slice(0, 16).replace("T", " "))))));
       if (st.flags.length) fl.append(el("button", { class: "btn small ghost", type: "button", onclick: () => { st.flags = []; VL.store.save(true); location.reload(); } }, t.clearFlags));
       body.append(fl);
+      // Anonymous statistics (js/analytics.js): this device can opt out.
+      if (VL.analytics) {
+        const cb = el("input", { type: "checkbox", id: "stats-off", checked: !VL.analytics.counting() });
+        cb.addEventListener("change", () => VL.analytics.setCounting(!cb.checked));
+        body.append(el("div", { class: "card" }, el("h3", null, "📊 " + t.statsTitle), el("p", { class: "small" }, t.statsText),
+          el("p", { class: "row" }, cb, el("label", { for: "stats-off" }, t.statsToggle))));
+      }
     },
   };
 })();

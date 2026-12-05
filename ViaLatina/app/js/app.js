@@ -127,6 +127,7 @@
     main.append(body);
     current = screen.render(body, r.args) || null;
     topbarHeight();
+    if (VL.analytics) VL.analytics.page(VL.screens[r.name] ? r.name : "start", r.args, opts.title); // anonymous, live site only
     window.scrollTo(0, 0);
     if (VL.game && VL.game.tickMinutes) VL.game.tickMinutes();
   }

@@ -48,6 +48,9 @@ def main():
                 errors.append(f"{l}: dir={d}")
             if page.evaluate("document.documentElement.scrollWidth > innerWidth + 1"):
                 errors.append(f"{l}: page wider than the screen")
+            note = page.locator(".warn-ai").count()
+            if (l == "nl") == bool(note):
+                errors.append(f"{l}: AI translation note {'shown' if note else 'missing'}")
             if page.evaluate(f"VL.store.state.settings.parentLang") != l:
                 errors.append(f"{l}: choice not saved")
             page.screenshot(path=str(OUT / f"ouders-{l}.png"), full_page=True)

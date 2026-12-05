@@ -15,6 +15,8 @@ window.VL.parentI18n = {
     topics: "Meesterschap per onderwerp", topicsNote: "De onderwerpen heten zoals in de cursus.",
     minutes: "Minuten per dag (laatste 14 dagen)", weak: "De tien moeilijkste vragen", wrongOf: "{w} keer fout van {s} keer",
     flags: "Gemelde fouten in de app: {n}", none: "Nog geen gegevens.", noMistakes: "Nog geen fouten.", noFlags: "Geen meldingen.", noNote: "(geen toelichting)", clearFlags: "Meldingen wissen",
+    aiNote: "Deze vertaling is gemaakt met AI (Claude Opus 5.5) en niet nagekeken door een vertaler. Bij twijfel geldt de Nederlandse versie.",
+    statsTitle: "Anonieme statistieken", statsText: "De site telt anoniem welke schermen bekeken worden (Umami, zonder cookies, zonder persoonlijke gegevens). Antwoorden en de naam worden nooit doorgestuurd.", statsToggle: "Tel dit toestel niet mee (bijvoorbeeld om zelf te testen)",
     rulesText: { R1: "het eerste woord is niet altijd het onderwerp", R2: "bijvoeglijk naamwoord en zelfstandig naamwoord horen samen", R3: "enkelvoud of meervoud van het werkwoord", R4: "het onderwerp zit in de uitgang van het werkwoord", R5: "in + richting of plaats", R6: "de uitgang -e", R7: "naamval zonder voorzetsel: met of door", R8: "door wie? (lijdende vorm)", R9: "het perfectum is een verleden tijd", R10: "toekomende tijd en vormen van ‘zijn’", R11: "wederkerend: zich, zijn eigen", R12: "kleine woorden tellen ook mee" },
   },
   fr: {
@@ -29,6 +31,8 @@ window.VL.parentI18n = {
     topics: "Maîtrise par sujet", topicsNote: "Les sujets portent leur nom néerlandais, comme dans le cours.",
     minutes: "Minutes par jour (14 derniers jours)", weak: "Les dix questions les plus difficiles", wrongOf: "{w} erreurs sur {s} fois",
     flags: "Erreurs signalées dans l’application : {n}", none: "Pas encore de données.", noMistakes: "Pas encore d’erreurs.", noFlags: "Aucun signalement.", noNote: "(sans commentaire)", clearFlags: "Effacer les signalements",
+    aiNote: "Cette traduction a été réalisée par une IA (Claude Opus 5.5) et n’a pas été relue par un traducteur. En cas de doute, la version néerlandaise fait foi.",
+    statsTitle: "Statistiques anonymes", statsText: "Le site compte de façon anonyme les écrans consultés (Umami, sans cookies, sans données personnelles). Les réponses et le prénom ne sont jamais envoyés.", statsToggle: "Ne pas compter cet appareil (par exemple pour tester vous-même)",
     rulesText: { R1: "le premier mot n’est pas toujours le sujet", R2: "l’adjectif s’accorde avec le nom", R3: "singulier ou pluriel du verbe", R4: "le sujet est dans la terminaison du verbe", R5: "in + direction ou lieu", R6: "la terminaison -e", R7: "cas sans préposition : avec ou par", R8: "par qui ? (voix passive)", R9: "le parfait est un temps du passé", R10: "le futur et les formes de « être »", R11: "le réfléchi : se, son propre", R12: "les petits mots comptent aussi" },
   },
   en: {
@@ -43,6 +47,8 @@ window.VL.parentI18n = {
     topics: "Mastery per topic", topicsNote: "Topics keep their Dutch names, as in the course.",
     minutes: "Minutes per day (last 14 days)", weak: "The ten hardest questions", wrongOf: "wrong {w} out of {s} times",
     flags: "Errors reported in the app: {n}", none: "No data yet.", noMistakes: "No mistakes yet.", noFlags: "No reports.", noNote: "(no comment)", clearFlags: "Clear reports",
+    aiNote: "This translation was made with AI (Claude Opus 5.5) and has not been checked by a translator. If in doubt, the Dutch version applies.",
+    statsTitle: "Anonymous statistics", statsText: "The site anonymously counts which screens are viewed (Umami, no cookies, no personal data). Answers and the name are never sent.", statsToggle: "Don’t count this device (for example when you test it yourself)",
     rulesText: { R1: "the first word is not always the subject", R2: "adjective and noun belong together", R3: "singular or plural of the verb", R4: "the subject is in the ending of the verb", R5: "in + direction or place", R6: "the ending -e", R7: "case without a preposition: with or by", R8: "by whom? (passive voice)", R9: "the perfect is a past tense", R10: "the future tense and forms of ‘to be’", R11: "reflexive: himself, his own", R12: "small words count too" },
   },
   es: {
@@ -57,6 +63,8 @@ window.VL.parentI18n = {
     topics: "Dominio por tema", topicsNote: "Los temas conservan su nombre en neerlandés, como en el curso.",
     minutes: "Minutos por día (últimos 14 días)", weak: "Las diez preguntas más difíciles", wrongOf: "{w} errores de {s} veces",
     flags: "Errores señalados en la aplicación: {n}", none: "Todavía no hay datos.", noMistakes: "Todavía no hay errores.", noFlags: "No hay avisos.", noNote: "(sin comentario)", clearFlags: "Borrar los avisos",
+    aiNote: "Esta traducción se ha hecho con IA (Claude Opus 5.5) y no la ha revisado un traductor. En caso de duda, vale la versión neerlandesa.",
+    statsTitle: "Estadísticas anónimas", statsText: "El sitio cuenta de forma anónima qué pantallas se ven (Umami, sin cookies, sin datos personales). Las respuestas y el nombre nunca se envían.", statsToggle: "No contar este dispositivo (por ejemplo, para probarlo usted mismo)",
     rulesText: { R1: "la primera palabra no siempre es el sujeto", R2: "el adjetivo concuerda con el sustantivo", R3: "singular o plural del verbo", R4: "el sujeto está en la terminación del verbo", R5: "in + dirección o lugar", R6: "la terminación -e", R7: "caso sin preposición: con o por", R8: "¿por quién? (voz pasiva)", R9: "el perfecto es un tiempo pasado", R10: "el futuro y las formas de «ser»", R11: "reflexivo: se, su propio", R12: "las palabras pequeñas también cuentan" },
   },
   ar: {
@@ -71,6 +79,8 @@ window.VL.parentI18n = {
     topics: "الإتقان حسب الموضوع", topicsNote: "تحتفظ المواضيع بأسمائها الهولندية كما في الدروس.",
     minutes: "الدقائق في اليوم (آخر 14 يومًا)", weak: "الأسئلة العشرة الأصعب", wrongOf: "{w} أخطاء من {s} مرات",
     flags: "أخطاء تم الإبلاغ عنها في التطبيق: {n}", none: "لا توجد بيانات بعد.", noMistakes: "لا توجد أخطاء بعد.", noFlags: "لا توجد بلاغات.", noNote: "(بدون تعليق)", clearFlags: "حذف البلاغات",
+    aiNote: "تمت هذه الترجمة بواسطة الذكاء الاصطناعي (Claude Opus 5.5) ولم يراجعها مترجم. عند الشك، تُعتمد النسخة الهولندية.",
+    statsTitle: "إحصاءات مجهولة الهوية", statsText: "يحسب الموقع بشكل مجهول الشاشات التي تُشاهَد (Umami، بدون ملفات تعريف الارتباط وبدون بيانات شخصية). لا تُرسَل الإجابات ولا الاسم أبدًا.", statsToggle: "لا تحتسب هذا الجهاز (مثلًا عند تجربته بنفسك)",
     rulesText: { R1: "الكلمة الأولى ليست دائمًا الفاعل", R2: "الصفة تتبع الاسم", R3: "المفرد أو الجمع في الفعل", R4: "الفاعل موجود في نهاية الفعل", R5: "in: الاتجاه أو المكان", R6: "النهاية ‎-e", R7: "حالة بدون حرف جر: بـ أو بواسطة", R8: "بواسطة من؟ (المبني للمجهول)", R9: "صيغة perfectum زمن ماضٍ", R10: "المستقبل وصيغ فعل ‹الكون›", R11: "الضمير الانعكاسي: نفسه، الخاص به", R12: "الكلمات الصغيرة مهمة أيضًا" },
   },
   tr: {
@@ -85,6 +95,8 @@ window.VL.parentI18n = {
     topics: "Konuya göre başarı", topicsNote: "Konular, dersteki gibi Felemenkçe adlarıyla gösterilir.",
     minutes: "Günlük dakika (son 14 gün)", weak: "En zor on soru", wrongOf: "{s} denemede {w} hata",
     flags: "Uygulamada bildirilen hatalar: {n}", none: "Henüz veri yok.", noMistakes: "Henüz hata yok.", noFlags: "Bildirim yok.", noNote: "(açıklama yok)", clearFlags: "Bildirimleri sil",
+    aiNote: "Bu çeviri yapay zekâ (Claude Opus 5.5) ile yapılmıştır ve bir çevirmen tarafından kontrol edilmemiştir. Şüphe durumunda Felemenkçe metin geçerlidir.",
+    statsTitle: "Anonim istatistikler", statsText: "Site, hangi ekranların görüntülendiğini anonim olarak sayar (Umami, çerez yok, kişisel veri yok). Cevaplar ve isim asla gönderilmez.", statsToggle: "Bu cihazı sayma (örneğin kendiniz denerken)",
     rulesText: { R1: "ilk kelime her zaman özne değildir", R2: "sıfat ile isim birbirine uyar", R3: "fiilin tekil veya çoğul olması", R4: "özne, fiilin ekinde saklıdır", R5: "in + yön veya yer", R6: "-e eki", R7: "edatsız hâl: ile veya tarafından", R8: "kim tarafından? (edilgen çatı)", R9: "perfectum bir geçmiş zamandır", R10: "gelecek zaman ve ‘olmak’ fiilinin biçimleri", R11: "dönüşlü: kendi, kendisinin", R12: "küçük kelimeler de önemlidir" },
   },
   pl: {
@@ -99,6 +111,8 @@ window.VL.parentI18n = {
     topics: "Opanowanie według tematu", topicsNote: "Tematy mają nazwy niderlandzkie, jak na lekcjach.",
     minutes: "Minuty dziennie (ostatnie 14 dni)", weak: "Dziesięć najtrudniejszych pytań", wrongOf: "{w} błędów na {s} prób",
     flags: "Błędy zgłoszone w aplikacji: {n}", none: "Brak danych.", noMistakes: "Brak błędów.", noFlags: "Brak zgłoszeń.", noNote: "(bez komentarza)", clearFlags: "Usuń zgłoszenia",
+    aiNote: "To tłumaczenie zostało wykonane przez AI (Claude Opus 5.5) i nie zostało sprawdzone przez tłumacza. W razie wątpliwości obowiązuje wersja niderlandzka.",
+    statsTitle: "Anonimowe statystyki", statsText: "Strona anonimowo liczy, które ekrany są oglądane (Umami, bez plików cookie, bez danych osobowych). Odpowiedzi i imię nigdy nie są wysyłane.", statsToggle: "Nie licz tego urządzenia (na przykład podczas własnych testów)",
     rulesText: { R1: "pierwsze słowo nie zawsze jest podmiotem", R2: "przymiotnik zgadza się z rzeczownikiem", R3: "liczba pojedyncza lub mnoga czasownika", R4: "podmiot kryje się w końcówce czasownika", R5: "in + kierunek lub miejsce", R6: "końcówka -e", R7: "przypadek bez przyimka: z lub przez", R8: "przez kogo? (strona bierna)", R9: "perfectum to czas przeszły", R10: "czas przyszły i formy czasownika ‘być’", R11: "zwrotne: się, swój", R12: "małe słowa też się liczą" },
   },
   ro: {
@@ -113,6 +127,8 @@ window.VL.parentI18n = {
     topics: "Stăpânire pe teme", topicsNote: "Temele își păstrează numele în neerlandeză, ca la curs.",
     minutes: "Minute pe zi (ultimele 14 zile)", weak: "Cele mai grele zece întrebări", wrongOf: "{w} greșeli din {s} încercări",
     flags: "Erori semnalate în aplicație: {n}", none: "Încă nu există date.", noMistakes: "Încă nu există greșeli.", noFlags: "Nicio semnalare.", noNote: "(fără comentariu)", clearFlags: "Șterge semnalările",
+    aiNote: "Această traducere a fost realizată cu IA (Claude Opus 5.5) și nu a fost verificată de un traducător. În caz de îndoială, este valabilă versiunea în neerlandeză.",
+    statsTitle: "Statistici anonime", statsText: "Site-ul numără anonim ce ecrane sunt vizualizate (Umami, fără cookie-uri, fără date personale). Răspunsurile și numele nu sunt trimise niciodată.", statsToggle: "Nu număra acest dispozitiv (de exemplu, când îl testați chiar dumneavoastră)",
     rulesText: { R1: "primul cuvânt nu este întotdeauna subiectul", R2: "adjectivul se acordă cu substantivul", R3: "singularul sau pluralul verbului", R4: "subiectul se află în terminația verbului", R5: "in + direcție sau loc", R6: "terminația -e", R7: "caz fără prepoziție: cu sau de către", R8: "de către cine? (diateza pasivă)", R9: "perfectul este un timp trecut", R10: "viitorul și formele lui „a fi”", R11: "reflexiv: se, propriul său", R12: "și cuvintele mici contează" },
   },
   uk: {
@@ -127,6 +143,8 @@ window.VL.parentI18n = {
     topics: "Опанування за темами", topicsNote: "Теми мають нідерландські назви, як на уроках.",
     minutes: "Хвилини на день (останні 14 днів)", weak: "Десять найскладніших запитань", wrongOf: "{w} помилок із {s} спроб",
     flags: "Помилки, позначені в застосунку: {n}", none: "Даних ще немає.", noMistakes: "Помилок ще немає.", noFlags: "Позначок немає.", noNote: "(без коментаря)", clearFlags: "Видалити позначки",
+    aiNote: "Цей переклад зроблено за допомогою ШІ (Claude Opus 5.5) і не перевірено перекладачем. У разі сумнівів чинною є нідерландська версія.",
+    statsTitle: "Анонімна статистика", statsText: "Сайт анонімно підраховує, які екрани переглядають (Umami, без файлів cookie, без особистих даних). Відповіді та ім’я ніколи не надсилаються.", statsToggle: "Не враховувати цей пристрій (наприклад, коли ви тестуєте самі)",
     rulesText: { R1: "перше слово не завжди є підметом", R2: "прикметник узгоджується з іменником", R3: "однина чи множина дієслова", R4: "підмет захований у закінченні дієслова", R5: "in + напрямок або місце", R6: "закінчення -e", R7: "відмінок без прийменника: з або через", R8: "ким? (пасивний стан)", R9: "perfectum — це минулий час", R10: "майбутній час і форми дієслова «бути»", R11: "зворотне: себе, свій", R12: "маленькі слова теж важливі" },
   },
 };
