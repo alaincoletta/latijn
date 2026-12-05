@@ -24,6 +24,7 @@ De woordenschatpagina gebruikt `assets/looseleaf-lite.css`: een kleine versie in
 
 | Gewijzigd | Doe |
 |---|---|
-| Een woord in `woordenschat.html` (`const DATA`) | Pas ook `Woordenschat_Latijn_Overzicht.md` aan; `python3 Studieplan/build_samenvatting.py`; `node ViaLatina/tools/build-lexicon.js`; `node ViaLatina/tools/validate.js` |
+| Een woord in `woordenschat.html` (`const DATA`) | Pas ook `Woordenschat_Latijn_Overzicht.md` aan; `python3 Studieplan/build_samenvatting.py`; `uv run --with playwright python ViaLatina/tools/build-studie.py`; `node ViaLatina/tools/build-lexicon.js`; `node ViaLatina/tools/validate.js` |
 | `Studieplan/werkboek.html` | `node ViaLatina/tools/build-seeds.js` (de kaarten in de app komen uit het werkboek) |
+| `Studieplan/samenvatting.html` | `uv run --with playwright python ViaLatina/tools/build-studie.py` (Studeren → Grammatica toont dezelfde hoofdstukken) |
 | `samenvatting.html` of `werkboek.html` | Opnieuw naar pdf printen vanuit de browser |

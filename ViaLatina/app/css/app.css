@@ -368,3 +368,40 @@ body[data-screen="kaarten"]:not([data-skin="nacht"]) .card select { min-height: 
 body[data-skin="nacht"] .fcard { filter: brightness(.92); }
 @media (max-width: 430px) { .tabbar a { font-size: .64rem; padding: 4px 0; } .tabbar a .ic { font-size: 1.2rem; } }
 @media (prefers-reduced-motion: reduce) { .fcard, .fcard.flipped { transform: none; transition: none; } }
+
+/* ---------------------------------------------------------------------------
+   Studeren: section lists, marks (✓ / ?), word tables, samenvatting chapters, Mijn vragen
+   --------------------------------------------------------------------------- */
+.seclist { display: grid; gap: 6px; margin: 6px 0 10px; }
+.secitem { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.secitem:hover, .secitem:focus-visible { background: var(--gold-l); }
+.mk { display: inline-grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: .95rem; }
+.mk-ok { background: var(--good); color: #fff; }
+.mk-q { background: #e8a33d; color: #fff; }
+.mk-none { color: var(--muted); }
+.markbar { margin: 6px 0 10px; }
+.markbar .mkbtn { min-height: 40px; }
+.markbar .mkbtn.ok.on { background: var(--good); box-shadow: 0 3px 0 #1f6129; color: #fff; }
+.markbar .mkbtn.q.on { background: #e8a33d; box-shadow: 0 3px 0 #a86c15; color: #fff; }
+.mknote { width: 100%; margin-top: 8px; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.pager { margin-top: 14px; }
+.pager .btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 26px; }
+.wordtbl td.la { font-size: 1.05rem; }
+.wordtbl td.kern { font-weight: 700; }
+.wordtbl td .gbadge { margin-left: 6px; }
+.wordtbl.hide-nl td.nl:not(.shown), .wordtbl.hide-la td.la:not(.shown) { color: transparent; background: repeating-linear-gradient(-45deg, #ece6da 0 6px, #e2dccf 6px 8px); cursor: pointer; }
+.wordtbl.hide-nl td.nl:not(.shown) *, .wordtbl.hide-la td.la:not(.shown) * { visibility: hidden; }
+/* samenvatting chapters (same look as the printed summary, but on screen) */
+.sv h3 { color: #3d5a17; margin: 1em 0 .3em; }
+.sv h3.sub { font-size: 1.15rem; border-bottom: 2px solid #5a7d2a; }
+.sv .tip { background: #f3f3f3; border-left: 4px solid #5a7d2a; padding: 6px 10px; margin: .6em 0; border-radius: 6px; }
+.sv .warn { background: #fff6d6; border-left: 4px solid #d9a400; padding: 6px 10px; margin: .6em 0; border-radius: 6px; }
+.sv .grid2, .sv .grid3 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: start; }
+.sv .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+.sv td.c, .sv th.c, .sv td.g { background: #f1f4e8; font-weight: 600; }
+.sv .k { color: #c05a00; font-weight: 700; }
+.sv .box { display: inline-block; width: 12px; height: 12px; border: 1px solid #333; margin-right: 6px; vertical-align: -1px; }
+.sv td.nw { white-space: nowrap; }
+@media (max-width: 640px) { .sv .grid2, .sv .grid3 { grid-template-columns: 1fr; } }
+.vraag { border-top: 1px solid var(--line); padding: 10px 0; }
+.vraag-t { font-weight: 700; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }

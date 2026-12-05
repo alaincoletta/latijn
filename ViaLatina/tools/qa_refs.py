@@ -178,7 +178,7 @@ def main():
         page.screenshot(path=str(OUT / "kaarten-route.png"), full_page=False)
         page.evaluate("location.hash = '#/kaarten/woorden/49'")
         page.wait_for_timeout(500)
-        if page.locator(".lexrow.hl-strong[data-id='urbs']").count() != 1:
+        if page.locator(".wordtbl tr.hl-strong[data-id='urbs'], .lexrow.hl-strong[data-id='urbs']").count() != 1:
             errors.append("#/kaarten/woorden/49 does not highlight urbs")
 
         # second miss on the same question opens the most specific reference by itself
