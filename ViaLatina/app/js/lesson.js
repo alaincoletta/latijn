@@ -85,7 +85,7 @@
     VL.sound.play(r.stars >= 2 ? "win" : "good");
     const starRow = el("div", { style: "font-size:2.6rem;text-align:center;letter-spacing:6px", "aria-label": `${r.stars} sterren` }, [1, 2, 3].map((i) => el("span", { style: i <= r.stars ? "" : "opacity:.2;filter:grayscale(1)" }, "⭐")));
     const card = el("div", { class: "card pop", style: "text-align:center" },
-      VL.ui.lupa(r.stars >= 2 ? "happy" : "think", 96), el("h2", null, r.stars === 3 ? "Perfect!" : r.stars === 2 ? "Heel goed!" : r.stars === 1 ? "Goed gedaan!" : "Les klaar: oefening baart kunst!"),
+      VL.ui.lupa(r.stars === 3 ? "cheer" : r.stars >= 1 ? "happy" : "encourage", 96), el("h2", null, r.stars === 3 ? "Perfect!" : r.stars === 2 ? "Heel goed!" : r.stars === 1 ? "Goed gedaan!" : "Les klaar: oefening baart kunst!"),
       starRow,
       el("p", null, `${sum.firstTry}/${sum.total} in één keer juist`),
       el("p", null, `⭐ +${sum.xpGained + r.bonus} XP${r.bonus ? ` (waarvan ${r.bonus} bonus voor een foutloze les)` : ""} · 🪙 +${r.denarii} denarii`),
@@ -260,7 +260,7 @@
   function report(body, ex) {
     if (!ex) { body.append(el("p", null, "Nog geen proefexamen.")); return; }
     const mins = Math.floor(ex.seconds / 60), secs = ex.seconds % 60;
-    body.append(el("div", { class: "card", style: "text-align:center" }, VL.ui.lupa(ex.score >= 14 ? "happy" : "think", 90),
+    body.append(el("div", { class: "card", style: "text-align:center" }, VL.ui.lupa(ex.score >= 16 ? "cheer" : ex.score >= 10 ? "happy" : "encourage", 90),
       el("h2", null, `${ex.score}/20`), el("p", null, `${ex.answered} vragen in ${mins}:${String(secs).padStart(2, "0")}${ex.timeout ? " (tijd om)" : ""}`)));
     const rows = Object.entries(ex.perRule).sort((a, b) => +a[0].slice(1) - +b[0].slice(1));
     const card = el("div", { class: "card bars" }, el("h3", null, "Rapport per regel"));

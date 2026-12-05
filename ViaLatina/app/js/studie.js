@@ -49,21 +49,25 @@
   }
 
   // The two buttons on top of a study section. "?" opens a field for the question (optional).
-  function markbar(key) {
+  // opts.noteInto: put that field in another element (the sticky bar of a word section stays small).
+  function markbar(key, opts) {
+    opts = opts || {};
     const box = el("div", { class: "markbar", "data-key": key });
+    const noteHost = opts.noteInto || box;
     const draw = () => {
       box.innerHTML = "";
+      if (opts.noteInto) opts.noteInto.innerHTML = "";
       const m = markOf(key);
       const ok = el("button", { class: "btn small mkbtn ok" + (m && m.m === "ok" ? " on" : " ghost"), type: "button", "aria-pressed": String(!!(m && m.m === "ok")) }, "✓ Ik ken dit");
       const q = el("button", { class: "btn small mkbtn q" + (m && m.m === "q" ? " on" : " ghost"), type: "button", "aria-pressed": String(!!(m && m.m === "q")) }, "? Ik heb een vraag");
       ok.addEventListener("click", () => { setMark(key, m && m.m === "ok" ? null : "ok"); draw(); });
-      q.addEventListener("click", () => { setMark(key, m && m.m === "q" ? null : "q"); draw(); if (!(m && m.m === "q")) { const t = box.querySelector("textarea"); if (t) t.focus(); } });
+      q.addEventListener("click", () => { setMark(key, m && m.m === "q" ? null : "q"); draw(); if (!(m && m.m === "q")) { const t = noteHost.querySelector("textarea"); if (t) t.focus({ preventScroll: true }); } });
       box.append(el("div", { class: "row" }, ok, q));
       if (m && m.m === "q") {
         const ta = el("textarea", { class: "mknote", rows: "2", placeholder: "Wat wil je vragen? (mag leeg blijven)", "aria-label": "Je vraag" });
         ta.value = m.note || "";
         ta.addEventListener("change", () => setMark(key, "q", ta.value.trim() || undefined));
-        box.append(ta, el("p", { class: "small muted" }, "Staat in ", el("a", { href: "#/vragen" }, "Mijn vragen"), "."));
+        noteHost.append(ta, el("p", { class: "small muted" }, "Staat in ", el("a", { href: "#/vragen" }, "Mijn vragen"), "."));
       }
     };
     draw();
