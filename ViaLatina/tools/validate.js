@@ -263,6 +263,19 @@ if (TARGETS) {
       if (!Array.isArray(t.help) || t.help.length !== base.help.length) err("ouders", `${l}: help tips`);
     });
   }
+  // Home page: every language has every text of the Dutch version, with the same {placeholders}.
+  if (VL.homeI18n) {
+    const base = VL.homeI18n.nl;
+    const ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join(",");
+    Object.entries(VL.homeI18n).forEach(([l, t]) => {
+      if (VL.parentI18n && !VL.parentI18n[l]) err("home", `${l}: no Voor ouders version`);
+      Object.keys(base).forEach((k) => {
+        if (t[k] == null || (t[k] === "" && k !== "appDutch")) return err("home", `${l}: missing '${k}'`);
+        if (ph(t[k]) !== ph(base[k])) err("home", `${l}.${k}: placeholders ${ph(t[k])} instead of ${ph(base[k])}`);
+      });
+      if (l !== "nl" && !t.appDutch) err("home", `${l}: no note that the app is in Dutch`);
+    });
+  }
   // Cultuur stories: every artwork exists, is public domain and is in the app; every word is in the lexicon.
   (VL.stories || []).forEach((st) => {
     const topics = new Set((VL.culture || []).map((c) => c.topic));

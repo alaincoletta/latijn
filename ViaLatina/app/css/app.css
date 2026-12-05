@@ -450,3 +450,12 @@ body[data-screen="kaarten"]:not([data-skin="nacht"]) .stickybar { background: va
 .screen[dir="rtl"] ul { padding-right: 1.3em; padding-left: 0; }
 
 .warn-ai { background: #fff6d6; border-left: 4px solid #d9a400; }
+
+/* Home: language menu and the four promises (free, in your browser, take it along, for parents) */
+.home-lang { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: 4px 0 -2px; }
+.home-lang select { min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; color: var(--ink); }
+.home-badges { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-badges li { padding: 8px 10px; border-radius: 3px 4px 12px 4px / 4px 3px 14px 4px; box-shadow: 2px 3px 0 rgba(58, 44, 30, .14); font-size: .92rem; line-height: 1.3; }
+.home-badges a { color: inherit; text-decoration: underline; }
+@media (max-width: 420px) { .home-badges { grid-template-columns: 1fr; } }
+.screen[dir="rtl"] .home-steps { padding-right: 1.3em; padding-left: 0; }
