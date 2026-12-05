@@ -1,4 +1,4 @@
-// The 12 rules: Maia's own mistakes (werkboek, "Jouw 12 klassieke fouten"). They are the skill
+// The 12 rules: the student's own mistakes (werkboek, "Jouw 12 klassieke fouten"). They are the skill
 // tags of the whole app. `step` is the ontleding step where the rule is trained.
 window.VL = window.VL || {};
 window.VL.rules = [

@@ -32,7 +32,7 @@ def main():
         go = lambda h: (page.evaluate(f"location.hash = '{h}'"), page.wait_for_timeout(300))
         wide = lambda: page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
         page.goto(APP)
-        page.fill('input[type="text"]', "Maia")
+        page.fill('input[type="text"]', "Livia")
         page.get_by_role("button", name="Ave! We beginnen").click()
         page.wait_for_timeout(300)
 

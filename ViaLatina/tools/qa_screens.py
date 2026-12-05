@@ -66,7 +66,7 @@ def main():
             page.wait_for_timeout(400)
             shot(page, "01-welkom", w, h)
             if state_json is None:
-                page.fill('input[type="text"]', "Maia")
+                page.fill('input[type="text"]', "Livia")
                 page.get_by_role("button", name="Ave! We beginnen").click()
                 page.wait_for_timeout(300)
                 # build up some history: two lessons with mistakes, one clean
