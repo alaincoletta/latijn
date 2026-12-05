@@ -27,6 +27,19 @@ IMAGES = {
     "sirenen": "John William Waterhouse - Ulysses and the Sirens - Google Art Project.jpg",
     "vaas": "Odysseus Sirens BM E440.jpg",
     "scylla": "Johann Heinrich Füssli 054.jpg",
+    # additions from the worksheets in Data/Cultur (1.1 Voorspellen, 2.1 Troje, 3.1 Reizen)
+    "komeet": "Bayeux Tapestry scene32 Halley comet.jpg",
+    "suovetaurilia": "Suovetaurile Louvre.jpg",
+    "croesus": "Claude Vignon - Croesus and Solon.jpg",
+    "iphigenia": "Giovanni Battista Tiepolo - The Sacrifice of Iphigenia - WGA22333.jpg",
+    "hector": "Peter Paul Rubens - Achille vainqueur d'Hector 01.jpg",
+    "clytaemnestra": "Clytemnestra by John Collier, 1882.jpg",
+    "schliemann": "Sophia Schliemann wearing Treasure A, Troy.jpg",
+    "schip": "Relief quinquennales corporis fabrum navalium Torlonia Collection MT431.jpg",
+    "tabula": "Roma - Tabula Peutingeriana (ÖNB) 07 (cropped).jpg",
+    "alexander": "Alexander and Bucephalus - Battle of Issus mosaic - Museo Archeologico Nazionale - Naples BW.jpg",
+    "hannibal": "Joseph Mallord William Turner - Snow Storm, Hannibal and his Army Crossing the Alps - WGA23167.jpg",
+    "herodotus": "Herodotus Massimo Inv124478.jpg",
 }
 PD = re.compile(r"^(Public domain|CC0|PD)", re.I)
 
