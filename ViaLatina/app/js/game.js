@@ -269,6 +269,7 @@
   function applySkin() {
     const skin = S().inv.equip.skin;
     document.body.dataset.skin = skin ? skin.replace("skin-", "") : "";
+    document.body.classList.toggle("ll", !skin); // the standard look is the start page's looseleaf; shop skins replace it
   }
 
   function onStart() {
