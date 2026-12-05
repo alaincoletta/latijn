@@ -459,3 +459,66 @@ body[data-screen="kaarten"]:not([data-skin="nacht"]) .stickybar { background: va
 .home-badges a { color: inherit; text-decoration: underline; }
 @media (max-width: 420px) { .home-badges { grid-template-columns: 1fr; } }
 .screen[dir="rtl"] .home-steps { padding-right: 1.3em; padding-left: 0; }
+
+/* ===========================================================================
+   The standard look everywhere: looseleaf, like the start page (assets/looseleaf-lite.css).
+   body.ll is set unless a shop skin (nacht, marmer) is chosen. Dutch headings and buttons are
+   handwritten (Kevin Sans); Latin keeps the print font (.lat, var(--lat)), and the coloured
+   function labels (PV, O, LV …) keep their colours for readability.
+   =========================================================================== */
+body.ll { --bg: var(--ll-desk); --card: var(--ll-paper); --line: #d6ccbb; --gold-l: #fbf0c9; background: var(--ll-desk); }
+body.ll h1, body.ll h2, body.ll h3, body.ll .pagehead .title, body.ll .ex-type, body.ll .navlink, body.ll .userbtn,
+body.ll .btn, body.ll .tabbar a, body.ll .modebadge, body.ll .region h2, body.ll .node .nm, body.ll .lessonbtn, body.ll .stat b {
+  font-family: var(--ll-hand); letter-spacing: 0; }
+body.ll .ex-type { text-transform: none; font-size: .95rem; color: var(--ll-ink-soft); }
+body.ll a { color: var(--ll-ink-you); }
+/* paper with an inked outline */
+body.ll .card, body.ll .sentence, body.ll .modal, body.ll .usermenu, body.ll .shopitem {
+  background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r1); box-shadow: 4px 5px 0 var(--ll-shadow); }
+body.ll .stat, body.ll .badge { background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 3px 0 var(--ll-shadow); }
+/* top bar and bottom bar */
+body.ll .topbar { background: var(--ll-desk); }
+body.ll .navlink { color: var(--ll-ink); }
+body.ll .navlink.on, body.ll .iconbtn, body.ll .userbtn, body.ll .pill {
+  background: var(--ll-paper); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 2px 0 var(--ll-ink); color: var(--ll-ink); }
+body.ll .tabbar { background: var(--ll-paper); border-top: 2px solid var(--ll-ink); }
+body.ll .tabbar a { color: var(--ll-ink-soft); }
+body.ll .tabbar a.on { background: var(--ll-hi); color: var(--ll-ink); }
+/* buttons: inked, the main one a sticky-note orange */
+body.ll .btn { border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 3px 3px 0 var(--ll-ink); background: var(--ll-sticky-orange); color: var(--ll-ink); font-size: 1.05rem; }
+body.ll .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ll-ink); }
+body.ll .btn.ghost { background: var(--ll-paper); color: var(--ll-ink); }
+body.ll .btn.olive { background: var(--ll-sticky-green); color: var(--ll-ink); }
+body.ll .btn.good { background: var(--good); color: #fff; }
+body.ll .btn.bad { background: var(--bad); color: #fff; }
+body.ll .btn[disabled] { background: #e7e1d5; color: #8e887f; border-color: #8e887f; box-shadow: 2px 2px 0 #b9b2a6; }
+body.ll .btn.small { font-size: .95rem; }
+/* answer options, segments, tiles, inputs */
+body.ll .opt, body.ll .seg button, body.ll .tile, body.ll .lessonbtn, body.ll .node, body.ll .secitem {
+  border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); background: var(--ll-card); box-shadow: 2px 3px 0 var(--ll-ink); color: var(--ll-ink); }
+body.ll .opt.sel, body.ll .seg button.sel, body.ll .w.sel { background: var(--ll-hi); border-color: var(--ll-ink); }
+body.ll .opt.right, body.ll .seg button.right { background: var(--good-l); border-color: var(--good); }
+body.ll .opt.wrong, body.ll .seg button.wrong, body.ll .tile.wrong { background: var(--bad-l); border-color: var(--bad); }
+body.ll .opt .k { border-color: var(--ll-ink); }
+body.ll input.typed, body.ll textarea, body.ll select { border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); background: var(--ll-card); color: var(--ll-ink); }
+body.ll input.typed:focus, body.ll textarea:focus, body.ll select:focus { outline: 3px solid var(--ll-ink-you); outline-offset: 1px; }
+body.ll input.typed.right { border-color: var(--good); background: var(--good-l); }
+body.ll input.typed.wrong { border-color: var(--bad); background: var(--bad-l); }
+/* exercise frame and feedback */
+body.ll .progress { background: var(--ll-paper-shade); border: 1.5px solid var(--ll-ink); }
+body.ll .progress > i { background: var(--ll-green); }
+body.ll .actions { background: linear-gradient(rgba(168, 200, 187, 0), var(--ll-desk) 30%); }
+body.ll .fb { border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); box-shadow: 2px 3px 0 var(--ll-shadow); }
+body.ll .fb.good { background: #dcefd0; } body.ll .fb.bad { background: #fde8dc; } body.ll .fb.info { background: var(--ll-sticky-yellow); }
+body.ll .answer-line { border-color: var(--ll-ink); background: repeating-linear-gradient(var(--ll-card) 0 29px, rgba(143, 176, 212, .55) 29px 30px); }
+body.ll .bucket { border-color: var(--ll-ink); background: var(--ll-card); }
+/* the map */
+body.ll .region { border: 2px solid var(--ll-ink); border-radius: var(--ll-r1); box-shadow: 4px 5px 0 var(--ll-shadow); }
+body.ll .region.castra { background: #f3e3c6; } body.ll .region.oraculum { background: #dfe6f5; } body.ll .region.troia { background: #f6dcd2; } body.ll .region.itinera { background: #dcefe0; } body.ll .region.arena { background: #f1e6f6; }
+body.ll .node.gold { background: var(--ll-sticky-yellow); }
+body.ll .node.boss { background: var(--ll-sticky-pink); }
+body.ll .quest { border-bottom: 1px solid rgba(143, 176, 212, .7); }
+/* tables: ruled paper */
+body.ll table.t th { background: transparent; border: 0; border-bottom: 2px solid var(--ll-ink); font-family: var(--ll-hand); }
+body.ll table.t td { border: 0; border-bottom: 1px solid rgba(143, 176, 212, .7); }
+@media (prefers-reduced-motion: reduce) { body.ll .btn:active { transform: none; } }
