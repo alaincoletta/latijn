@@ -448,3 +448,5 @@ body[data-screen="kaarten"]:not([data-skin="nacht"]) .stickybar { background: va
 .langpick .btn.small { min-height: 38px; }
 .screen[dir="rtl"] .barrow { direction: rtl; }
 .screen[dir="rtl"] ul { padding-right: 1.3em; padding-left: 0; }
+
+.warn-ai { background: #fff6d6; border-left: 4px solid #d9a400; }
