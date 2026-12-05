@@ -252,7 +252,8 @@ if (TARGETS) {
   // Voor ouders: every language has every text of the Dutch version, the 12 rules and the same {placeholders}.
   if (VL.parentI18n) {
     const base = VL.parentI18n.nl;
-    const ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join(",");
+    // Which placeholders, not how often: a language may repeat {name} instead of using "she" or "he".
+    const ph = (x) => [...new Set(String(x).match(/\{\w+\}/g) || [])].sort().join(",");
     Object.entries(VL.parentI18n).forEach(([l, t]) => {
       Object.keys(base).forEach((k) => {
         if (["dir"].includes(k)) return;

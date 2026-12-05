@@ -2,11 +2,12 @@
 
 Every language: the page title and texts change, no {placeholder} is left, Arabic is right-to-left,
 nothing is wider than a 390 px phone, the choice is kept after a reload, the rest of the app stays
-in Dutch.
+in Dutch. The intro never calls the student he or she: the app does not know the gender.
 
 Run: uv run --with playwright python ViaLatina/tools/qa_ouders.py
 """
 import pathlib
+import re
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -14,6 +15,13 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / "app" / "index.html").as_uri()
 OUT = ROOT / "qa" / "ouders"
+# Pronouns (or, in Arabic, gendered verb forms) that would call the student he or she.
+# Spanish and Turkish need no pronoun in the intro.
+GENDERED = {
+    "nl": r"\b(ze|zij|haar|hij|hem|zijn)\b", "fr": r"\b(elle|il)\b", "en": r"\b(she|her|he|his|him)\b",
+    "es": r"\b(ella|él)\b", "ar": r"تدرس|تتمر|يدرس|يتمر", "pl": r"\b(jej|jego|ona|on)\b",
+    "ro": r"\b(ea|el|lui)\b", "uk": r"вона|він|неї|нього",
+}
 
 
 def main():
@@ -71,6 +79,9 @@ def main():
                 errors.append(f"{l}: title {title!r}, expected {want!r}")
             if "{" in text:
                 errors.append(f"{l}: a placeholder is left in the page")
+            intro = page.evaluate(f"VL.parentI18n['{l}'].intro")
+            if GENDERED.get(l) and re.search(GENDERED[l], intro, re.I):
+                errors.append(f"{l}: the intro calls the student he or she: {intro[:80]!r}")
             if (l == "ar") != (d == "rtl"):
                 errors.append(f"{l}: dir={d}")
             if page.evaluate("document.documentElement.scrollWidth > innerWidth + 1"):

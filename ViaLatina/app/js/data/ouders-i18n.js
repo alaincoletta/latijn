@@ -5,7 +5,7 @@ window.VL = window.VL || {};
 window.VL.parentI18n = {
   nl: {
     name: "Nederlands", locale: "nl-BE", title: "Voor ouders", lang: "Taal",
-    intro: "Dit is de oefenapp Latijn van {name}. Ze studeert hier de leerstof (woorden, grammatica, teksten en cultuur) en oefent met korte lessen. Hieronder ziet u hoe het gaat.",
+    intro: "Dit is de oefenapp Latijn van {name}. {name} studeert hier de leerstof (woorden, grammatica, teksten en cultuur) en oefent met korte lessen. Hieronder ziet u hoe het gaat.",
     helpTitle: "Zo kunt u helpen",
     help: ["Elke dag 10 tot 15 minuten oefenen werkt beter dan één lange sessie.", "Vraag uw kind om iets uit te leggen wat het vandaag geleerd heeft.", "Laat uw kind af en toe een back-up bewaren met 💾: zo gaat de voortgang niet verloren."],
     summary: "Examen: {date} (nog {days} dagen). {lessons} lessen, {answers} vragen, {acc}% meteen juist, {min} minuten geoefend.",
@@ -21,7 +21,7 @@ window.VL.parentI18n = {
   },
   fr: {
     name: "Français", locale: "fr-BE", title: "Pour les parents", lang: "Langue",
-    intro: "Voici l’application de latin de {name}. Elle y étudie la matière (vocabulaire, grammaire, textes et culture) et s’entraîne avec de courtes leçons. Vous voyez ci-dessous comment cela se passe.",
+    intro: "Voici l’application de latin utilisée par {name}. {name} y étudie la matière (vocabulaire, grammaire, textes et culture) et s’entraîne avec de courtes leçons. Vous voyez ci-dessous comment cela se passe.",
     helpTitle: "Comment vous pouvez aider",
     help: ["10 à 15 minutes d’exercice par jour valent mieux qu’une longue séance.", "Demandez à votre enfant d’expliquer quelque chose qu’il a appris aujourd’hui.", "Rappelez-lui de temps en temps de faire une sauvegarde avec 💾 : ainsi la progression n’est pas perdue."],
     summary: "Examen : {date} (encore {days} jours). {lessons} leçons, {answers} questions, {acc} % juste du premier coup, {min} minutes d’exercice.",
@@ -37,7 +37,7 @@ window.VL.parentI18n = {
   },
   en: {
     name: "English", locale: "en-GB", title: "For parents", lang: "Language",
-    intro: "This is {name}’s Latin practice app. Here she studies the course material (vocabulary, grammar, texts and culture) and practises with short lessons. Below you can see how it is going.",
+    intro: "This is {name}’s Latin practice app. Here {name} studies the course material (vocabulary, grammar, texts and culture) and practises with short lessons. Below you can see how it is going.",
     helpTitle: "How you can help",
     help: ["10 to 15 minutes of practice every day works better than one long session.", "Ask your child to explain something they learned today.", "Remind your child now and then to save a back-up with 💾, so no progress is lost."],
     summary: "Exam: {date} ({days} days to go). {lessons} lessons, {answers} questions, {acc}% right the first time, {min} minutes of practice.",
@@ -69,7 +69,7 @@ window.VL.parentI18n = {
   },
   ar: {
     name: "العربية", locale: "ar", dir: "rtl", title: "للوالدين", lang: "اللغة",
-    intro: "هذا هو تطبيق تمارين اللغة اللاتينية الخاص بـ {name}. تدرس هنا المادة (المفردات والقواعد والنصوص والثقافة) وتتمرّن بدروس قصيرة. يمكنكم أن تروا أدناه كيف تسير الأمور.",
+    intro: "هذا هو تطبيق تمارين اللغة اللاتينية الخاص بـ {name}. يتيح التطبيق دراسة المادة (المفردات والقواعد والنصوص والثقافة) والتمرّن بدروس قصيرة. يمكنكم أن تروا أدناه كيف تسير الأمور.",
     helpTitle: "كيف يمكنكم المساعدة",
     help: ["التمرّن من 10 إلى 15 دقيقة كل يوم أفضل من جلسة واحدة طويلة.", "اطلبوا من طفلكم أن يشرح لكم شيئًا تعلّمه اليوم.", "ذكّروا طفلكم من حين لآخر بحفظ نسخة احتياطية بالزر 💾 حتى لا يضيع التقدّم."],
     summary: "الامتحان: {date} (بقي {days} يومًا). {lessons} دروس، {answers} أسئلة، {acc}% صحيح من المحاولة الأولى، {min} دقيقة من التمرين.",
@@ -101,7 +101,7 @@ window.VL.parentI18n = {
   },
   pl: {
     name: "Polski", locale: "pl-PL", title: "Dla rodziców", lang: "Język",
-    intro: "To jest aplikacja do nauki łaciny dla {name}. Tutaj uczy się materiału (słownictwa, gramatyki, tekstów i kultury) i ćwiczy w krótkich lekcjach. Poniżej widać, jak jej idzie.",
+    intro: "To jest aplikacja do nauki łaciny, z której korzysta {name}. Tutaj można uczyć się materiału (słownictwa, gramatyki, tekstów i kultury) i ćwiczyć w krótkich lekcjach. Poniżej widać postępy.",
     helpTitle: "Jak możesz pomóc",
     help: ["10–15 minut ćwiczeń dziennie działa lepiej niż jedna długa sesja.", "Poproś dziecko, aby wyjaśniło coś, czego się dziś nauczyło.", "Przypominaj dziecku od czasu do czasu, aby zapisało kopię zapasową przyciskiem 💾 – wtedy postępy nie zginą."],
     summary: "Egzamin: {date} (zostało {days} dni). {lessons} lekcji, {answers} pytań, {acc}% dobrze za pierwszym razem, {min} minut ćwiczeń.",
@@ -117,7 +117,7 @@ window.VL.parentI18n = {
   },
   ro: {
     name: "Română", locale: "ro-RO", title: "Pentru părinți", lang: "Limba",
-    intro: "Aceasta este aplicația de latină a lui {name}. Aici învață materia (vocabular, gramatică, texte și cultură) și exersează cu lecții scurte. Mai jos vedeți cum îi merge.",
+    intro: "Aceasta este aplicația de latină folosită de {name}. Aici învață materia (vocabular, gramatică, texte și cultură) și exersează cu lecții scurte. Mai jos vedeți cum îi merge.",
     helpTitle: "Cum puteți ajuta",
     help: ["10–15 minute de exercițiu pe zi funcționează mai bine decât o singură sesiune lungă.", "Rugați-vă copilul să vă explice ceva ce a învățat astăzi.", "Amintiți-i din când în când să salveze o copie de rezervă cu 💾, ca progresul să nu se piardă."],
     summary: "Examen: {date} (mai sunt {days} zile). {lessons} lecții, {answers} întrebări, {acc}% corect din prima, {min} minute de exercițiu.",
@@ -133,7 +133,7 @@ window.VL.parentI18n = {
   },
   uk: {
     name: "Українська", locale: "uk-UA", title: "Для батьків", lang: "Мова",
-    intro: "Це застосунок для вивчення латини для {name}. Тут вона вивчає матеріал (слова, граматику, тексти й культуру) та тренується короткими уроками. Нижче ви бачите, як у неї справи.",
+    intro: "Це застосунок для вивчення латини, яким користується {name}. Тут можна вивчати матеріал (слова, граматику, тексти й культуру) та тренуватися короткими уроками. Нижче ви бачите, як іде навчання.",
     helpTitle: "Як ви можете допомогти",
     help: ["10–15 хвилин занять щодня дають більше, ніж одне довге заняття.", "Попросіть дитину пояснити вам щось, що вона сьогодні вивчила.", "Час від часу нагадуйте дитині зберегти резервну копію кнопкою 💾, щоб прогрес не загубився."],
     summary: "Іспит: {date} (залишилося {days} днів). {lessons} уроків, {answers} запитань, {acc}% правильно з першої спроби, {min} хвилин занять.",
