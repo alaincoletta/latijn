@@ -25,9 +25,11 @@
     out.push({ key: "g:paren", group: "grammatica", label: "Verwarringsparen", href: "#/kaarten/paren" });
     (VL.texts || []).forEach((t) => out.push({ key: "t:" + t.id, group: "teksten", label: t.title, href: "#/kaarten/teksten/" + t.id }));
     out.push({ key: "g:theorie", group: "grammatica", label: "Theorievragen: test jezelf", href: "#/kaarten/theorie" });
-    (VL.stories || []).forEach((st) => out.push({ key: "c:" + st.id, group: "cultuur", label: st.title, href: "#/kaarten/cultuur/" + st.id }));
+    storiesInScope().forEach((st) => out.push({ key: "c:" + st.id, group: "cultuur", label: st.title, href: "#/kaarten/cultuur/" + st.id }));
     return out;
   }
+  // Stories of Caput 3 (Reizen in de oudheid) only when Caput 3 is part of the exam.
+  const storiesInScope = () => (VL.stories || []).filter((st) => st.cap !== 3 || S().settings.caput3);
   const byKey = (k) => sections().find((s) => s.key === k) || null;
   const markOf = (k) => (S().marks || {})[k] || null;
   function setMark(k, m, note) {
@@ -122,5 +124,5 @@
   };
   function clear(body) { body.innerHTML = ""; return body; }
 
-  VL.studie = { CULT_TOPICS, sections, byKey, markOf, setMark, questions, icon, badge, markbar, wordSecs };
+  VL.studie = { CULT_TOPICS, storiesInScope, sections, byKey, markOf, setMark, questions, icon, badge, markbar, wordSecs };
 })();
