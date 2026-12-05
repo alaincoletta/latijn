@@ -24,7 +24,8 @@
     out.push({ key: "g:regels", group: "grammatica", label: "Jouw 12 klassieke fouten", href: "#/kaarten/regels" });
     out.push({ key: "g:paren", group: "grammatica", label: "Verwarringsparen", href: "#/kaarten/paren" });
     (VL.texts || []).forEach((t) => out.push({ key: "t:" + t.id, group: "teksten", label: t.title, href: "#/kaarten/teksten/" + t.id }));
-    CULT_TOPICS.forEach(([t, h]) => out.push({ key: "c:" + t, group: "cultuur", label: h, href: `#/kaarten/cultuur/hl/${t}~-1` }));
+    out.push({ key: "g:theorie", group: "grammatica", label: "Theorievragen: test jezelf", href: "#/kaarten/theorie" });
+    (VL.stories || []).forEach((st) => out.push({ key: "c:" + st.id, group: "cultuur", label: st.title, href: "#/kaarten/cultuur/" + st.id }));
     return out;
   }
   const byKey = (k) => sections().find((s) => s.key === k) || null;

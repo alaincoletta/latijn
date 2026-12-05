@@ -110,7 +110,7 @@ def main():
                 errors.append(f"samenvatting {c}: empty or wider than the screen")
             if c <= 8 and not page.locator(".markbar").count():
                 errors.append(f"samenvatting {c}: no marks")
-        for h, want in (("#/kaarten/k1", 1), ("#/kaarten/regels", 1), ("#/kaarten/paren", 1), ("#/kaarten/teksten", 5), ("#/kaarten/cultuur", 5), ("#/kaarten/woorden/v/genus", 1)):
+        for h, want in (("#/kaarten/k1", 1), ("#/kaarten/regels", 1), ("#/kaarten/paren", 1), ("#/kaarten/teksten", 5), ("#/kaarten/theorie", 1), ("#/kaarten/woorden/v/genus", 1)):
             go(h)
             got = page.locator(".markbar").count()
             if got < want or wide():
@@ -121,6 +121,36 @@ def main():
         page.wait_for_timeout(300)
         if "#/kaarten/sv/3" not in page.url:
             errors.append("the pager does not go to the next chapter")
+
+        # Cultuur: four stories, every artwork loads, credits, Test jezelf, old hint addresses
+        go("#/kaarten/cultuur")
+        if page.locator(".storycard").count() != 4:
+            errors.append(f"Cultuur: expected 4 stories, got {page.locator('.storycard').count()}")
+        for sid in page.evaluate("VL.stories.map(s => s.id)"):
+            go(f"#/kaarten/cultuur/{sid}")
+            page.evaluate("Promise.all([...document.images].map(i => i.decode().catch(() => null)))")
+            page.wait_for_timeout(500)
+            broken = page.evaluate("[...document.querySelectorAll('.panel img')].filter(i => !i.naturalWidth).map(i => i.src)")
+            want = page.evaluate(f"VL.stories.find(s => s.id === '{sid}').panels.filter(p => p.img).length")
+            if broken or page.locator(".panel img").count() != want:
+                errors.append(f"story {sid}: images missing or broken {broken}")
+            if page.locator(".panel figcaption a", has_text="bron").count() != want:
+                errors.append(f"story {sid}: an artwork has no credit line with its source")
+            if not page.locator(".markbar").count() or wide():
+                errors.append(f"story {sid}: no marks, or wider than the screen")
+            q = page.locator("details.qa").first
+            q.locator("summary").click()
+            if not q.evaluate("d => d.open"):
+                errors.append(f"story {sid}: a 'Test jezelf' question does not open")
+        page.screenshot(path=str(OUT / "5-verhaal.png"), full_page=True)
+        ti = page.evaluate("VL.culture.findIndex(c => c.topic === 'troje')")
+        go(f"#/kaarten/cultuur/hl/troje~{ti}")
+        if page.locator("details.qa.hl-strong[open]").count() != 1 or page.evaluate("document.body.dataset.area") != "studeren":
+            errors.append(f"old address #/kaarten/cultuur/hl/troje~{ti} does not open the story with the question highlighted")
+        gi = page.evaluate("VL.culture.findIndex(c => c.topic === 'grammatica')")
+        go(f"#/kaarten/cultuur/hl/grammatica~{gi}")
+        if not page.locator("h2", has_text="Theorievragen").count() or page.locator(".tabbar a.on").inner_text().find("Grammatica") < 0:
+            errors.append("old address cultuur/hl/grammatica~n does not open the theory questions under Grammatica")
 
         # Old address: word #49 in its section, highlighted
         go("#/kaarten/woorden/49")

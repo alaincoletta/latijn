@@ -12,9 +12,9 @@
   // ---------------------------------------------------------------------------
   const STUDY_TABS = [
     ["#/kaarten/woorden", "📖", "Woorden", (r) => r.name === "kaarten" && r.args[0] === "woorden"],
-    ["#/kaarten/gram", "🧭", "Grammatica", (r) => r.name === "kaarten" && (!r.args[0] || /^(gram|sv|k[123]|regels|paren)$/.test(r.args[0]))],
+    ["#/kaarten/gram", "🧭", "Grammatica", (r) => r.name === "kaarten" && (!r.args[0] || /^(gram|sv|k[123]|regels|paren|theorie)$/.test(r.args[0]) || (r.args[0] === "cultuur" && /^grammatica/.test(r.args[2] || "")))],
     ["#/kaarten/teksten", "📜", "Teksten", (r) => r.name === "kaarten" && r.args[0] === "teksten"],
-    ["#/kaarten/cultuur", "🏺", "Cultuur", (r) => r.name === "kaarten" && r.args[0] === "cultuur"],
+    ["#/kaarten/cultuur", "🏺", "Cultuur", (r) => r.name === "kaarten" && r.args[0] === "cultuur" && !/^grammatica/.test(r.args[2] || "")],
     ["#/overhoor", "🃏", "Overhoor", (r) => r.name === "overhoor"],
     ["#/kaarten/bundel", "🖨️", "Printen", (r) => r.name === "kaarten" && r.args[0] === "bundel"],
   ];
