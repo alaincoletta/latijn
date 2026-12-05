@@ -555,40 +555,69 @@
   };
 
   // ---------------------------------------------------------------------------
+  // "Voor ouders", in the parent's language (js/data/ouders-i18n.js). Only this page is translated;
+  // the student's app stays in Dutch. The choice is kept in the settings (also in the 💾 file).
+  const PARENT_LANGS = ["nl", "fr", "en", "es", "ar", "tr", "pl", "ro", "uk"];
+  const parentLang = () => { const l = S().settings.parentLang; return VL.parentI18n && VL.parentI18n[l] ? l : "nl"; };
+  const fill = (str, vals) => String(str).replace(/\{(\w+)\}/g, (m, k) => (vals[k] != null ? vals[k] : m));
   VL.screens.ouders = {
-    chrome: () => ({ title: "Voor ouders", back: "#/instellingen" }),
+    chrome: () => ({ title: (VL.parentI18n ? VL.parentI18n[parentLang()].title : "Voor ouders"), back: "#/instellingen" }),
     render(body) {
       const st = S();
-      const totalMin = Object.values(st.minutes).reduce((a, b) => a + b, 0);
+      const L = parentLang();
+      const t = VL.parentI18n[L];
+      body.setAttribute("lang", L);
+      body.setAttribute("dir", t.dir || "ltr");
+      const pageTitle = document.querySelector(".pagehead .title");
+      if (pageTitle) { pageTitle.textContent = t.title; pageTitle.setAttribute("lang", L); pageTitle.setAttribute("dir", t.dir || "ltr"); }
+      // Language choice: every language in its own name.
+      body.append(el("div", { class: "card langpick", role: "group", "aria-label": t.lang }, el("span", { class: "small muted" }, "🌐 " + t.lang + ":"),
+        PARENT_LANGS.map((l) => el("button", { class: "btn small " + (l === L ? "" : "ghost"), type: "button", lang: l, dir: VL.parentI18n[l].dir || "ltr", "aria-pressed": String(l === L), "data-lang": l,
+          onclick: () => { st.settings.parentLang = l; VL.store.save(true); VL.app.render(); } }, VL.parentI18n[l].name))));
+      const name = st.profile ? st.profile.name : "…";
+      const totalMin = Math.round(Object.values(st.minutes).reduce((a, b) => a + b, 0));
       const acc = st.stats.answers ? Math.round((100 * st.stats.firstTry) / st.stats.answers) : 0;
-      body.append(el("div", { class: "card" }, el("h2", null, st.profile ? st.profile.name : "Leerling"),
-        el("p", null, `Examen: ${st.profile ? st.profile.examDate : "?"} (${G().daysToExam() != null ? G().daysToExam() + " dagen" : "?"}). ${st.stats.lessons} lessen, ${st.stats.answers} vragen, ${acc}% in één keer juist, ${Math.round(totalMin)} ${Math.round(totalMin) === 1 ? "minuut" : "minuten"} geoefend.`),
-        el("p", null, `${G().wordsMastered()} woorden volledig gekend · ${Object.keys(st.hydra).length} open fouten in de Hydra · ${st.exams.length} proefexamens${st.exams.length ? ` (laatste ${st.exams[st.exams.length - 1].score}/20)` : ""}.`)));
-      const rb = el("div", { class: "card bars" }, el("h3", null, "Meesterschap per regel"));
-      G().RULES.forEach((r) => { const v = G().mastery("rules", r); rb.append(el("div", { class: "barrow", "data-refhost": "" }, el("span", null, VL.refs.chip(r)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%"))); });
+      const days = G().daysToExam();
+      const date = st.profile && st.profile.examDate ? new Date(st.profile.examDate + "T12:00:00").toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" }) : "?";
+      const last = st.exams.length ? fill(t.last, { score: st.exams[st.exams.length - 1].score }) : "";
+      const nq = VL.studie ? VL.studie.questions().length : 0;
+      body.append(el("div", { class: "card" }, el("h2", null, name),
+        el("p", null, fill(t.intro, { name })),
+        el("p", null, fill(t.summary, { date, days: days != null ? days : "?", lessons: st.stats.lessons, answers: st.stats.answers, acc, min: totalMin })),
+        el("p", null, fill(t.summary2, { words: G().wordsMastered(), hydra: Object.keys(st.hydra).length, exams: st.exams.length, last })),
+        nq ? el("p", null, el("b", null, fill(t.questions, { n: nq }))) : null));
+      body.append(el("div", { class: "card" }, el("h3", null, t.helpTitle), el("ul", null, t.help.map((h) => el("li", null, h)))));
+      // Rules: the chip opens the Dutch explanation; in another language the rule is described in words.
+      const rb = el("div", { class: "card bars" }, el("h3", null, t.rules), el("p", { class: "small muted" }, t.rulesNote));
+      G().RULES.forEach((r) => {
+        const v = G().mastery("rules", r);
+        const label = L === "nl" ? el("span", null, VL.refs.chip(r)) : el("span", { class: "small" }, el("b", { dir: "ltr" }, r), " · ", t.rulesText[r]);
+        rb.append(el("div", { class: "barrow", "data-refhost": "" }, label, el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", { dir: "ltr" }, st.mastery.rules[r] == null ? "–" : Math.round(v) + "%")));
+      });
       body.append(rb);
-      const tb = el("div", { class: "card bars" }, el("h3", null, "Meesterschap per onderwerp"));
+      const tb = el("div", { class: "card bars" }, el("h3", null, t.topics), L === "nl" ? null : el("p", { class: "small muted" }, t.topicsNote));
       const topics = Object.entries(st.mastery.topics).sort((a, b) => a[1] - b[1]);
-      if (!topics.length) tb.append(el("p", { class: "muted" }, "Nog geen gegevens."));
-      topics.forEach(([t, v]) => tb.append(el("div", { class: "barrow" }, el("span", { class: "small" }, topicName(t)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", null, Math.round(v) + "%"))));
+      if (!topics.length) tb.append(el("p", { class: "muted" }, t.none));
+      topics.forEach(([tp, v]) => tb.append(el("div", { class: "barrow" }, el("span", { class: "small", lang: "nl" }, topicName(tp)), el("span", { class: "b" }, el("i", { style: `width:${pct(v)}%` })), el("span", { dir: "ltr" }, Math.round(v) + "%"))));
       body.append(tb);
-      const mb = el("div", { class: "card bars" }, el("h3", null, "Minuten per dag (laatste 14 dagen)"));
+      const mb = el("div", { class: "card bars" }, el("h3", null, t.minutes));
       const maxM = Math.max(10, ...Object.values(st.minutes));
       for (let i = 13; i >= 0; i--) {
         const d = VL.u.addDays(VL.u.today(), -i);
         const m = st.minutes[d] || 0;
-        mb.append(el("div", { class: "barrow" }, el("span", { class: "small" }, d.slice(5)), el("span", { class: "b" }, el("i", { style: `width:${pct((100 * m) / maxM)}%;background:var(--gold)` })), el("span", { class: "small" }, Math.round(m) + "′")));
+        const day = new Date(d + "T12:00:00").toLocaleDateString(t.locale, { day: "numeric", month: "short" });
+        mb.append(el("div", { class: "barrow" }, el("span", { class: "small" }, day), el("span", { class: "b" }, el("i", { style: `width:${pct((100 * m) / maxM)}%;background:var(--gold)` })), el("span", { class: "small", dir: "ltr" }, Math.round(m) + "′")));
       }
       body.append(mb);
-      const wk = el("div", { class: "card" }, el("h3", null, "De tien zwakste items"));
+      const wk = el("div", { class: "card" }, el("h3", null, t.weak));
       const weak = Object.entries(st.items).filter(([, x]) => x.wrong).sort((a, b) => b[1].wrong - a[1].wrong || (b[1].wrong / b[1].seen) - (a[1].wrong / a[1].seen)).slice(0, 10);
-      if (!weak.length) wk.append(el("p", { class: "muted" }, "Nog geen fouten."));
-      weak.forEach(([id, x]) => { const it = VL.ex.fromId(id); wk.append(el("div", { class: "lexrow small", "data-refhost": "" }, (it ? it.rules : []).map((r) => VL.refs.chip(r)), " ", el("span", { class: "lat" }, it ? it.desc || id : id), el("span", { class: "muted" }, ` · ${x.wrong} fout / ${x.seen} keer · ${id.split(":")[0]}`))); });
+      if (!weak.length) wk.append(el("p", { class: "muted" }, t.noMistakes));
+      weak.forEach(([id, x]) => { const it = VL.ex.fromId(id); wk.append(el("div", { class: "lexrow small", "data-refhost": "" }, (it ? it.rules : []).map((r) => VL.refs.chip(r)), " ", el("span", { class: "lat", dir: "ltr" }, it ? it.desc || id : id), el("span", { class: "muted" }, " · " + fill(t.wrongOf, { w: x.wrong, s: x.seen })))); });
       body.append(wk);
-      const fl = el("div", { class: "card" }, el("h3", null, `Gemelde items (Klopt dit niet?): ${st.flags.length}`));
-      if (!st.flags.length) fl.append(el("p", { class: "muted" }, "Geen meldingen."));
-      st.flags.slice().reverse().forEach((f) => fl.append(el("div", { class: "lexrow small" }, el("b", null, f.id), " · ", el("span", { class: "lat" }, f.what || ""), el("div", null, f.note ? `“${f.note}”` : el("span", { class: "muted" }, "(geen toelichting)"), el("span", { class: "muted" }, " · " + f.date.slice(0, 16).replace("T", " "))))));
-      if (st.flags.length) fl.append(el("button", { class: "btn small ghost", type: "button", onclick: () => { st.flags = []; VL.store.save(true); location.reload(); } }, "Meldingen wissen"));
+      const fl = el("div", { class: "card" }, el("h3", null, fill(t.flags, { n: st.flags.length })));
+      if (!st.flags.length) fl.append(el("p", { class: "muted" }, t.noFlags));
+      st.flags.slice().reverse().forEach((f) => fl.append(el("div", { class: "lexrow small" }, el("b", { dir: "ltr" }, f.id), " · ", el("span", { class: "lat" }, f.what || ""), el("div", null, f.note ? `“${f.note}”` : el("span", { class: "muted" }, t.noNote), el("span", { class: "muted", dir: "ltr" }, " · " + f.date.slice(0, 16).replace("T", " "))))));
+      if (st.flags.length) fl.append(el("button", { class: "btn small ghost", type: "button", onclick: () => { st.flags = []; VL.store.save(true); location.reload(); } }, t.clearFlags));
       body.append(fl);
     },
   };

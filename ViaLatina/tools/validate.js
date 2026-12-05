@@ -249,6 +249,20 @@ if (TARGETS) {
     if (tx.id === "t1b") covered.add(5);
     tx.lines.forEach((_, i) => { if (!covered.has(i + 1)) err("targets", `text ${tx.id} line ${i + 1} is in no annotated sentence`); });
   });
+  // Voor ouders: every language has every text of the Dutch version, the 12 rules and the same {placeholders}.
+  if (VL.parentI18n) {
+    const base = VL.parentI18n.nl;
+    const ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join(",");
+    Object.entries(VL.parentI18n).forEach(([l, t]) => {
+      Object.keys(base).forEach((k) => {
+        if (["dir"].includes(k)) return;
+        if (t[k] == null) return err("ouders", `${l}: missing '${k}'`);
+        if (typeof base[k] === "string" && ph(t[k]) !== ph(base[k])) err("ouders", `${l}.${k}: placeholders ${ph(t[k])} instead of ${ph(base[k])}`);
+      });
+      (VL.rules || []).forEach((r) => { if (!(t.rulesText || {})[r.id]) err("ouders", `${l}: no text for ${r.id}`); });
+      if (!Array.isArray(t.help) || t.help.length !== base.help.length) err("ouders", `${l}: help tips`);
+    });
+  }
   // Cultuur stories: every artwork exists, is public domain and is in the app; every word is in the lexicon.
   (VL.stories || []).forEach((st) => {
     const topics = new Set((VL.culture || []).map((c) => c.topic));
