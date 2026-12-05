@@ -80,14 +80,16 @@ def main():
             ("#/kaarten/k1", "studeren", "Grammatica"), ("#/kaarten/k1/hl/R5", "studeren", "Grammatica"),
             ("#/kaarten/woorden", "studeren", "Woorden"), ("#/kaarten/teksten", "studeren", "Teksten"),
             ("#/kaarten/cultuur", "studeren", "Cultuur"), ("#/kaarten/bundel", "studeren", "Printen"),
-            ("#/studeren", "studeren", "Woorden"), ("#/oefenen", "oefenen", "Kaart"),
+            ("#/kaarten/gram", "studeren", "Grammatica"), ("#/kaarten/sv/3", "studeren", "Grammatica"),
+            ("#/kaarten/woorden/s/1.2", "studeren", "Woorden"), ("#/vragen", "studeren", None),
+            ("#/studeren", "studeren", None), ("#/oefenen", "oefenen", "Kaart"),
         ]
         for h, area, tab in cases:
             page.evaluate(f"location.hash = '{h}'")
             page.wait_for_timeout(250)
             got_area = page.evaluate("document.body.dataset.area")
             on = page.locator(".tabbar a.on").inner_text() if page.locator(".tabbar a.on").count() else None
-            if got_area != area or not on or tab not in on:
+            if got_area != area or (tab is None and on) or (tab is not None and (not on or tab not in on)):
                 errors.append(f"{h}: part {got_area}, active tab {on!r}; expected {area} / {tab}")
         # Overhoor keeps the bar of the part you came from
         for came, area in (("#/kaarten/teksten", "studeren"), ("#/hydra", "oefenen")):
