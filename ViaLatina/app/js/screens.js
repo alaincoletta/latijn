@@ -237,7 +237,7 @@
   //   #/kaarten/woorden/v/genus    per genus en woordsoort (samenvatting 9) · v/alle: search all
   //   #/kaarten/woorden/49         (old address) the section of word #49, highlighted
   //   #/kaarten/gram               Grammatica index · sv/3: samenvatting chapter 3 · k1-k3, regels, paren
-  const GRAMMAR = ["gram", "sv", "k1", "k2", "k3", "regels", "paren"];
+  const GRAMMAR = ["gram", "sv", "k1", "k2", "k3", "regels", "paren", "theorie"];
   const SECTION_TITLE = { woorden: "Woorden", teksten: "Teksten", cultuur: "Cultuur", bundel: "Printen" };
   const ST = () => VL.studie;
   // Previous / next within a group of study sections.
@@ -294,11 +294,52 @@
     card.append(el("h2", null, "Grammatica"),
       el("h3", null, "Samenvatting"), el("p", { class: "small muted" }, "Dezelfde tekst als de samenvatting om te printen (Printen)."), list((k) => /^g:sv/.test(k)),
       el("h3", null, "Je drie kaarten (stappenplan)"), list((k) => /^g:k\d/.test(k)),
-      el("h3", null, "Fouten en valkuilen"), list((k) => k === "g:regels" || k === "g:paren"));
+      el("h3", null, "Fouten en valkuilen"), list((k) => k === "g:regels" || k === "g:paren"),
+      el("h3", null, "Test jezelf"), list((k) => k === "g:theorie"));
+  }
+
+  // ---- Cultuur: stories in panels with artworks (js/data/cultuur.js, img/cultuur/) ----
+  function quiz(topic, hiIndex) {
+    // The culture questions of the topic: tap a question to see the answer.
+    return el("div", { class: "quiz" }, VL.culture.map((c, i) => {
+      if (c.topic !== topic) return null;
+      const d = el("details", { class: "qa" + (hiIndex === i ? " hl-strong" : "") }, el("summary", null, c.q), el("p", null, el("b", null, c.a)));
+      if (hiIndex === i) d.open = true;
+      return d;
+    }));
+  }
+  function storyIndex(card) {
+    card.append(el("h2", null, "Cultuur"), el("p", { class: "small" }, "Vier verhalen uit je cursus, met kunstwerken uit musea. Lees ze, test jezelf en duid aan wat je kent."));
+    card.append(el("div", { class: "storylist" }, (VL.stories || []).map((st) => {
+      const first = st.panels.find((p) => p.img);
+      const im = first && VL.cultuurImg[first.img];
+      return el("a", { class: "storycard", href: "#/kaarten/cultuur/" + st.id },
+        im ? el("img", { src: im.file, alt: "", loading: "lazy" }) : null,
+        el("div", { class: "storytxt" }, el("b", null, `${st.icon} ${st.title}`), ST().badge("c:" + st.id), el("span", { class: "small muted" }, st.intro)));
+    })));
+  }
+  function story(card, id, hiIndex) {
+    const st = VL.stories.find((x) => x.id === id);
+    const H = VL.ex.helpers;
+    card.append(el("h2", { class: hiIndex === -1 ? "hl" : "" }, `${st.icon} ${st.title}`), ST().markbar("c:" + id), el("p", { class: "story-intro" }, st.intro));
+    st.panels.forEach((p, k) => {
+      const im = p.img ? VL.cultuurImg[p.img] : null;
+      const words = (p.words || []).map((w) => VL.morph.byId(w)).filter(Boolean);
+      card.append(el("section", { class: "panel" + (im ? "" : " noimg") },
+        im ? el("figure", null, el("img", { src: im.file, alt: p.caption, loading: k ? "lazy" : "eager" }),
+          el("figcaption", { class: "small muted" }, p.caption, " · ", im.license === "Public domain" ? "publiek domein" : im.license, " · ", el("a", { href: im.source, target: "_blank", rel: "noopener" }, "bron"))) : null,
+        el("h3", null, `${k + 1}. ${p.title}`),
+        el("p", { html: p.text }),
+        words.length ? el("p", { class: "storywords small" }, "Uit je woordenlijst: ", words.map((e) => el("a", { class: "wchip", href: "#/kaarten/woorden/" + e.id }, el("span", { class: "lat" }, H.D(e.mac)), " ", H.nlStr(e).split(";")[0]))) : null));
+    });
+    card.append(el("h3", null, "Test jezelf"), el("p", { class: "small muted" }, "Tik op een vraag om het antwoord te zien."), quiz(id, hiIndex), pager("c:" + id, "cultuur"));
+  }
+  function theory(card, hiIndex) {
+    card.append(el("h2", null, "Theorievragen: test jezelf"), ST().markbar("g:theorie"), el("p", { class: "small muted" }, "Vragen over de grammatica, zoals in je cursus. Tik op een vraag om het antwoord te zien."), quiz("grammatica", hiIndex), pager("g:theorie", "grammatica"));
   }
 
   VL.screens.kaarten = {
-    chrome: (args) => ({ title: SECTION_TITLE[(args || [])[0]] || "Grammatica", back: (args || [])[0] === "woorden" && args[1] ? "#/kaarten/woorden" : GRAMMAR.includes((args || [])[0]) && (args || [])[0] !== "gram" ? "#/kaarten/gram" : null }),
+    chrome: (args) => ({ title: SECTION_TITLE[(args || [])[0]] || "Grammatica", back: (args || [])[0] === "woorden" && args[1] ? "#/kaarten/woorden" : (args || [])[0] === "cultuur" && args[1] ? "#/kaarten/cultuur" : GRAMMAR.includes((args || [])[0]) && (args || [])[0] !== "gram" ? "#/kaarten/gram" : null }),
     render(body, args) {
       const cur = args[0] || "gram";
       const hl = args[1] === "hl" ? args[2] : args[2] === "hl" ? args[3] : null;
@@ -326,12 +367,13 @@
         card.append(el("h2", null, "Verwarringsparen"), ST().markbar("g:paren"));
         VL.seeds.Cstudy.forEach(([g, n], i) => card.append(el("div", { class: "lexrow" + (hl != null && +hl === i ? " hl-strong" : "") }, el("div", { html: g }), n ? el("div", { class: "small muted", html: n }) : null)));
         card.append(pager("g:paren", "grammatica"));
-      } else if (cur === "cultuur") {
-        card.append(el("h2", null, "Cultuur"));
+      } else if (cur === "cultuur" || cur === "theorie") {
+        // #/kaarten/cultuur: the stories · /<id>: one story · /hl/<topic>~<n> (old address, from hints)
         const [ht, hi] = String(hl || "").split("~");
-        ST().CULT_TOPICS.forEach(([t, h]) => {
-          card.append(el("h3", { class: ht === t && hi === "-1" ? "hl" : "", id: "cult-" + t }, h), ST().markbar("c:" + t), el("ul", null, VL.culture.map((c, i) => (c.topic === t ? el("li", { class: ht === t && +hi === i ? "hl-strong" : "" }, `${c.q} `, el("b", null, c.a)) : null))));
-        });
+        const id = hl ? ht : args[1];
+        if (cur === "theorie" || id === "grammatica") theory(card, cur === "theorie" ? (hl != null ? +hl : null) : +hi);
+        else if (id && (VL.stories || []).some((x) => x.id === id)) story(card, id, hl ? +hi : null);
+        else storyIndex(card);
       } else if (cur === "teksten") {
         card.append(el("h2", null, "Teksten"));
         const lines = String(hl || "").split(".").filter(Boolean).map(Number);
