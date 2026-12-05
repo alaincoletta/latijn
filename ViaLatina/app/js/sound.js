@@ -19,8 +19,8 @@
     { role: "toggle", sel: 'input[type="checkbox"]', sound: { on: "tonal-on", off: "tonal-off" }, volume: 0.35 },
     { role: "primary", sel: ".btn:not(.ghost), .lessonbtn", sound: "hi75-space", volume: 0.40 },
     { role: "option", sel: ".opt, .seg button, .btn.ghost, .chip, .flag, .refbtn, .rp-word", sound: "uhk-soft", volume: 0.35 },
-    { role: "tile", sel: ".tile, .cut, .sentence .w, .passage .pw, .bucket, .fcard", sound: "sd-clicky", volume: 0.30 },
-    { role: "nav", sel: ".tabbar a, .node, .iconbtn, a.barrow, .navlink, .userbtn, .usermenu a, a.choice", sound: "mx-master-3", volume: 0.30 },
+    { role: "tile", sel: ".tile, .cut, .sentence .w, .passage .pw, .bucket, .fcard, .wordtbl td", sound: "sd-clicky", volume: 0.30 },
+    { role: "nav", sel: ".tabbar a, .node, .iconbtn, a.barrow, .navlink, .userbtn, .usermenu a, a.choice, a.secitem, .pager a", sound: "mx-master-3", volume: 0.30 },
     { role: "saved", sound: "lock-closed", volume: 0.45, event: true },
   ];
   const PITCH = 0.04; // playbackRate varies by ±4% per sample

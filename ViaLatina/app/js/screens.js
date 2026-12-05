@@ -88,7 +88,6 @@
     },
   };
   // Short addresses for the two parts.
-  VL.screens.studeren = { chrome: (args) => VL.screens.kaarten.chrome(["woorden"]), render: (body) => VL.screens.kaarten.render(body, ["woorden"]) };
   VL.screens.oefenen = { chrome: () => VL.screens.home.chrome(), render: (body) => VL.screens.home.render(body) };
 
   // ---------------------------------------------------------------------------
@@ -231,44 +230,107 @@
   // Routes: #/kaarten/k1/hl/<token> (card with a highlight, see js/refs.js), #/kaarten/regels/R5,
   // #/kaarten/paren/hl/3, #/kaarten/cultuur/hl/<topic>~<n>, #/kaarten/teksten/t4/hl/23.24,
   // #/kaarten/woorden/49 (or a lexicon id). The highlighted part scrolls into view.
-  // Studeren. The bottom bar picks the section (Woorden, Grammatica, Teksten, Cultuur, Printen);
-  // Grammatica has its own row of tabs (Kaart 1-3, 12 regels, Verwarringsparen).
-  const GRAMMAR_TABS = [["k1", "Kaart 1"], ["k2", "Kaart 2"], ["k3", "Kaart 3"], ["regels", "12 regels"], ["paren", "Verwarringsparen"]];
+  // Studeren. The bottom bar picks the part: Woorden, Grammatica, Teksten, Cultuur, Printen.
+  // Every study section has the marks of js/studie.js (✓ ik ken dit · ? vraag het de leerkracht).
+  //   #/kaarten/woorden            index: per hoofdstuk, thema's, alle woorden
+  //   #/kaarten/woorden/s/1.2      one section of the word list (tap to reveal)
+  //   #/kaarten/woorden/v/genus    per genus en woordsoort (samenvatting 9) · v/alle: search all
+  //   #/kaarten/woorden/49         (old address) the section of word #49, highlighted
+  //   #/kaarten/gram               Grammatica index · sv/3: samenvatting chapter 3 · k1-k3, regels, paren
+  const GRAMMAR = ["gram", "sv", "k1", "k2", "k3", "regels", "paren"];
   const SECTION_TITLE = { woorden: "Woorden", teksten: "Teksten", cultuur: "Cultuur", bundel: "Printen" };
+  const ST = () => VL.studie;
+  // Previous / next within a group of study sections.
+  function pager(key, group) {
+    const list = ST().sections().filter((x) => x.group === group);
+    const i = list.findIndex((x) => x.key === key);
+    if (i < 0) return null;
+    const prev = list[i - 1], next = list[i + 1];
+    return el("div", { class: "pager row" },
+      prev ? el("a", { class: "btn ghost small", href: prev.href }, "← " + prev.label) : el("span"),
+      el("span", { class: "grow" }),
+      next ? el("a", { class: "btn ghost small", href: next.href }, next.label + " →") : null);
+  }
+  const wrapTables = (root) => root.querySelectorAll("table").forEach((t) => { if (!t.parentElement.classList.contains("tablewrap")) { const w = el("div", { class: "tablewrap" }); t.replaceWith(w); w.append(t); } });
+
+  function wordsIndex(card) {
+    const secs = ST().wordSecs();
+    const n = (sec) => VL.lexicon.filter((e) => e.sec === sec && e.nl && e.pos !== "naam").length;
+    card.append(el("h2", null, "Woorden"),
+      el("p", { class: "small" }, "Leer je woordenlijst per stuk. Verberg het Nederlands of het Latijn en test jezelf; duid daarna aan of je het kent."),
+      el("h3", null, "Per hoofdstuk"),
+      el("div", { class: "seclist" }, secs.map((sec) => el("a", { class: "secitem", href: "#/kaarten/woorden/s/" + sec }, ST().badge("w:" + sec) || el("span", { class: "mk mk-none" }, "·"), el("span", null, `Woorden ${sec}`), el("span", { class: "small muted" }, ` · ${n(sec)} woorden`)))),
+      el("h3", null, "Anders geordend"),
+      el("div", { class: "seclist" },
+        el("a", { class: "secitem", href: "#/kaarten/woorden/v/genus" }, ST().badge("w:genus") || el("span", { class: "mk mk-none" }, "·"), el("span", null, "Per genus en woordsoort (uit de samenvatting)")),
+        el("a", { class: "secitem", href: "#/kaarten/woorden/v/alle" }, el("span", { class: "mk mk-none" }, "🔎"), el("span", null, "Alle woorden: zoeken en filteren")),
+        el("a", { class: "secitem", href: "#/overhoor" }, el("span", { class: "mk mk-none" }, "🃏"), el("span", null, "Overhoor jezelf met flashcards"))));
+  }
+  function wordSection(card, sec, focus) {
+    const H = VL.ex.helpers;
+    const words = VL.lexicon.filter((e) => e.sec === sec && e.nl && e.pos !== "naam")
+      .sort((a, b) => (a.nr == null) - (b.nr == null) || (a.nr || 0) - (b.nr || 0));
+    const key = "w:" + sec;
+    const tbl = el("table", { class: "t wordtbl" }, el("tr", null, el("th", null, "Latijn"), el("th", null, "Nederlands")));
+    words.forEach((e) => tbl.append(el("tr", { class: focus && focus.id === e.id ? "hl-strong" : "", "data-id": e.id },
+      el("td", { class: "la lat" + (e.kern ? " kern" : "") }, H.D(e.head || e.mac), e.nr == null ? el("span", { class: "small muted" }, " (kader)") : null),
+      el("td", { class: "nl" }, H.nlStr(e),
+        e.pos === "subst" && e.genus ? el("span", { class: "gbadge g-" + String(e.genus).replace("/", "") }, VL.morph.GENUS_LABEL[e.genus]) : null,
+        e.note || e.afl ? el("div", { class: "small muted" }, [e.note, e.afl].filter(Boolean).join(" · ")) : null))));
+    const hide = (col, label) => {
+      const b = el("button", { class: "btn small ghost", type: "button", "aria-pressed": "false" }, label);
+      b.addEventListener("click", () => { const on = tbl.classList.toggle("hide-" + col); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("ghost", !on); tbl.querySelectorAll("td.shown").forEach((td) => td.classList.remove("shown")); });
+      return b;
+    };
+    tbl.addEventListener("click", (ev) => { const td = ev.target.closest("td"); if (td) td.classList.toggle("shown"); });
+    card.append(el("h2", null, `Woorden ${sec}`), ST().markbar(key),
+      el("div", { class: "row", style: "margin:8px 0" }, hide("nl", "Verberg Nederlands"), hide("la", "Verberg Latijn")),
+      el("p", { class: "small muted" }, `${words.length} woorden. Vet = kernwoord. Iets verborgen? Tik op het vakje om het te zien.`),
+      el("div", { class: "tablewrap" }, tbl), pager(key, "woorden"));
+  }
+  function grammarIndex(card) {
+    const all = ST().sections().filter((x) => x.group === "grammatica");
+    const list = (keys) => el("div", { class: "seclist" }, all.filter((x) => keys(x.key)).map((x) => el("a", { class: "secitem", href: x.href }, ST().badge(x.key) || el("span", { class: "mk mk-none" }, "·"), el("span", null, x.label))));
+    card.append(el("h2", null, "Grammatica"),
+      el("h3", null, "Samenvatting"), el("p", { class: "small muted" }, "Dezelfde tekst als de samenvatting om te printen (Printen)."), list((k) => /^g:sv/.test(k)),
+      el("h3", null, "Je drie kaarten (stappenplan)"), list((k) => /^g:k\d/.test(k)),
+      el("h3", null, "Fouten en valkuilen"), list((k) => k === "g:regels" || k === "g:paren"));
+  }
+
   VL.screens.kaarten = {
-    chrome: (args) => ({ title: SECTION_TITLE[(args || [])[0]] || "Grammatica" }),
+    chrome: (args) => ({ title: SECTION_TITLE[(args || [])[0]] || "Grammatica", back: (args || [])[0] === "woorden" && args[1] ? "#/kaarten/woorden" : GRAMMAR.includes((args || [])[0]) && (args || [])[0] !== "gram" ? "#/kaarten/gram" : null }),
     render(body, args) {
-      const cur = args[0] || "k1";
+      const cur = args[0] || "gram";
       const hl = args[1] === "hl" ? args[2] : args[2] === "hl" ? args[3] : null;
-      if (GRAMMAR_TABS.some(([id]) => id === cur)) {
-        const tabRow = el("div", { class: "row kaartentabs", style: "margin:6px 0" }, GRAMMAR_TABS.map(([id, lab]) => el("a", { class: "btn small " + (id === cur ? "" : "ghost"), href: "#/kaarten/" + id, "aria-current": id === cur ? "page" : null }, lab)));
-        body.append(tabRow);
-        // Phone: the tabs are one scrolling row; keep the open tab in view.
-        requestAnimationFrame(() => { const on = tabRow.querySelector("[aria-current]"); if (on && tabRow.scrollWidth > tabRow.clientWidth) tabRow.scrollLeft = on.offsetLeft - tabRow.offsetLeft - 12; });
-        body.append(el("p", { class: "small", style: "margin:4px 0 0" }, "📄 Alles op een rij: ", el("a", { href: "../../Studieplan/samenvatting.html" }, "de samenvatting (grammatica en woordenschat)"), "."));
-      } else if (cur === "woorden") {
-        body.append(el("p", { class: "small", style: "margin:4px 0 0" }, "📄 Leren per genus, naamval en woordsoort, met tabbladen: ", el("a", { href: "../../woordenschat.html" }, "het woordenschat-overzicht"), "."));
-      }
       const card = el("div", { class: "card cardhtml" });
       body.append(card);
-      if (/^k[123]$/.test(cur)) {
+      if (cur === "gram") grammarIndex(card);
+      else if (cur === "sv") {
+        const c = (VL.samenvatting || []).find((x) => x.n === +args[1]) || VL.samenvatting[0];
+        const key = "g:" + c.id;
+        const html = el("div", { class: "sv", html: c.html });
+        wrapTables(html);
+        card.append(el("h2", null, `${c.n}. ${c.title}`), c.n <= 8 ? ST().markbar(key) : null, html, c.n <= 8 ? pager(key, "grammatica") : null);
+      } else if (/^k[123]$/.test(cur)) {
         const n = +cur[1];
         const c = VL.seeds.cards[n - 1];
         const dom = VL.refs.cardDom(n);
-        card.append(el("h2", null, c.title), el("div", { class: "tablewrap" }, dom));
+        card.append(el("h2", null, c.title), ST().markbar("g:" + cur), el("div", { class: "tablewrap" }, dom), pager("g:" + cur, "grammatica"));
         const ref = hl ? VL.refs.decode(hl) : null;
         if (ref) VL.refs.highlight(dom, ref);
       } else if (cur === "regels") {
-        card.append(el("h2", null, "Jouw 12 klassieke fouten"));
+        card.append(el("h2", null, "Jouw 12 klassieke fouten"), ST().markbar("g:regels"));
         VL.seeds.rules.forEach((r) => card.append(el("div", { class: "lexrow" + (args[1] === r.id ? " hl-strong" : "") }, VL.ui.ruleChip(r.id), " ", el("span", { html: r.text }), el("div", { class: "small muted", html: "Op je toets: " + r.mistake }))));
+        card.append(pager("g:regels", "grammatica"));
       } else if (cur === "paren") {
-        card.append(el("h2", null, "Verwarringsparen"));
+        card.append(el("h2", null, "Verwarringsparen"), ST().markbar("g:paren"));
         VL.seeds.Cstudy.forEach(([g, n], i) => card.append(el("div", { class: "lexrow" + (hl != null && +hl === i ? " hl-strong" : "") }, el("div", { html: g }), n ? el("div", { class: "small muted", html: n }) : null)));
+        card.append(pager("g:paren", "grammatica"));
       } else if (cur === "cultuur") {
         card.append(el("h2", null, "Cultuur"));
         const [ht, hi] = String(hl || "").split("~");
-        [["voorspellen", "Voorspellen in de oudheid"], ["paris", "Paris en Troje"], ["troje", "Het paard van Troje"], ["odysseus", "Odysseus (Ulixes)"], ["grammatica", "Grammatica (samenvatting)"]].forEach(([t, h]) => {
-          card.append(el("h3", { class: ht === t && hi === "-1" ? "hl" : "" }, h), el("ul", null, VL.culture.map((c, i) => (c.topic === t ? el("li", { class: ht === t && +hi === i ? "hl-strong" : "" }, `${c.q} `, el("b", null, c.a)) : null))));
+        ST().CULT_TOPICS.forEach(([t, h]) => {
+          card.append(el("h3", { class: ht === t && hi === "-1" ? "hl" : "", id: "cult-" + t }, h), ST().markbar("c:" + t), el("ul", null, VL.culture.map((c, i) => (c.topic === t ? el("li", { class: ht === t && +hi === i ? "hl-strong" : "" }, `${c.q} `, el("b", null, c.a)) : null))));
         });
       } else if (cur === "teksten") {
         card.append(el("h2", null, "Teksten"));
@@ -276,17 +338,29 @@
         VL.texts.forEach((tx) => {
           const box = el("div", { class: "passage", style: "margin-bottom:10px", id: "tekst-" + tx.id });
           tx.lines.forEach((ln, i) => box.append(el("div", { class: "ln" + (tx.id === args[1] && lines.includes(i + 1) ? " hl" : "") }, el("span", { class: "n" }, String(i + 1)), el("span", null, ln))));
-          card.append(el("h3", { class: tx.id === args[1] && !lines.length ? "hl" : "" }, tx.title), box,
+          card.append(el("h3", { class: tx.id === args[1] && !lines.length ? "hl" : "" }, tx.title), ST().markbar("t:" + tx.id), box,
             el("p", { class: "glosses" }, "Woordenlijst bij de tekst: ", Object.entries(tx.glosses).map(([k, v]) => `${k} (${v})`).join(", ")));
         });
       } else if (cur === "bundel") {
         card.append(el("h2", null, "Alles om te printen"), el("p", null, "Deze bladen horen bij Via Latina. Print ze en studeer ook op papier."));
         [["../../Studieplan/samenvatting.pdf", "Samenvatting: grammatica en woordenschat (pdf)"], ["../../Studieplan/werkboek.pdf", "Examenwerkboek met oefeningen en sleutel (pdf)"],
           ["../../woordenschat.html", "Woordenschat-overzicht (webpagina)"]].forEach(([href, lab]) => card.append(el("div", { class: "lexrow" }, el("a", { href, target: "_blank", rel: "noopener" }, lab))));
-      } else {
+      } else if (cur === "woorden") {
         const a = args[1] ? decodeURIComponent(args[1]) : null;
-        const focus = a ? (/^\d+$/.test(a) ? VL.morph.byNr(+a) : VL.morph.byId(a)) : null;
-        lexicon(card, focus);
+        if (!a) wordsIndex(card);
+        else if (a === "s") wordSection(card, args[2]);
+        else if (a === "v" && args[2] === "genus") {
+          const c = (VL.samenvatting || []).find((x) => x.n === 9);
+          const html = el("div", { class: "sv", html: c ? c.html : "" });
+          wrapTables(html);
+          card.append(el("h2", null, "Per genus en woordsoort"), ST().markbar("w:genus"), html);
+        } else if (a === "v") lexicon(card, null);
+        else {
+          // Old address #/kaarten/woorden/<nr or id>: the section of that word, highlighted.
+          const focus = /^\d+$/.test(a) ? VL.morph.byNr(+a) : VL.morph.byId(a);
+          if (focus && focus.nl) wordSection(card, focus.sec, focus);
+          else lexicon(card, focus);
+        }
       }
       // Bring the highlight into view.
       setTimeout(() => { const h = card.querySelector(".hl-strong") || card.querySelector(".hl"); if (h) h.scrollIntoView({ block: "center", behavior: "auto" }); }, 50);

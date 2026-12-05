@@ -99,8 +99,11 @@ def main():
             shot(page, "08-les-resultaat", w, h)
             go(page, "#/hydra"); shot(page, "09-hydra", w, h)
             go(page, "#/arena"); shot(page, "10-arena", w, h)
-            for tab in ("k1", "k2", "k3", "regels", "paren", "cultuur", "woorden"):
-                go(page, f"#/kaarten/{tab}"); shot(page, f"11-kaarten-{tab}", w, h)
+            for tab in ("gram", "sv/1", "k1", "k2", "k3", "regels", "paren", "cultuur", "teksten", "woorden", "woorden/s/1.2"):
+                go(page, f"#/kaarten/{tab}"); shot(page, f"11-kaarten-{tab.replace('/', '-')}", w, h)
+            go(page, "#/studeren"); shot(page, "11-studeren", w, h)
+            go(page, "#/vragen"); shot(page, "11-vragen", w, h)
+            go(page, "#/kaarten/woorden/v/alle")
             try:
                 page.fill('input[type="search"]', "kust", timeout=5000); page.wait_for_timeout(200); shot(page, "11-kaarten-zoek", w, h)
             except Exception as e:
