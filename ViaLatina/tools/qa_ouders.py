@@ -24,6 +24,33 @@ def main():
         page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
         page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
         page.goto(APP)
+        page.wait_for_timeout(300)
+        # Home page: the four promises in Dutch, then translated with the language menu; icons present
+        home = page.inner_text(".home-intro")
+        for want in ("100% gratis", "in je browser", "ouders in 9 talen"):
+            if want not in home:
+                errors.append(f"home page does not say {want!r}")
+        for l, want in (("fr", "100 % gratuit"), ("ar", "مجاني"), ("uk", "безкоштовно")):
+            page.select_option("#home-lang", l)
+            page.wait_for_timeout(250)
+            if want not in page.inner_text(".home-intro") or not page.locator(".home-intro .warn-ai").count():
+                errors.append(f"home page in {l}: no translation or no AI note")
+            if (l == "ar") != (page.evaluate("document.querySelector('.screen').dir") == "rtl"):
+                errors.append(f"home page in {l}: wrong direction")
+        page.select_option("#home-lang", "nl")
+        page.wait_for_timeout(250)
+        icons = page.evaluate("[...document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon]')].map(l => l.getAttribute('href'))")
+        if len(icons) < 3:
+            errors.append(f"icons missing in the page head: {icons}")
+        for href in icons:
+            if not (ROOT / "app" / href).exists():
+                errors.append(f"icon file missing: {href}")
+        page.locator("#home-parents").click()
+        page.wait_for_timeout(300)
+        if "#/ouders" not in page.url:
+            errors.append("the home page link to Voor ouders does not open it before a name is entered")
+        page.goto(APP)
+        page.wait_for_timeout(300)
         page.fill('input[type="text"]', "Livia")
         page.get_by_role("button", name="Ave! We beginnen").click()
         page.wait_for_timeout(300)

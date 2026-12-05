@@ -14,23 +14,43 @@
   // Home (#/): what this is, then "Start hier" (known name) or the name form (new device).
   // #/welkom is the old address of the name form and shows the same page.
   // ---------------------------------------------------------------------------
+  // The home page speaks the language chosen there (or in Voor ouders): VL.homeI18n, settings.parentLang.
+  const homeLang = () => { const l = S().settings.parentLang; return VL.homeI18n && VL.homeI18n[l] ? l : "nl"; };
+  const homeT = () => VL.homeI18n ? VL.homeI18n[homeLang()] : null;
+  function langSelect() {
+    const L = homeLang();
+    const sel = el("select", { id: "home-lang", "aria-label": "Taal / Language" },
+      Object.keys(VL.homeI18n || { nl: 1 }).map((l) => el("option", { value: l, selected: l === L, lang: l }, (VL.parentI18n && VL.parentI18n[l] ? VL.parentI18n[l].name : l))));
+    sel.addEventListener("change", () => { S().settings.parentLang = sel.value; VL.store.save(true); VL.app.render(); });
+    return el("div", { class: "home-lang" }, el("span", { "aria-hidden": "true" }, "🌐"), sel);
+  }
   function intro() {
-    return el("div", { class: "card home-intro" },
-      el("div", { class: "row", style: "align-items:center;gap:14px" }, VL.ui.lupa("happy", 84),
-        el("div", { class: "grow" }, el("h1", null, "Latijn met Lupa"),
-          el("p", null, "Alles voor je examen Latijn op één plek: Caput 1 ", el("i", null, "Oraculum"), ", Caput 2 ", el("i", null, "Troia"), " en Caput 3 ", el("i", null, "Itinera"), "."))),
-      el("ol", { class: "home-steps" },
-        el("li", null, el("b", null, "📖 Studeren"), " – je woordenlijst, de grammatica, de teksten en de cultuur. Lees, leer en duid aan wat je al kent."),
-        el("li", null, el("b", null, "⚔️ Oefenen"), " – korte lessen op de kaart, de Hydra die je fouten terugbrengt, en de Arena met het proefexamen.")),
-      el("p", { class: "small muted" }, "🃏 Overhoor (flashcards) vind je in allebei. Je voortgang blijft op dit toestel; met 💾 neem je hem mee naar een ander toestel."));
+    const t = homeT();
+    const L = homeLang();
+    const P = VL.parentI18n && VL.parentI18n[L];
+    return el("div", null,
+      langSelect(),
+      el("div", { class: "card home-intro" },
+        el("div", { class: "row", style: "align-items:center;gap:14px" }, VL.ui.lupa("happy", 84),
+          el("div", { class: "grow" }, el("h1", null, "Latijn met Lupa"), el("p", null, t.tagline))),
+        el("ol", { class: "home-steps" }, el("li", null, t.study), el("li", null, t.practice)),
+        el("p", { class: "small muted" }, t.flash),
+        el("ul", { class: "home-badges" },
+          el("li", { class: "ll-green" }, "✅ ", t.free),
+          el("li", { class: "ll-blue" }, "🔒 ", t.browser),
+          el("li", { class: "ll-yellow" }, t.save),
+          el("li", { class: "ll-pink" }, el("a", { href: "#/ouders", id: "home-parents" }, "👪 ", t.parents))),
+        t.appDutch ? el("p", { class: "small" }, t.appDutch) : null,
+        L !== "nl" && P ? el("p", { class: "small muted warn-ai" }, "🤖 ", P.aiNote) : null));
   }
   function nameForm(body) {
-    const name = el("input", { class: "typed", type: "text", placeholder: "Je voornaam", "aria-label": "Je voornaam", style: "font-family:var(--sans)", id: "nm" });
+    const t = homeT();
+    const name = el("input", { class: "typed", type: "text", placeholder: t.namePh, "aria-label": t.nameQ, style: "font-family:var(--sans)", id: "nm" });
     const def = VL.u.addDays(VL.u.today(), 10);
-    const date = el("input", { class: "typed", type: "date", value: def, "aria-label": "Datum van je examen", style: "font-family:var(--sans)" });
+    const date = el("input", { class: "typed", type: "date", value: def, "aria-label": t.examQ, style: "font-family:var(--sans)" });
     const c3 = el("input", { type: "checkbox", checked: true, id: "c3" });
-    const go = el("button", { class: "btn wide", type: "button" }, "Ave! We beginnen");
-    const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden", "aria-label": "Back-up kiezen" });
+    const go = el("button", { class: "btn wide", type: "button", id: "start-go" }, t.go);
+    const file = el("input", { type: "file", accept: "application/json,.json", class: "hidden", "aria-label": t.load });
     file.addEventListener("change", () => {
       const f = file.files[0];
       if (!f) return;
@@ -40,12 +60,12 @@
     });
     body.append(
       el("div", { class: "card" },
-        el("h2", null, "Eerst even kennismaken"),
-        el("label", { for: "nm" }, el("b", null, "Hoe heet je?")), name,
-        el("p", null), el("label", null, el("b", null, "Wanneer is je examen Latijn?")), date,
-        el("p", { class: "row" }, c3, el("label", { for: "c3" }, "Caput 3 hoort bij mijn examen"))),
+        el("h2", null, t.formTitle),
+        el("label", { for: "nm" }, el("b", null, t.nameQ)), name,
+        el("p", null), el("label", null, el("b", null, t.examQ)), date,
+        el("p", { class: "row" }, c3, el("label", { for: "c3" }, t.caput3))),
       go,
-      el("p", { class: "small", style: "text-align:center" }, "Heb je al een bestand van een ander toestel? ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, "Laad je voortgang"), file));
+      el("p", { class: "small", style: "text-align:center" }, t.loadQ, " ", el("button", { class: "flag", type: "button", onclick: () => file.click() }, t.load), file));
     VL.ui.setPrimary(go);
     go.addEventListener("click", () => {
       const st = S();
@@ -60,9 +80,12 @@
     chrome: () => ({}),
     render(body) {
       const st = S();
+      const L = homeLang();
+      body.setAttribute("lang", L);
+      body.setAttribute("dir", (VL.parentI18n && VL.parentI18n[L] && VL.parentI18n[L].dir) || "ltr");
       body.append(intro());
       if (!st.profile) return nameForm(body);
-      const go = el("a", { class: "btn wide", href: "#/app", id: "start-here" }, `Start hier, ${st.profile.name} →`);
+      const go = el("a", { class: "btn wide", href: "#/app", id: "start-here" }, homeT().start.replace("{name}", st.profile.name));
       body.append(go);
       VL.ui.setPrimary(go);
     },
@@ -562,7 +585,7 @@
   const parentLang = () => { const l = S().settings.parentLang; return VL.parentI18n && VL.parentI18n[l] ? l : "nl"; };
   const fill = (str, vals) => String(str).replace(/\{(\w+)\}/g, (m, k) => (vals[k] != null ? vals[k] : m));
   VL.screens.ouders = {
-    chrome: () => ({ title: (VL.parentI18n ? VL.parentI18n[parentLang()].title : "Voor ouders"), back: "#/instellingen" }),
+    chrome: () => ({ title: (VL.parentI18n ? VL.parentI18n[parentLang()].title : "Voor ouders"), back: S().profile ? "#/instellingen" : "#/" }),
     render(body) {
       const st = S();
       const L = parentLang();
