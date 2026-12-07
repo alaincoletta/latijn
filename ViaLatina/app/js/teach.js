@@ -148,5 +148,44 @@
 
   const rule = (id) => (VL.ruleById || {})[id] || null;
 
-  VL.teach = { D, ENDINGS, ending, stemOf, caseLine, verbLine, keyWord, caseMistake, fnMistake, subjectPronoun, rule, CARD1_FN };
+  // "Weet ik niet" (pass): after the answer and the reason, one habit that makes it work next time.
+  // Keys: an exercise type (T2-T23), a step of the ontleding (s1-s6, ref, snel) or a sub-question (fn).
+  const S4 = "Doe het in twee stappen. 1: zoek de genitief in je woordenlijst: die zegt welke klasse het is. 2: lees de uitgang af op Kaart 1. Staat er een voorzetsel voor? Dan beslist dat mee.";
+  const REF = "Zoek eerst het onderwerp van de zin. Staat er se of suus? Dan is dat onderwerp het antwoord. Staat er eius, eum, eos of earum? Zoek dan een ander woord met hetzelfde genus en getal.";
+  const TIPS = {
+    s1: "Zoek altijd eerst het werkwoord. Lees het van achter naar voor: eerst de uitgang (wie?), dan de kenletter (welke tijd?).",
+    s2: "Vraag 'wie of wat + werkwoord?'. Het antwoord staat in de nominatief en heeft hetzelfde getal als het werkwoord. Geen nominatief? Dan is het 'hij/zij'.",
+    s3: "Zoek een accusatief zonder voorzetsel ervoor (-am, -em, -um, -os, -as, -es). Dat is het LV, waar het ook staat in de zin.",
+    s4: S4,
+    fn: "Ken je de naamval? Dan heb je bijna de functie: genitief = van, datief = aan of voor, ablatief = met, door of in. Kijk ook of er een voorzetsel voor staat.",
+    s5: "Zoek bij elk adjectief het substantief met dezelfde naamval, hetzelfde getal en hetzelfde genus. Dat woord staat er niet altijd naast.",
+    ref: REF,
+    snel: "Begin bij het werkwoord (PV). Zoek dan de nominatief (O) en de accusatief zonder voorzetsel (LV).",
+    s6: "Raad niet vanuit het verhaal. Volg de zes stappen: werkwoord, onderwerp, LV, de rest, adjectieven, en dan pas vertalen. Geef elk Latijns woord een vinkje.",
+    T2: "Schrijf het woord drie keer op met zijn vertaling. Overhoor jezelf daarna in twee richtingen: van Latijn naar Nederlands en terug (🃏 Overhoor).",
+    T3: "Leer een werkwoord altijd als rijtje van drie: ferre, tuli, latum. Dek daarna de infinitief af en zeg hem bij de 2e en de 3e stamtijd.",
+    T4: "Leer een substantief altijd in één adem: litus, litoris, onzijdig. De genitief zegt welke klasse het is.",
+    T5: "Haal eerst de uitgang weg en zoek de stam. Denk aan de genitief (reg-is → rex) of aan de stamtijden (tul-it → ferre).",
+    T6: "Eén uitgang kan meer dan één naamval zijn. Zoek eerst de klasse (via de genitief) en lees dan de hele rij van die uitgang op Kaart 1.",
+    T7: "Schrijf de tabel van het modelwoord (rosa, avus, donum, dux, corpus, fructus, res) elke dag één keer uit het hoofd. Controleer met Kaart 1.",
+    T8: "Lees een werkwoord van achter naar voor: eerst de uitgang (persoon en getal), dan de kenletter (-ba- = imperfectum, -b- of -a-/-e- = futurum), dan de stam.",
+    T9: "Splits van achter naar voor: uitgang, kenletter, bindklinker, stam. Vergelijk met het modelwerkwoord op Kaart 2.",
+    T10: "Bouw de vorm in stappen: stam, kenletter van de tijd, uitgang van de persoon. Controleer het getal: -t is enkelvoud, -nt is meervoud.",
+    T11: "Kijk bij elk werkwoord naar de kenletter: -ba- = imperfectum, -b- of -a-/-e- = futurum, 2e stamtijd + -it of -erunt = perfectum. Geen persoonsuitgang? Dan is het geen werkwoord.",
+    T12: S4,
+    T13: "Zeg het schema van Kaart 1 elke dag één keer op: nominatief = O of NWD, genitief = BVB, datief = MV, accusatief = LV, ablatief = BWB.",
+    T14: "Leer een voorzetsel altijd met zijn naamval: ad + acc., cum + abl. Bij in en sub kies je: accusatief = waarheen?, ablatief = waar?",
+    T15: REF,
+    T16: "Zet woorden die op elkaar lijken naast elkaar en zoek het verschil: één letter of één stamtijd. Je vindt ze bij de verwarringsparen in Studeren.",
+    T17: "Vertaal eerst het voorzetsel, dan het substantief. Kijk naar de naamval en het getal van het substantief.",
+    T18: "Kleine woorden beslissen over de hele zin. Leer ze in groepjes: quia = omdat, nam = want, quamquam = hoewel, tamen = toch.",
+    T19: "Het antwoord staat altijd in de tekst. Lees de regels die in de vraag staan en zoek het Latijnse woord dat het antwoord geeft.",
+    T20: "Lees het stukje opnieuw in Studeren → Cultuur. Vertel het daarna in je eigen woorden na, zonder te kijken.",
+    T21: "Leer bij elk woord één afleiding: een Nederlands of Frans woord dat erop lijkt. Dat helpt je ook de betekenis te onthouden.",
+    T22: "Staat het perfectum in een verhaal? Dan OVT (hij riep). Staat het tussen aanhalingstekens, in wat iemand zegt? Dan VTT (zij zijn teruggekeerd).",
+    T23: "Leer het genus samen met het woord: 'litus, litoris, onzijdig'. Let op woorden op -us die niet mannelijk zijn: corpus en litus (o.), manus (v.).",
+  };
+  const tip = (key) => TIPS[key] || null;
+
+  VL.teach = { D, ENDINGS, ending, stemOf, caseLine, verbLine, keyWord, caseMistake, fnMistake, subjectPronoun, rule, CARD1_FN, TIPS, tip };
 })();

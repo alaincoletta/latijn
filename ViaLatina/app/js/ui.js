@@ -64,23 +64,30 @@
     const r = VL.ruleById[id];
     return el("span", { class: "rule", title: r ? r.short : id }, id + (r ? " · " + r.short : ""));
   }
-  // kind: good | bad | info. opts: { title, rule, line, card, extra }
-  // kind: good | bad | info. opts: { title, rule, line, extra, autoOpen }. The references in `rule`
-  // and `line` become buttons that open a panel under the box (js/refs.js); with autoOpen the most
-  // specific one opens by itself (second miss on the same question).
+  // kind: good | bad | info | pass. opts: { title, rule, line, extra, autoOpen }. The references in
+  // `rule` and `line` become buttons that open a panel under the box (js/refs.js); with autoOpen the
+  // most specific one opens by itself (second miss on the same question).
+  // pass ("Weet ik niet"): { answer, rule, line, more, tip } = the answer, why, and how to get it next time.
   function feedback(kind, opts) {
     opts = opts || {};
     const R = VL.refs;
     const r = opts.rule && VL.ruleById[opts.rule];
+    const ref = (txt) => (R ? R.render(txt, R.nearLatin(document.body)) : txt);
+    const pass = kind === "pass";
     const msg = el("div", { class: "msg" },
       opts.title ? el("p", null, el("b", null, opts.title)) : null,
+      pass ? el("p", { class: "answer" }, opts.answer ? ["Het antwoord: ", el("b", null, opts.answer)] : "Het juiste antwoord staat hierboven in het groen.") : null,
       r ? el("p", null, R ? R.chip(opts.rule) : ruleChip(opts.rule), " ", r.line) : null,
-      opts.line ? el("p", { class: "small" }, R ? R.render(opts.line, R.nearLatin(document.body)) : opts.line) : null,
+      opts.line ? el("p", { class: "small" }, ref(opts.line)) : null,
+      opts.more ? el("p", { class: "small" }, ref(opts.more)) : null,
+      opts.tip ? el("p", { class: "tip" }, el("b", null, "Zo lukt het volgende keer: "), opts.tip) : null,
       opts.extra ? (opts.extra.nodeType ? opts.extra : el("p", { class: "small", html: opts.extra })) : null);
-    const box = el("div", { class: `fb ${kind} pop`, role: kind === "bad" ? "alert" : "status", "data-refhost": "" },
-      lupa(kind === "good" ? "happy" : kind === "bad" ? "encourage" : "think"), msg);
+    const box = el("div", { class: `fb ${pass ? "info pass" : kind} pop`, role: kind === "bad" ? "alert" : "status", "data-refhost": "" },
+      lupa(kind === "good" ? "happy" : kind === "bad" ? "encourage" : pass ? "wink" : "think"), msg);
     const wrap = el("div", { class: "fbwrap" }, box);
     if (opts.autoOpen && R) R.openBest(box);
+    // The explanation of a pass is the whole point: bring it into view, clear of the Verder bar.
+    if (pass) setTimeout(() => { if (box.isConnected && box.scrollIntoView) box.scrollIntoView({ block: "nearest", behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 300); // after the pop animation
     return wrap;
   }
 
@@ -176,5 +183,15 @@
     }, "Klopt dit niet?");
   }
 
-  VL.ui = { LUPA_MOODS, lupa, ruleChip, feedback, shake, setOptions, setPrimary, keys, options, toast, modal, flagButton };
+  // "Weet ik niet": shows the answer of the current question, why, and a tip. It counts as a mistake
+  // (the item returns in the Hydra), so it never earns a point, and it costs nothing else.
+  const PASS_TITLE = "Geen probleem. Zo zit het:";
+  function passButton(onPass) {
+    return el("button", { class: "btn ghost small passbtn hidden", type: "button", title: "Toon het antwoord met uitleg", onclick: onPass },
+      el("span", { class: "ic", "aria-hidden": "true" }, "🤷"), el("span", { class: "lbl" }, "Weet ik niet"));
+  }
+  // "Juist: ama-ba-t" -> "ama-ba-t": a right-answer title that states the answer.
+  const answerIn = (title) => { const m = /^Juist:\s*(.+)$/.exec(title || ""); return m ? m[1] : null; };
+
+  VL.ui = { LUPA_MOODS, lupa, ruleChip, feedback, shake, setOptions, setPrimary, keys, options, toast, modal, flagButton, passButton, PASS_TITLE, answerIn };
 })();

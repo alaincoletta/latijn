@@ -17,11 +17,12 @@ Latin trainer for a second-year student (see `SPEC.md`). Open `app/index.html` b
 | `node tools/build-lexicon.js` | Rebuilds `app/js/data/lexicon.js` from `../Woordenschat_Latijn_Overzicht.md` plus the extras in the script |
 | `node tools/build-seeds.js` | Rebuilds `app/js/data/seeds.js` from `../Studieplan/werkboek.html` |
 | `node tools/morph.test.js` | Engine check: cards 1-3, keys of A, B, D, E1, E2, F2, school splits |
-| `node tools/validate.js` | Validator (SPEC §6) plus the content targets of slice 5; `--no-targets` skips them |
+| `node tools/validate.js` | Validator (SPEC §6) plus the content targets of slice 5 and the make-up of the Proefexamen (4 + 2 + 10 + 4 questions); `--no-targets` skips them |
 | `node tools/report.js` | Sentence and item counts per rule and per Caput |
 | `uv run --with playwright python tools/qa_ontleding.py` | Three modes at both sizes, with deliberate mistakes |
 | `uv run --with playwright python tools/qa_bank.py [stap\|snel\|meester]` | Plays every sentence of the bank |
 | `uv run --with playwright python tools/qa_types.py [runs]` | T2-T22: wrong answers name a rule or a card line |
+| `uv run --with playwright python tools/qa_pass.py [runs]` | "Weet ik niet": in every type and every ontleding step it gives the answer, the reason and a tip, waits for "Verder", counts as a mistake, and fits a 360 px phone |
 | `uv run --with playwright python tools/qa_flow.py` | Fresh profile, lesson, reopen, export and import |
 | `uv run --with playwright python tools/qa_screens.py` | All screens, both sizes, Proefexamen, boss, no errors, no network |
 | `node tools/build-sounds.js /path/to/button-sounds` | Rebuilds `app/js/data/sounds/` from a clone of button-sounds (see Geluid) |

@@ -25,7 +25,7 @@
       flags: [], // { id, item, note, date }
       items: {}, // itemId -> { seen, wrong, last }
       inv: { owned: [], equip: {} },
-      exams: [], // { date, score, perRule }
+      exams: [], // { date, score, total, perRule, parts: [{ key, title, n, ok }], passed }
       stats: { answers: 0, firstTry: 0, combo: 0, bestCombo: 0, lessons: 0, sentencesClean: 0, flashReviews: 0 },
       flash: {}, // Overhoor: lexicon id -> { step, due, right, wrong, last } (js/flash.js)
       flashDay: { day: null, new: 0, extra: 0 }, // new flashcards seen today

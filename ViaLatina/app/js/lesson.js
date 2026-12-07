@@ -6,10 +6,11 @@
   const G = () => VL.game;
   VL.screens = VL.screens || {};
 
-  // Plays a list of item ids. opts: { title, ids, nodeId, k, mode, timer (seconds), onEnd(summary) }
+  // Plays a list of item ids. opts: { title, ids, nodeId, k, mode, modes ({ id: ontleding mode }), timer (seconds),
+  //   banner(id, index) -> node shown above the item, onEnd(summary) }
   function runner(body, opts) {
     const queue = opts.ids.map((id) => ({ id, repeat: false }));
-    const sum = { nodeId: opts.nodeId || null, k: opts.k == null ? null : opts.k, total: 0, firstTry: 0, xpGained: 0, mistakes: [], badges: [], perRule: {}, items: [] };
+    const sum = { nodeId: opts.nodeId || null, k: opts.k == null ? null : opts.k, total: 0, firstTry: 0, passed: 0, xpGained: 0, mistakes: [], badges: [], perRule: {}, items: [] };
     let idx = 0;
     const bar = el("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": queue.length }, el("i", { style: "width:0%" }));
     const combo = el("span", { class: "pill hidden" });
@@ -43,7 +44,9 @@
       const item = VL.ex.fromId(q.id);
       host.innerHTML = "";
       if (!item) { idx++; return next(); }
-      if (item.type === "T1") item.mode = opts.mode || VL.ontleding.modeFor(VL.bank.get(item.key));
+      if (item.type === "T1") item.mode = (opts.modes && opts.modes[q.id]) || opts.mode || VL.ontleding.modeFor(VL.bank.get(item.key));
+      const banner = opts.banner && !q.repeat ? opts.banner(q.id, idx) : null;
+      if (banner) host.append(banner);
       if (q.repeat) host.append(VL.ui.feedback("info", { title: "Herkansing: deze vraag ging eerder fout." }));
       VL.ex.play(host, item, {
         done(res) {
@@ -51,10 +54,11 @@
           sum.xpGained += out.xp;
           if (!q.repeat) {
             sum.total++;
+            if (res.passes) sum.passed++;
             if (res.firstTry) sum.firstTry++;
             else { sum.mistakes.push({ id: q.id, rules: res.rules, desc: item.desc }); if (!opts.noRepeat) queue.push({ id: q.id, repeat: true }); }
             (res.trained || item.rules || []).forEach((r) => { const pr = (sum.perRule[r] = sum.perRule[r] || { n: 0, ok: 0 }); pr.n++; if (!res.rules.includes(r)) pr.ok++; });
-            sum.items.push({ id: q.id, firstTry: res.firstTry, rules: res.rules, res });
+            sum.items.push({ id: q.id, firstTry: res.firstTry, passed: !!res.passes, rules: res.rules, res });
           }
           sum.badges.push(...out.badges);
           combo.classList.toggle("hidden", out.combo < 3);
@@ -87,7 +91,7 @@
     const card = el("div", { class: "card pop", style: "text-align:center" },
       VL.ui.lupa(r.stars === 3 ? "cheer" : r.stars >= 1 ? "happy" : "encourage", 96), el("h2", null, r.stars === 3 ? "Perfect!" : r.stars === 2 ? "Heel goed!" : r.stars === 1 ? "Goed gedaan!" : "Les klaar: oefening baart kunst!"),
       starRow,
-      el("p", null, `${sum.firstTry}/${sum.total} in één keer juist`),
+      el("p", null, `${sum.firstTry}/${sum.total} in één keer juist${sum.passed ? ` · ${sum.passed} keer 'Weet ik niet'` : ""}`),
       el("p", null, `⭐ +${sum.xpGained + r.bonus} XP${r.bonus ? ` (waarvan ${r.bonus} bonus voor een foutloze les)` : ""} · 🪙 +${r.denarii} denarii`),
       r.fireLit ? el("p", null, `🔥 Het vuur van Vesta brandt: ${VL.store.state.streak.count} dag(en)!`) : null,
       r.rankUp ? el("p", { style: "font-weight:800;color:var(--terra-d)" }, `Nieuwe rang: ${r.rankUp}!`) : null);
@@ -227,17 +231,27 @@
     chrome() { return { title: "Proefexamen", noTabs: true, back: "#/arena" }; },
     render(body, args) {
       if (args[0] === "rapport") return report(body, VL.store.state.exams[VL.store.state.exams.length - 1]);
+      const P = VL.lessons.EXAM_PARTS;
       const intro = el("div", { class: "card" }, el("h2", null, "🎓 Proefexamen"),
-        el("p", null, "20 vragen zoals op je toetsen. Je hebt 20 minuten. Elke vraag die je in één keer juist hebt, is 1 punt."),
-        el("p", { class: "small muted" }, "Fouten kosten niets: ze gaan naar de Hydra. Daarna krijg je een rapport per regel."));
+        el("p", null, "20 vragen in 20 minuten, verdeeld zoals de punten op je examen. Elke vraag die je in één keer juist hebt, is 1 punt."),
+        el("ol", { class: "examparts" }, P.map((p) => el("li", null, el("b", null, p.title), ` · ${p.n} vragen (${p.n * 5}%)`))),
+        el("p", { class: "small" }, "Weet je een antwoord niet? Tik op ", el("b", null, "🤷 Weet ik niet"), ": je krijgt het antwoord met uitleg en een tip. Je krijgt dan geen punt voor die vraag."),
+        el("p", { class: "small muted" }, "Fouten kosten niets: ze gaan naar de Hydra. Daarna krijg je een rapport per deel en per regel."),
+        el("p", { class: "small muted" }, `De behandelde tekst is ${VL.lessons.EXAM_TEXTS.map((g) => g.name).join(", ").replace(/, ([^,]*)$/, " of $1")}. De Iphigenia en De Aeneae fuga zitten nog niet in de app: oefen die met je werkboek.`));
       const go = el("button", { class: "btn wide", type: "button" }, "Start (20:00)");
       body.append(intro, go);
       VL.ui.setPrimary(go);
       go.addEventListener("click", () => {
         body.innerHTML = "";
-        const ids = VL.lessons.exam(String(Date.now()));
+        const plan = VL.lessons.exam(String(Date.now()));
+        const ids = plan.ids;
+        const partOf = (id) => plan.parts.findIndex((p) => p.ids.includes(id));
         runner(body, {
-          ids, timer: 20 * 60, noRepeat: true, back: "#/arena",
+          ids, modes: plan.modes, timer: 20 * 60, noRepeat: true, back: "#/arena",
+          banner(id, i) {
+            const k = partOf(id), p = plan.parts[k];
+            return p ? el("p", { class: "exampart" }, el("b", null, `Deel ${k + 1}/${plan.parts.length} · ${p.title}`), p.note ? `: ${p.note}` : "", el("span", { class: "muted" }, ` · vraag ${i + 1}/${ids.length}`)) : null;
+          },
           onEnd(sum) {
             const perRule = {};
             sum.items.forEach((x) => {
@@ -245,7 +259,8 @@
               (it ? it.rules : []).forEach((r) => { const pr = (perRule[r] = perRule[r] || { n: 0, ok: 0 }); pr.n++; if (!x.rules.includes(r)) pr.ok++; });
             });
             const score = sum.firstTry;
-            const exam = { date: new Date().toISOString(), score, total: ids.length, answered: sum.total, seconds: sum.seconds, timeout: sum.timeout, perRule };
+            const parts = plan.parts.map((p) => ({ key: p.key, title: p.title, note: p.note, n: p.ids.length, ok: sum.items.filter((x) => x.firstTry && p.ids.includes(x.id)).length }));
+            const exam = { date: new Date().toISOString(), score, total: ids.length, answered: sum.total, passed: sum.passed, seconds: sum.seconds, timeout: sum.timeout, perRule, parts };
             VL.store.state.exams.push(exam);
             if (score >= 14 && !VL.store.state.badges["exam-14"]) VL.store.state.badges["exam-14"] = VL.u.today();
             G().finishLesson(Object.assign({}, sum, { nodeId: null }));
@@ -261,7 +276,18 @@
     if (!ex) { body.append(el("p", null, "Nog geen proefexamen.")); return; }
     const mins = Math.floor(ex.seconds / 60), secs = ex.seconds % 60;
     body.append(el("div", { class: "card", style: "text-align:center" }, VL.ui.lupa(ex.score >= 16 ? "cheer" : ex.score >= 10 ? "happy" : "encourage", 90),
-      el("h2", null, `${ex.score}/20`), el("p", null, `${ex.answered} vragen in ${mins}:${String(secs).padStart(2, "0")}${ex.timeout ? " (tijd om)" : ""}`)));
+      el("h2", null, `${ex.score}/${ex.total || 20}`), el("p", null, `${ex.answered} vragen in ${mins}:${String(secs).padStart(2, "0")}${ex.timeout ? " (tijd om)" : ""}${ex.passed ? ` · ${ex.passed} keer 'Weet ik niet'` : ""}`)));
+    // Per part of the exam (exams from before the parts existed have none).
+    if (ex.parts && ex.parts.length) {
+      const WHERE = { tekst: ["#/kaarten/teksten", "Lees de teksten opnieuw"], cultuur: ["#/kaarten/cultuur", "Lees de cultuur opnieuw"], taal: ["#/les/arena", "Oefen gemengd"], nieuw: ["#/les/orakel", "Vertaal een nieuwe zin"] };
+      const pc = el("div", { class: "card bars" }, el("h3", null, "Rapport per deel"));
+      ex.parts.forEach((p) => {
+        const pct = p.n ? Math.round((100 * p.ok) / p.n) : 0;
+        pc.append(el("div", { class: "barrow wide" }, el("span", { class: "small" }, p.title + (p.note ? `: ${p.note}` : "")), el("span", { class: "b" }, el("i", { style: `width:${pct}%;background:${pct < 70 ? "var(--bad)" : "var(--olive)"}` })), el("span", null, `${p.ok}/${p.n}`)));
+        if (pct < 70 && WHERE[p.key]) pc.append(el("div", { style: "margin:2px 0 8px 0" }, el("a", { class: "btn small", href: WHERE[p.key][0] }, WHERE[p.key][1])));
+      });
+      body.append(pc);
+    }
     const rows = Object.entries(ex.perRule).sort((a, b) => +a[0].slice(1) - +b[0].slice(1));
     const card = el("div", { class: "card bars" }, el("h3", null, "Rapport per regel"));
     rows.forEach(([r, v]) => {

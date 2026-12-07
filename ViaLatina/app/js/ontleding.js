@@ -40,6 +40,7 @@
     const st = {
       mode: item.mode || modeFor(s), steps: [], si: -1, labels: T.map(() => []), links: [], mistakes: [],
       hints: 0, onTap: null, fellBack: false, orderMisses: 0, finished: false, ran: [],
+      passes: 0, pass: null, explain: null,
     };
     st.startMode = st.mode;
     const pvs = T.map((t, i) => (t.pv ? i : -1)).filter((i) => i >= 0);
@@ -67,9 +68,10 @@
     const q = el("p", { class: "question" });
     const panel = el("div", { class: "panel" });
     const fbBox = el("div", { "aria-live": "polite" });
-    const hintBtn = el("button", { class: "btn ghost small", type: "button" }, "💡 Hint");
+    const hintBtn = el("button", { class: "btn ghost small hintbtn", type: "button", "aria-label": "Hint" }, el("span", { class: "ic", "aria-hidden": "true" }, "💡"), el("span", { class: "lbl" }, "Hint"));
     const primary = el("button", { class: "btn primary", type: "button", disabled: true }, "Controleer");
-    const actions = el("div", { class: "actions" }, hintBtn, primary);
+    const passBtn = VL.ui.passButton(() => pass());
+    const actions = el("div", { class: "actions" }, hintBtn, passBtn, primary);
     const root = el("div", { class: "ont" }, head, dots, sent, q, panel, fbBox, actions);
     // Test hook: perform the correct action for the current step (used by tools/qa_*.py).
     VL.ex = VL.ex || {};
@@ -142,7 +144,31 @@
       if (st.missQ === qk) st.missN++; else { st.missQ = qk; st.missN = 1; }
       showFb("bad", { title: title || "Nog niet juist.", rule, line, autoOpen: st.missN >= 2 });
     }
-    function good(msg) { VL.sound.play("good"); showFb("good", { title: msg || "Juist!" }); }
+    function good(msg) {
+      if (st.pass && !st.pass.held) return showPass(st.pass, msg);
+      VL.sound.play("good"); showFb("good", { title: msg || "Juist!" });
+    }
+    // "Weet ik niet": the step solves itself (st.solve), so the answer appears on the sentence; the
+    // box gives the answer in words, the reason and a tip. The step goes on after "Verder" (see later()).
+    // A step can need two actions (tap the verb, then determine it): solve until the step waits.
+    function pass() {
+      const k = st.steps[st.si];
+      if (st.finished || st.pass || waiting || !st.solve || !st.explain || k === "review") return;
+      const told = st.explain();
+      if (!told) return; // nothing is asked right now
+      const info = Object.assign({}, told);
+      (info.rules && info.rules.length ? info.rules : [info.rule || null]).forEach((r) => st.mistakes.push({ step: k, rule: r || null }));
+      st.passes++;
+      st.pass = info;
+      passBtn.classList.add("hidden");
+      for (let n = 0; n < 6 && st.pass === info && !info.held && st.solve; n++) st.solve();
+      if (!info.shown) showPass(info, null);
+      if (st.pass === info && !info.held) { st.pass = null; passBtn.classList.remove("hidden"); }
+    }
+    function showPass(p, msg) {
+      p.shown = true;
+      showFb("pass", { title: VL.ui.PASS_TITLE, answer: p.answer || VL.ui.answerIn(msg), rule: p.rule, line: p.line, more: p.more, tip: TE.tip(p.tip || st.steps[st.si]) });
+    }
     function focus(idxs) { chips.forEach((b, i) => b.classList.toggle("focus", idxs.includes(i))); }
     function updateDots() {
       const cur = STEP_OF[st.steps[st.si]] || 6;
@@ -155,12 +181,15 @@
       });
       badge.textContent = `${MODES[st.mode].icon} ${MODES[st.mode].name}`;
       hintBtn.classList.toggle("hidden", st.mode !== "stap" || st.steps[st.si] === "review");
+      passBtn.classList.toggle("hidden", st.steps[st.si] === "review");
     }
 
     function next() {
       st.si++;
       st.onTap = null;
       st.solve = null;
+      st.explain = null;
+      st.pass = null;
       st.wrongValue = null;
       panel.innerHTML = "";
       focus([]);
@@ -175,7 +204,25 @@
       if (ran === false) next();
     }
     const FAST = window.VL_TEST_FAST ? 0.02 : 1; // test-only speed-up (tools/qa_*.py)
-    const later = (fn, ms) => setTimeout(() => { if (!st.finished) fn(); }, (ms == null ? 650 : ms) * FAST);
+    let waiting = 0;
+    const later = (fn, ms) => {
+      // After a pass the student reads the explanation first: go on with "Verder".
+      if (st.pass && st.pass.shown && !st.pass.held) {
+        st.pass.held = true;
+        const tap = st.onTap; // no taps on the sentence while the explanation is open
+        st.onTap = null;
+        return setPrimary("Verder", () => {
+          st.pass = null;
+          if (!st.onTap) st.onTap = tap;
+          clearFb();
+          setPrimary("Controleer", null, false);
+          passBtn.classList.toggle("hidden", st.steps[st.si] === "review");
+          if (!st.finished) fn();
+        }, true);
+      }
+      waiting++; // a right answer is on screen: "Weet ik niet" has nothing to pass
+      return setTimeout(() => { waiting--; if (!st.finished) fn(); }, (ms == null ? 650 : ms) * FAST);
+    };
     // Advance once from the current step, however often it is scheduled.
     const goNext = (ms) => { const at = st.si; later(() => { if (st.si === at) next(); }, ms); };
     const lockPanel = () => panel.querySelectorAll("button").forEach((b) => { b.disabled = true; });
@@ -228,8 +275,14 @@
 
     STEPS.s1 = () => {
       const left = pvs.slice();
+      const explainPv = (i) => () => {
+        const t = T[i];
+        return { answer: `${t.t} = ${M.determineVerb({ vox: t.vox, tijd: t.tijd, pers: t.pers, num: t.num, lemma: t.noLemma ? null : t.lemma })}`,
+          rule: t.tijd === "perf" ? "R9" : t.tijd === "fs" || ["esse", "posse"].includes(t.lemma) ? "R10" : "R3", line: TE.verbLine(t) };
+      };
       const ask = () => {
         st.curTok = null;
+        st.explain = explainPv(left[0]);
         q.innerHTML = "";
         q.append(el("span", null, pvs.length > 1 ? `Stap 1 · Tik op een persoonsvorm (nog ${left.length}).` : "Stap 1 · Tik op de persoonsvorm."));
         panel.innerHTML = "";
@@ -245,6 +298,7 @@
       const determine = (i, b) => {
         st.onTap = null;
         st.curTok = i;
+        st.explain = explainPv(i);
         const t = T[i];
         chips.forEach((c) => c.classList.remove("sel"));
         b.classList.add("sel");
@@ -328,6 +382,9 @@
         panel.append(none);
         VL.ui.setOptions([none]);
         st.solve = () => { if (need.length) st.onTap(need[0], chips[need[0]]); else none.click(); };
+        st.explain = () => (need.length
+          ? { answer: `${T.filter((t) => t.cl === c && t.fn === "O").map((t) => t.t).join(" + ")} is het onderwerp van ${pv.t}`, rule: "R1", line: TE.caseLine(T[need[0]]) }
+          : { answer: `geen nominatief: het onderwerp zit in de uitgang van ${pv.t} ('${TE.subjectPronoun(pv.pers, pv.num)}')`, rule: "R4" });
         none.addEventListener("click", () => {
           if (none.disabled) return;
           if (!need.length) {
@@ -379,11 +436,14 @@
         panel.append(none);
         VL.ui.setOptions([none]);
         st.solve = () => { if (need.length) st.onTap(need[0], chips[need[0]]); else none.click(); };
+        const why = pv.vox === "passief" ? ` (${pv.t} is passief: het onderwerp ondergaat de handeling)` : ["esse", "posse"].includes(pv.lemma) ? ` (${pv.t} is een vorm van ${pv.lemma})` : "";
+        st.explain = () => (need.length
+          ? { answer: `${T.filter((t) => t.cl === c && t.fn === "LV").map((t) => t.t).join(" + ")} is het lijdend voorwerp`, rule: "R1", line: TE.caseLine(T[need[0]]) }
+          : { answer: `geen lijdend voorwerp${why}`, line: `Kaart 1, stap 2: ${TE.CARD1_FN.acc}.` });
         none.addEventListener("click", () => {
           if (none.disabled) return;
           if (!need.length) {
             none.disabled = true;
-            const why = pv.vox === "passief" ? ` (${pv.t} is passief: het onderwerp ondergaat de handeling)` : ["esse", "posse"].includes(pv.lemma) ? ` (${pv.t} is een vorm van ${pv.lemma})` : "";
             good(`Juist: geen lijdend voorwerp${why}.`); ci++; st.onTap = null; return later(ask);
           }
           miss("s3", "R1", `Er staat een accusatief zonder voorzetsel bij ${verbs.join(" / ")}.`, none, "Er is wel een LV.");
@@ -437,6 +497,10 @@
         q.append(`Stap 4 · De rest (${gi + 1}/${groups.length}) · Welke naamval heeft `, el("span", { class: "lat" }, t.t), "?");
         panel.innerHTML = "";
         st.solve = () => { const b = panel.querySelector(`.opt[data-v="${t.cas}"]`); if (b && !b.disabled) b.click(); };
+        st.explain = () => {
+          const m = TE.caseMistake(t, null, T), f2 = TE.fnMistake(t, T), kw = TE.keyWord(t, T);
+          return { answer: `${t.t} = ${M.CASE_LABEL[t.cas]} ${t.num}., ${fnText(t, T)}`, rule: m.rule || f2.rule, line: m.line, more: f2.line + (kw ? ` In het Nederlands: '${kw}'.` : "") };
+        };
         st.wrongValue = t.cas;
         VL.ui.options(panel, CASE_OPTS.map((c) => ({ label: M.CASE_NAME[c], value: c })), (v, b) => {
           if (v === t.cas) {
@@ -459,6 +523,7 @@
         q.append(`${M.CASE_NAME[t.cas]} ${t.num}. · Welke functie heeft `, el("span", { class: "lat" }, t.t), "?");
         panel.innerHTML = "";
         st.solve = () => { const b = [...panel.querySelectorAll(".opt")].find((x) => x.dataset.v === correct); if (b && !b.disabled) b.click(); };
+        st.explain = () => { const f2 = TE.fnMistake(t, T), kw = TE.keyWord(t, T); return { answer: `${t.t} = ${correct}`, rule: f2.rule, line: f2.line, more: kw ? `In het Nederlands: '${kw}'.` : null, tip: "fn" }; };
         st.wrongValue = correct;
         VL.ui.options(panel, opts.map((o) => ({ label: o, value: o })), (v, b) => {
           if (v === correct) {
@@ -492,6 +557,11 @@
         q.append(`Stap 5 · Tik op een adjectief (nog ${left.length}).`);
       };
       st.solve = () => { if (!left.length) return; if (sel == null) st.onTap(left[0], chips[left[0]]); else st.onTap(T[sel].bij, chips[T[sel].bij]); };
+      st.explain = () => {
+        if (!left.length) return null;
+        const a = T[sel != null ? sel : left[0]], n = T[a.bij];
+        return { answer: `${a.t} hoort bij ${n.t}`, rule: "R2", line: `${a.t} en ${n.t} zijn allebei ${M.CASE_LABEL[n.cas]} ${n.num}.` };
+      };
       st.onTap = (i, b) => {
         if (sel == null) {
           if (left.includes(i)) {
@@ -514,7 +584,7 @@
           const n = T[i];
           good(`Juist: ${a.t} en ${n.t} zijn allebei ${M.CASE_LABEL[n.cas]} ${n.num}.`);
           if (!left.length) { st.onTap = null; return goNext(900); }
-          return ask();
+          return st.pass ? later(ask, 0) : ask(); // after a pass: read first, then the next adjective
         }
         const n = T[i];
         const g = n.id && M.byId(n.id);
@@ -549,6 +619,8 @@
         q.append("Naar wie verwijst ", el("span", { class: "lat" }, t.t), "?");
         panel.innerHTML = "";
         st.solve = () => { const b = [...panel.querySelectorAll(".opt")].find((x) => x.dataset.v === correct); if (b && !b.disabled) b.click(); };
+        st.explain = () => ({ answer: `${t.t} verwijst naar ${correct}`, rule: "R11",
+          line: t.refl ? `${t.t} is reflexief: het wijst naar het onderwerp van de zin.` : `${t.t} is niet-reflexief: het wijst naar iemand anders dan het onderwerp. Kijk naar genus en getal (Kaart 3).` });
         VL.ui.options(panel, opts.map((o) => ({ label: o, value: o })), (v, b) => {
           if (v === correct) {
             lockPanel();
@@ -624,6 +696,11 @@
         render();
         check();
       };
+      st.explain = () => {
+        const names = (pred, none) => T.filter(pred).map((t) => t.t).join(", ") || none;
+        return { answer: `PV: ${names((t) => t.pv, "geen")} · O: ${names((t) => t.fn === "O", "geen nominatief (hij/zij)")} · LV: ${names((t) => t.fn === "LV", "geen")}`, rule: "R1",
+          line: "Kaart 3, stappenplan stap 1 tot 3: eerst de persoonsvorm, dan de nominatief (O), dan de accusatief zonder voorzetsel (LV)." };
+      };
       function check() {
         const want = T.map((t) => new Set([t.pv ? "PV" : null, t.fn === "O" ? "O" : null, t.fn === "LV" ? "LV" : null].filter(Boolean)));
         let first = null;
@@ -698,6 +775,8 @@
         render();
         check();
       };
+      // A pass on the translation is a miss on every rule the sentence trains.
+      st.explain = () => ({ answer: s.nlFull, rules: s.rules, rule: s.rules[0] || null, line: "Kaart 3, stappenplan stap 6: elk Latijns woord krijgt een vinkje en de zin is goed Nederlands." });
       function check() {
         const alt = placedIdx.find((ti) => tiles[ti].chunk == null);
         if (alt != null) {
@@ -772,7 +851,7 @@
       if (st.ran.includes("snel")) [1, 2, 3].forEach((n) => ran.add(n));
       const cleanSteps = [...ran].filter((n) => !missed.has(n) && !(st.ran.includes("snel") && n <= 3 && st.mistakes.some((m) => m.step === "snel"))).sort();
       recordRun(s, st.startMode, clean);
-      if (api && api.done) api.done({ firstTry: clean, rules, trained: s.rules, topics: ["ontleding"].concat(s.topics), mode: st.startMode, hints: st.hints, fellBack: st.fellBack, cleanSteps });
+      if (api && api.done) api.done({ firstTry: clean, rules, trained: s.rules, topics: ["ontleding"].concat(s.topics), mode: st.startMode, hints: st.hints, fellBack: st.fellBack, cleanSteps, passes: st.passes });
     }
 
     st.steps = st.mode === "stap" ? ["s1", "s2", "s3", "s4", "s5", "ref", "s6", "review"]

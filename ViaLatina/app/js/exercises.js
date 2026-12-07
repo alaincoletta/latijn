@@ -92,14 +92,54 @@
     const body = el("div", { class: "ex-body" });
     const fb = el("div", { "aria-live": "polite" });
     const primary = el("button", { class: "btn primary", type: "button", disabled: true }, "Controleer");
-    const actions = el("div", { class: "actions" }, primary);
+    const passBtn = VL.ui.passButton(() => f.pass());
+    const actions = el("div", { class: "actions" }, passBtn, primary);
     host.append(head, body, fb, actions);
     VL.ui.setPrimary(primary);
     let pfn = null;
     primary.addEventListener("click", () => { if (pfn && !primary.disabled) pfn(); });
     const f = {
-      item, body, fb, mistakes: [], ended: false, _qn: 0, _missQ: -1, _missN: 0,
-      setPrimary(label, fn, enabled) { primary.textContent = label; pfn = fn; primary.disabled = !enabled; primary.classList.toggle("hidden", !fn); },
+      item, body, fb, mistakes: [], ended: false, passes: 0, _qn: 0, _missQ: -1, _missN: 0, _pass: null,
+      // Without a main button (multiple choice) the bar holds only "Weet ik niet": it then stays in the
+      // page, under the options, instead of floating over them.
+      setPrimary(label, fn, enabled) { primary.textContent = label; pfn = fn; primary.disabled = !enabled; primary.classList.toggle("hidden", !fn); actions.classList.toggle("solo", !fn); },
+      // A new question starts: "Weet ik niet" is available again.
+      _q() { f._qn++; f._pass = null; VL.ex._pass = null; VL.ex._explain = null; passBtn.classList.remove("hidden"); },
+      passOff() { passBtn.classList.add("hidden"); },
+      // "Weet ik niet": counts as a mistake, then shows the answer in place (the widget solves itself),
+      // the reason and a tip. The widget's own continuation waits for "Verder" (see after()).
+      pass() {
+        if (f.ended || f._pass || f._wait) return;
+        if (typeof VL.ex._pass === "function") return VL.ex._pass();
+        if (typeof VL.ex._solve !== "function") return;
+        let info = {};
+        try { info = Object.assign({}, typeof VL.ex._explain === "function" ? VL.ex._explain() : null); } catch (e) { /* the answer still shows */ }
+        f.notePass(info.rule);
+        f._pass = info;
+        VL.ex._solve();
+        if (!info.shown) f.showPass(info);
+        // The widget did not continue by itself: the question stays open, so the button comes back.
+        if (f._pass === info) { f._pass = null; passBtn.classList.remove("hidden"); }
+      },
+      notePass(rule) { f.mistakes.push(rule || null); f.passes++; f.passOff(); },
+      // info: { answer, rule, line, more, tip }
+      showPass(info) {
+        info.shown = true;
+        fb.innerHTML = "";
+        fb.append(VL.ui.feedback("pass", { title: VL.ui.PASS_TITLE, answer: info.answer, rule: info.rule, line: info.line, more: info.more && info.more !== info.line ? info.more : null,
+          tip: TE.tip(info.tip || item.type) }));
+      },
+      // Continue after a right answer: at once (finish), after a short pause, or, after a pass, when
+      // the student has read the explanation and taps "Verder".
+      after(fn, ms) {
+        if (!fn) return f.finish();
+        if (f._pass) {
+          f._pass = null;
+          return f.setPrimary("Verder", () => { f.clear(); fn(); }, true);
+        }
+        f._wait = true; // a right answer is on screen: "Weet ik niet" has nothing to pass
+        return setTimeout(() => { f._wait = false; fn(); }, ms);
+      },
       miss(rule, line, node, title) {
         f.mistakes.push(rule || null);
         VL.sound.play("bad");
@@ -109,12 +149,15 @@
         fb.innerHTML = "";
         fb.append(VL.ui.feedback("bad", { title: title || "Nog niet juist.", rule, line, autoOpen: f._missN >= 2 }));
       },
-      good(title, line) { VL.sound.play("good"); fb.innerHTML = ""; fb.append(VL.ui.feedback("good", { title: title || "Juist!", line })); },
+      good(title, line) {
+        if (f._pass) return f.showPass(Object.assign(f._pass, { answer: f._pass.answer || VL.ui.answerIn(title), more: f._pass.more || line }));
+        VL.sound.play("good"); fb.innerHTML = ""; fb.append(VL.ui.feedback("good", { title: title || "Juist!", line }));
+      },
       info(title, line) { fb.innerHTML = ""; fb.append(VL.ui.feedback("info", { title, line })); },
       clear() { fb.innerHTML = ""; },
       stage(title, latin) {
         if (f.ended) return el("div");
-        f._qn++;
+        f._q();
         body.innerHTML = "";
         const box = el("div", { class: "stage pop" });
         if (title) box.append(el("p", { class: "question" }, title));
@@ -125,18 +168,24 @@
       finish(extra) {
         if (f.ended) return;
         f.ended = true;
+        f._pass = null;
+        f.passOff();
         VL.ex._solve = null;
         VL.ex._wrong = null;
+        VL.ex._pass = null;
+        VL.ex._explain = null;
         f.setPrimary("Verder", () => api.done({
           firstTry: f.mistakes.length === 0, rules: uniq(f.mistakes.filter(Boolean)), trained: item.rules || [], topics: item.topics || [],
-          word: item.word || null, extra: extra || null,
+          word: item.word || null, extra: extra || null, passes: f.passes,
         }), true);
         VL.ui.setOptions([]);
       },
-      // Multiple choice. spec: { into, q, lat, options: [{label, value}], correct, wrong(v) -> {rule, line, title}, cols, then }
+      // Multiple choice. spec: { into, q, lat, options: [{label, value}], correct, wrong(v) -> {rule, line, title}, cols, then,
+      //   passRule (the rule of a pass when wrong(v) depends on the chosen option), passLine (the reason
+      //   given after a pass, when the line of a wrong answer does not fit), tip (key of TE.TIPS) }
       mc(spec) {
         if (f.ended) return el("div");
-        f._qn++;
+        f._q();
         const box = spec.into || f.stage(spec.q, spec.lat);
         if (spec.into && spec.q) box.append(el("p", { class: "question" }, spec.q));
         let locked = false;
@@ -148,7 +197,7 @@
             b.classList.add("right");
             btns.forEach((x) => { x.disabled = true; });
             f.good(spec.rightTitle || "Juist!", spec.rightLine);
-            return spec.then ? setTimeout(spec.then, spec.delay == null ? 700 : spec.delay) : f.finish();
+            return f.after(spec.then, spec.delay == null ? 700 : spec.delay);
           }
           b.classList.add("wrong");
           b.disabled = true;
@@ -156,6 +205,13 @@
           f.miss(w.rule, w.line, b, w.title);
         }, { cols: spec.cols });
         f.setPrimary("Controleer", null, false);
+        VL.ex._explain = () => {
+          const right = spec.options.find((o) => isRight(o.value));
+          // The reason is the line of a wrong answer; a word without look-alikes has one option only.
+          const other = spec.options.find((o) => !isRight(o.value)) || right;
+          const w = (spec.wrong && other ? spec.wrong(other.value) : null) || {};
+          return { answer: right ? right.label || el("span", { html: right.html || "" }).textContent : null, rule: "passRule" in spec ? spec.passRule : w.rule, line: spec.passLine || w.line, tip: spec.tip };
+        };
         VL.ex._solve = () => { const b = btns.find((x) => isRight(x.dataset.v) || isRight(+x.dataset.v)); if (b) b.click(); };
         VL.ex._wrong = () => { const b = btns.find((x) => !x.disabled && !isRight(x.dataset.v) && !isRight(+x.dataset.v)); if (b) b.click(); };
         return btns;
@@ -163,7 +219,7 @@
       // Typed answer. spec: { into, q, lat, answers: [..], accept(v) -> bool, placeholder, wrong(v) -> {...}, reveal, then }
       typed(spec) {
         if (f.ended) return el("div");
-        f._qn++;
+        f._q();
         const box = spec.into || f.stage(spec.q, spec.lat);
         if (spec.into && spec.q) box.append(el("p", { class: "question" }, spec.q));
         const inp = el("input", { class: "typed", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: spec.placeholder || "Typ je antwoord", "aria-label": spec.q || "antwoord" });
@@ -179,7 +235,7 @@
             inp.classList.remove("wrong"); inp.classList.add("right"); inp.disabled = true;
             f.good("Juist!", spec.rightLine);
             f.setPrimary("Controleer", null, false);
-            return spec.then ? setTimeout(spec.then, 700) : f.finish();
+            return f.after(spec.then, 700);
           }
           tries++;
           inp.classList.add("wrong");
@@ -191,14 +247,16 @@
         inp.addEventListener("input", () => { inp.classList.remove("wrong"); f.setPrimary("Controleer", check, !!inp.value.trim()); });
         f.setPrimary("Controleer", check, false);
         setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
+        VL.ex._explain = () => { const w = (spec.wrong ? spec.wrong("") : null) || {}; return { answer: spec.answers[0], rule: "passRule" in spec ? spec.passRule : w.rule, line: w.line, tip: spec.tip }; };
         VL.ex._solve = () => { inp.value = spec.answers[0]; inp.dispatchEvent(new Event("input")); check(); };
         VL.ex._wrong = () => { inp.value = "qqqq"; inp.dispatchEvent(new Event("input")); check(); };
         return inp;
       },
-      // Segmented rows. spec: { into, q, rows: [[key, label, [[value, text]...]]], check(pick) -> {ok, wrongKeys, rule, line}, then }
+      // Segmented rows. spec: { into, q, rows: [[key, label, [[value, text]...]]], check(pick) -> {ok, wrongKeys, rule, line}, then,
+      //   explain() -> {answer, rule, line} for a pass }
       seg(spec) {
         if (f.ended) return el("div");
-        f._qn++;
+        f._q();
         const box = spec.into || f.stage(spec.q, spec.lat);
         const pickd = {};
         const segs = {};
@@ -224,13 +282,23 @@
             Object.values(segs).flat().forEach((b) => { if (b.classList.contains("sel")) b.classList.add("right"); b.disabled = true; });
             f.good(r.title || "Juist!", r.line);
             f.setPrimary("Controleer", null, false);
-            return spec.then ? setTimeout(spec.then, 800) : f.finish();
+            return f.after(spec.then, 800);
           }
           (r.wrongKeys || Object.keys(segs)).forEach((k) => segs[k].forEach((b) => { if (b.classList.contains("sel")) { b.classList.remove("sel"); b.classList.add("wrong"); } delete pickd[k]; }));
           f.miss(r.rule, r.line, box, r.title || "Kijk nog eens.");
           f.setPrimary("Controleer", check, false);
         };
         f.setPrimary("Controleer", check, false);
+        VL.ex._explain = () => {
+          if (spec.explain) return spec.explain();
+          // The line of a wrong answer: change the first choice and ask the check why it is wrong.
+          const want = spec.solution();
+          const [k0, , o0] = spec.rows[0];
+          const other = o0.map(([v]) => v).find((v) => String(v) !== String(want[k0]));
+          const r = spec.check(Object.assign({}, want, { [k0]: other })) || {};
+          const words = spec.rows.length <= 4 ? spec.rows.map(([k, , os]) => (os.find(([v]) => String(v) === String(want[k])) || [])[1]).filter(Boolean).join(" · ") : null;
+          return { answer: words, rule: r.ok ? (item.rules || [])[0] || null : r.rule || null, line: r.ok ? null : r.line };
+        };
         VL.ex._solve = () => {
           const want = spec.solution();
           Object.entries(want).forEach(([k, v]) => { const b = segs[k].find((x) => String(x.dataset.v) === String(v)); if (b) b.click(); });
@@ -382,7 +450,7 @@
       const fakes = uniq([st + "i", st + "ae", st + "is", st + "us", M.strip(e.mac) + "is", st + "oris", st + "ei", st + "orum"].map((x) => x.toLowerCase())).filter((x) => x !== M.strip(g).toLowerCase());
       const opts = shuffle([{ label: D(g), value: "ok" }].concat(sample(fakes, 3).map((x) => ({ label: x, value: x }))));
       return f.mc({
-        q: `En de genitief van ${D(e.mac)}?`, options: opts, correct: "ok",
+        q: `En de genitief van ${D(e.mac)}?`, options: opts, correct: "ok", tip: "T4",
         wrong: () => ({ line: "Kaart 1, stap 1: de genitief zegt welke klasse het is. " + line }),
         then: () => askGenus(f, e, line),
       });
@@ -393,7 +461,7 @@
       const inf = M.strip(e.mac);
       const reg1 = inf.replace(/(are|ere|ire)$/, "") + "avi, " + inf.replace(/(are|ere|ire)$/, "") + "atum";
       const opts = shuffle([right].concat(sample(uniq(others.concat([reg1])).filter((x) => x !== right), 3))).map((x) => ({ label: x, value: x }));
-      return f.mc({ q: `Wat zijn de stamtijden van ${D(e.mac)}? (perfectum, participium perfectum)`, options: opts, correct: right, wrong: () => ({ rule: "R9", line }), cols: 1 });
+      return f.mc({ q: `Wat zijn de stamtijden van ${D(e.mac)}? (perfectum, participium perfectum)`, options: opts, correct: right, wrong: () => ({ rule: "R9", line }), cols: 1, tip: "T3" });
     }
     if (e.pos === "adj" && !e.pl) {
       const right = e.klasse === 1 ? "1e klasse (zoals bonus, -a, -um)" : "2e klasse (zoals fortis, -e)";
@@ -405,7 +473,7 @@
   function askGenus(f, e, line) {
     const opts = [["m", "m."], ["v", "v."], ["o", "o."]].concat(e.genus === "m/v" ? [["m/v", "m./v."]] : []).map(([v, l]) => ({ label: l, value: v }));
     f.mc({
-      q: `Welk genus heeft ${D(e.mac)}?`, options: opts, correct: e.genus,
+      q: `Welk genus heeft ${D(e.mac)}?`, options: opts, correct: e.genus, tip: "T23",
       wrong: () => ({ rule: "R2", line: `${line}. Het genus heb je nodig voor de congruentie.` }),
     });
   }
@@ -537,9 +605,10 @@
       const { s, t, rs } = it;
       const e = M.byId(t.id);
       const end = TE.ending(e.klasse, t.form);
-      const line = `Kaart 1: ${D(e.head)} → ${e.klasse}e klasse${end ? `; -${end.end} = ${end.meaning}` : ""}`;
+      const head = D(e.head || `${e.mac}, ${e.genMac || e.gen || ""}`); // names have no head line
+      const line = `Kaart 1: ${head} → ${e.klasse}e klasse${end ? `; -${end.end} = ${end.meaning}` : ""}`;
       const box = f.stage("Uitgangenradar: duid ALLE naamvallen aan die deze vorm kan zijn.", VL.u.la(t.t.toLowerCase(), t.mac && t.mac.toLowerCase()));
-      box.append(el("p", { class: "small muted" }, `Grondwoord: ${D(e.head)}`));
+      box.append(el("p", { class: "small muted" }, `Grondwoord: ${head}`));
       const grid = el("div", { class: "tablewrap" });
       const tbl = el("table", { class: "t" }, el("tr", null, el("th", null, ""), el("th", null, "enkelvoud"), el("th", null, "meervoud")));
       const sel = new Set();
@@ -565,12 +634,13 @@
           check.solved = true;
           f.good("Juist: " + rs.map((k) => k.replace(".", ". ") + ".").join(" / "));
           f.setPrimary("Controleer", null, false);
-          return setTimeout(phase2, 900);
+          return f.after(phase2, 900);
         }
         extra.forEach((k) => btns[k].classList.add("wrong"));
         f.miss(it.rules[0], `${line}. ${missing.length ? `Je mist er ${missing.length}.` : ""}${extra.length ? ` ${extra.length} klopt niet.` : ""}`, grid, "Nog niet volledig.");
       };
       f.setPrimary("Controleer", check, false);
+      VL.ex._explain = () => ({ rule: it.rules[0] || null, line });
       VL.ex._solve = () => { Object.entries(btns).forEach(([k, b]) => { if (rs.includes(k) !== sel.has(k)) b.click(); }); check(); };
       VL.ex._wrong = () => { const k = Object.keys(btns).find((x) => !rs.includes(x)); btns[k].click(); check(); };
       const phase2 = () => {
@@ -578,7 +648,7 @@
         b2.append(el("p", { class: "lat", style: "font-size:1.3rem", html: s.tokens.map((u, j) => VL.u.esc(u.pre + u.t + u.post).replace(VL.u.esc(u.t), j === it.i ? `<b><u>${VL.u.esc(u.t)}</u></b>` : VL.u.esc(u.t))).join(" ") }));
         const right = `${t.cas}.${t.num}`;
         f.mc({
-          into: b2, options: rs.map((k) => ({ label: k.replace(".", ". ") + ".", value: k })), correct: right,
+          into: b2, options: rs.map((k) => ({ label: k.replace(".", ". ") + ".", value: k })), correct: right, passRule: it.rules[0] || null, tip: "T12",
           wrong: (v) => { const m = TE.caseMistake(t, v.split(".")[0], s.tokens); return { rule: m.rule, line: m.line }; },
           rightLine: `${t.t} = ${M.CASE_LABEL[t.cas]} ${t.num}.: ${VL.bank.fnLabel(t, s.tokens) || ""}`,
         });
@@ -658,6 +728,7 @@
         f.miss(adj ? "R2" : null, `${wrong} vak(ken) nog niet juist. ${line}`, tbl, "Bijna.");
       };
       f.setPrimary("Controleer", check, true);
+      VL.ex._explain = () => ({ rule: adj ? "R2" : null, line: `Kaart 1: ${D(noun.head)} → ${noun.klasse}e klasse.${adj ? ` ${D(adj.mac)} volgt het genus van ${D(noun.mac)}: ${M.GENUS_LABEL[gs[0]]}` : ""}` });
       VL.ex._solve = () => { Object.values(inputs).forEach(({ inp, forms }) => { inp.value = M.strip(forms[0]); }); check(); };
       VL.ex._wrong = () => check();
     },
@@ -732,6 +803,7 @@
           ["num", "Getal", [["enk", "enk."], ["mv", "mv."]]],
         ],
         solution: () => ({ vox: it.vox, tijd: it.tijd, pers: it.pers, num: it.num }),
+        explain: () => ({ answer: det, rule: it.rules[0] || null, line: TE.verbLine(verbTok(it)) }),
         check(p) {
           const want = { vox: it.vox, tijd: it.tijd, pers: it.pers, num: it.num };
           const fits = (w) => Object.keys(want).every((k) => String(p[k]) === String(w[k]));
@@ -794,6 +866,7 @@
         f.miss(rule, TE.verbLine(verbTok(it)).replace(/ [a-z]+(-[a-z]+)+\./, "") + (tries >= 2 ? ` Juist is: ${it.r.split.join("-")}.` : ""), word, "Niet helemaal.");
       };
       f.setPrimary("Controleer", check, true);
+      VL.ex._explain = () => ({ answer: it.r.split.join("-"), rule: it.tijd === "fs" ? "R10" : it.tijd === "perf" ? "R9" : null, line: TE.verbLine(verbTok(it)) });
       VL.ex._solve = () => { cutBtns.forEach(([at, b]) => { if (want.has(at) !== cuts.has(at)) b.click(); }); check(); };
       VL.ex._wrong = () => { const c = cutBtns.find(([at]) => !want.has(at)); if (c) c[1].click(); check(); };
     },
@@ -843,7 +916,7 @@
       const options = shuffle([{ label: D(it.r.mac), value: it.r.form }].concat(picks.map((c) => ({ label: D(c.mac), value: c.form }))));
       const box = f.stage(q);
       box.append(lat);
-      f.mc({ into: box, options, correct: it.r.form, wrong: (v) => rule(picks.find((c) => c.form === v)),
+      f.mc({ into: box, options, correct: it.r.form, passRule: it.rules[0] || null, wrong: (v) => rule(picks.find((c) => c.form === v)),
         rightLine: M.determineVerb({ vox: it.vox, tijd: it.tijd, pers: it.pers, num: it.num, lemma: it.e.la }) });
     },
   });
