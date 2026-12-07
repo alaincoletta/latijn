@@ -73,6 +73,8 @@
       f.setPrimary("Controleer", check, false);
     };
     f.setPrimary("Controleer", check, false);
+    // A pass explains the word that is hardest to place: one that is no verb, else a perfect or a future.
+    VL.ex._explain = () => { const w = words.find((x) => x.k === "geen") || words.find((x) => x.k === "perf" || x.k === "fs") || words[0]; return explain(w, null); };
     VL.ex._solve = () => { words.forEach((w, i) => { placed[i] = w.k; bEls[w.k].append(tiles[i]); }); check(); };
     VL.ex._wrong = () => { words.forEach((w, i) => { const k = w.k === "geen" ? "praes" : "geen"; placed[i] = k; bEls[k].append(tiles[i]); }); check(); };
   }
@@ -163,13 +165,13 @@
       const box = f.stage("Geef de naamval en het getal van het vetgedrukte woord.");
       box.append(el("p", { class: "lat", style: "font-size:1.35rem", html: sentenceHtml(s, [it.i]) }));
       f.mc({
-        into: box, options: caseOptions(t.cas, t.num, t.form), correct: `${t.cas}.${t.num}`,
+        into: box, options: caseOptions(t.cas, t.num, t.form), correct: `${t.cas}.${t.num}`, passRule: TE.caseMistake(t, null, s.tokens).rule,
         wrong: (v) => TE.caseMistake(t, v.split(".")[0], s.tokens),
         then: () => {
           const b2 = f.stage(`${t.t} = ${M.CASE_LABEL[t.cas]} ${t.num}. Welke functie?`);
           b2.append(el("p", { class: "lat", style: "font-size:1.35rem", html: sentenceHtml(s, [it.i]) }));
           const fo = fnOptions(t, s.tokens);
-          f.mc({ into: b2, options: fo.options.map((o) => ({ label: o, value: o })), correct: fo.correct, cols: 1,
+          f.mc({ into: b2, options: fo.options.map((o) => ({ label: o, value: o })), correct: fo.correct, cols: 1, tip: "fn",
             wrong: () => TE.fnMistake(t, s.tokens), rightLine: it.why || (TE.keyWord(t, s.tokens) ? `In het Nederlands: '${TE.keyWord(t, s.tokens)}'.` : null) });
         },
       });
@@ -356,7 +358,7 @@
   function confusionItems() {
     const out = VL.seeds.C.map(([la, nl]) => ({ la, nl }));
     VL.lexicon.filter((e) => e.pos === "ww" && e.stamt && e.perf && H.inScope(e) && /^(vincere|vincire|iacere|cedere|caedere|accidere|occidere|tollere|tangere|ferre|referre|reddere|redire)$/.test(e.la))
-      .forEach((e) => out.push({ la: M.strip(e.perf).replace(/i$/, "it"), nl: `hij ${VL.dutch.verb(e, "perf", "actief", 3, "enk", { ovt: true, subject: "" }).trim()} (${e.la})` }));
+      .forEach((e) => out.push({ la: M.strip(e.perf).replace(/i$/, "it"), nl: `${VL.dutch.verb(e, "perf", "actief", 3, "enk", { ovt: true })} (${e.la})` }));
     return out;
   }
   reg("T16", {
@@ -409,6 +411,16 @@
         }, { cols: 1 });
         VL.ex._solve = () => { const b = btns.find((x) => x.dataset.v === q.nl); if (b) b.click(); };
         VL.ex._wrong = () => { const b = btns.find((x) => x.dataset.v !== q.nl); if (b) b.click(); };
+        // Pass in the timed round: the answer and its look-alikes; the next word comes after "Verder".
+        VL.ex._pass = () => {
+          if (btns[0].disabled) return;
+          btns.forEach((x) => { x.disabled = true; if (x.dataset.v === q.nl) x.classList.add("right"); });
+          const rule = M.analyse(q.la).some((r) => r.tijd === "perf") ? "R9" : "R12";
+          f.notePass(rule);
+          f.showPass({ answer: q.nl, rule, line: groupLine ? "Onthoud: " + groupLine : null });
+          k++;
+          f.setPrimary("Verder", () => { f.clear(); ask(); }, true);
+        };
       };
       ask();
     },
@@ -486,6 +498,7 @@
         f.miss(rule, (it.prep ? H.lexLine(it.prep) : "") + (it.noun ? `. ${it.noun.t} = ${M.CASE_LABEL[it.noun.cas]} ${it.noun.num}.` : ""), line, "Nog niet juist.");
       };
       f.setPrimary("Controleer", check, false);
+      VL.ex._explain = () => ({ answer: it.nl, rule: it.rules[0] || null, line: (it.prep ? H.lexLine(it.prep) : "") + (it.noun ? `. ${it.noun.t} = ${M.CASE_LABEL[it.noun.cas]} ${it.noun.num}.` : "") });
       VL.ex._solve = () => { placed.length = 0; words.forEach((w) => placed.push(tiles.findIndex((t, i) => t.w === w && !placed.includes(i)))); render(); check(); };
       VL.ex._wrong = () => { placed.length = 0; placed.push(tiles.findIndex((t) => !t.ok) >= 0 ? tiles.findIndex((t) => !t.ok) : tiles.length - 1); placed.push(...tiles.map((_, i) => i).filter((i) => !placed.includes(i))); render(); check(); };
     },
@@ -581,7 +594,8 @@
         const host = el("div");
         box.append(host);
         f.setPrimary("Controleer", null, false);
-        return VL.ontleding.play(host, { sid: it.sid, mode: VL.ontleding.modeFor(s) }, { done(res) { res.rules.forEach((r) => f.mistakes.push(r)); if (!res.firstTry && !res.rules.length) f.mistakes.push(null); f.finish(); } });
+        f.passOff(); // the ontleding has its own "Weet ik niet"
+        return VL.ontleding.play(host, { sid: it.sid, mode: VL.ontleding.modeFor(s) }, { done(res) { res.rules.forEach((r) => f.mistakes.push(r)); if (!res.firstTry && !res.rules.length) f.mistakes.push(null); f.passes += res.passes || 0; f.finish(); } });
       }
       if (q.kind === "word") {
         const box = f.stage(q.q);
@@ -598,6 +612,7 @@
         });
         box.prepend(head);
         box.append(p.box, p.gl);
+        VL.ex._explain = () => ({ answer: q.answer.join(" "), rule: q.rules ? q.rules[0] : null, line: `Tekst '${tx.title}'${q.lines ? ", r. " + q.lines.join(", ") : ""}: daar staat het antwoord.` });
         VL.ex._solve = () => p.wordEls.filter((w) => need.has(w.dataset.w) && !got.has(w.dataset.w)).forEach((w) => w.click());
         VL.ex._wrong = () => { const w = p.wordEls.find((x) => !need.has(x.dataset.w)); if (w) w.click(); };
         return;
@@ -610,6 +625,7 @@
         box.append(wrap);
         return f.mc({ into: box, q: q.kind === "det" ? `Determineer ${q.word} (r. ${q.line}).` : q.q, options: shuffle(q.options).map((x) => ({ label: x, value: x })), correct: q.answer, cols: 1,
           wrong: () => ({ rule: (q.rules || [])[0] || null, line: q.kind === "det" ? "Kaart 2: imperfectum -ba-, futurum -b- of -a-/-e-, passief -r, -ris, -tur …" : `Tekst '${tx.title}'${q.q && /r\. \d/.test(q.q) ? ", " + q.q.match(/r\. [\d-]+/)[0] : ""}: lees die regels nog eens en zoek het antwoord in de tekst.` }),
+          passLine: q.kind === "det" ? null : `Tekst '${tx.title}'${q.q && /r\. \d/.test(q.q) ? ", " + q.q.match(/r\. [\d-]+/)[0] : ""}: daar staat het antwoord. Lees die regels opnieuw.`,
           rightLine: q.split ? `Splitsing: ${q.split}` : null });
       }
       if (q.kind === "case") {
@@ -619,14 +635,14 @@
         const ref = (VL.bank.all().find((s) => s.text === tx.id && s.tokens.some((t) => M.plain(t.t) === M.plain(q.word) && t.cas === q.cas)) || null);
         const tok = ref ? ref.tokens.find((t) => M.plain(t.t) === M.plain(q.word) && t.cas === q.cas) : fakeTok;
         return f.mc({
-          into: box, q: `r. ${q.line}: naamval en getal van ${q.word}?`, options: caseOptions(q.cas, q.num, q.word), correct: `${q.cas}.${q.num}`,
+          into: box, q: `r. ${q.line}: naamval en getal van ${q.word}?`, options: caseOptions(q.cas, q.num, q.word), correct: `${q.cas}.${q.num}`, passRule: (q.rules || [])[0] || null, tip: "T12",
           wrong: (v) => (ref ? TE.caseMistake(tok, v.split(".")[0], ref.tokens) : { rule: (q.rules || [])[0] || null, line: `Kaart 1: ${q.word} = ${M.CASE_LABEL[q.cas]} ${q.num}.` }),
           then: () => {
             const b2 = f.stage(null);
             b2.append(passageEl(tx).box);
             const pool = ["O", "LV", "NWD", "MV", "BWB van plaats", "BWB van richting", "BWB van tijdsduur", "BWB van middel", "BWB van wijze", "BWB van handelend persoon", "BWB van oorzaak"].filter((x) => x !== q.fn);
             const opts = shuffle([q.fn].concat(sample(pool, 3)));
-            f.mc({ into: b2, q: `${q.word} = ${M.CASE_LABEL[q.cas]} ${q.num}. Welke functie?`, options: opts.map((x) => ({ label: x, value: x })), correct: q.fn, cols: 1,
+            f.mc({ into: b2, q: `${q.word} = ${M.CASE_LABEL[q.cas]} ${q.num}. Welke functie?`, options: opts.map((x) => ({ label: x, value: x })), correct: q.fn, cols: 1, tip: "fn",
               wrong: () => ({ rule: (q.rules || [])[0] || null, line: `Kaart 1, stap 2: ${TE.CARD1_FN[q.cas]}.` }) });
           },
         });

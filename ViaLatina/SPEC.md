@@ -184,6 +184,7 @@ Behaviour:
 - A wrong tap shakes, shows the one-line rule in Dutch, and lets her try again. The first answer counts for scoring and mastery.
 - After step 6 the app shows the full labelled sentence and the translation side by side for three seconds of review.
 - Pronouns in the sentence add a mini-question after step 5: "Naar wie verwijst *eius*?" (R11).
+- **Weet ik niet** (pass): every step has this button next to the hint. The step solves itself, so the answer appears on the sentence, and a box gives the answer in words, the reason (rule and card line) and one tip for next time (`VL.teach.TIPS`). The step goes on when she taps "Verder". A pass counts as a mistake on that step; a pass on step 6 counts for every rule of the sentence.
 
 **Scaffold fading**, three modes of the same exercise:
 
@@ -223,6 +224,9 @@ Each of her test formats has a matching type. Every item carries `rules` and `to
 | T20 | Cultuur | Quiz | `bronnen.md` |
 | T21 | Afleiding en stamverwant | Modern derivation or Latin relative of a word | Lexicon `afl` |
 | T22 | Verhalend of mededelend | Classify a perfect in context and choose its translation | Texts, sentence bank |
+| T23 | Genus | Six nouns: pick m., v. or o. for each | Lexicon |
+
+**Weet ik niet** (pass). Every question of every type has the button "🤷 Weet ik niet". It shows the answer in place (the right option turns green, the field or table fills in), and a box with: the answer in words, why (the rule and the line of the card, word list, text or culture page, with the same references as a hint), and "Zo lukt het volgende keer": one study habit for that kind of question. The explanation stays until she taps "Verder". A pass is a mistake with the rule of the explanation: no point in the Proefexamen, the item goes to the Hydra, and nothing else is lost. `tools/qa_pass.py` checks it for every type and every step.
 
 ## 10. Curriculum map
 
@@ -250,8 +254,17 @@ A node holds four lessons of about 12 items (five to seven minutes): three teach
 - **Insignes:** one per rule R1 to R12 for ten correct in a row on that rule, plus milestones (first gold node, seven-day fire, 100 words mastered).
 - **Bosses:** one per region. The final boss is Scylla, whose six heads are the six steps: each clean step on an unseen sentence removes a head. A boss fight is a passage from `bronnen.md` played as T19 with ontleding of its sentences.
 - **Mascot:** Lupa, a wolf cub, reacts to answers and delivers the rule explanations. Lupa is never angry or sad: she has many expressions (happy, cheer, encourage, think, wink), and all of them are positive and supportive, also after a mistake (`encourage`: kind raised brows and a warm smile). See `VL.ui.lupa` and `LUPA_MOODS`; `tools/qa_studie.py` checks it.
-- **Mistakes cost nothing and block nothing.** A wrong item returns at the end of the lesson and enters the Hydra (section 12). The app has no lives and no lockouts.
-- **Proefexamen:** 20 minutes, mixed types in her test formats, score out of 20, then a report per rule with a "Oefen dit" button for each weak rule.
+- **Mistakes cost nothing and block nothing.** A wrong item returns at the end of the lesson and enters the Hydra (section 12). The app has no lives and no lockouts. "Weet ik niet" (section 9) works the same way.
+- **Proefexamen:** 20 questions in 20 minutes, score out of 20. The four parts follow the points of the real exam (the school's sheet "Examenleerstof", in `Data/Requirements/`), one point per question:
+
+  | Part | Questions | Weight | Drawn from |
+  |---|---|---|---|
+  | Behandelde tekst | 4 | 20% | One class text per exam (*De Paride*, *De Paridis iudicio* or *De equo Troiano*): two questions on the text (T19), one case or verb in it (T19, else T12), one of its sentences to translate (T1, Meester) |
+  | Cultuur | 2 | 10% | T20, from two of the chapters 1.1 Voorspellen, 2.1 Troje, 3.1 Reizen (3.1 only with Caput 3 on) |
+  | Woordenlijst en grammatica | 10 | 50% | Words: T2, T3, T4, T21 or T5, and one loose sentence (T1). Grammar: T12, T8, T15, T9 or T10, and one of T22, T14, T7, T11 |
+  | Niet-behandelde tekst | 4 | 20% | One question on *De Ulixis erroribus* (T19), one pronoun to resolve (T15), two sentences to translate (T1, Meester), from sentences she has not played yet when there are any |
+
+  A line above each question names the part. The report gives the score per part and per rule, with a button to practise each weak part or rule. The class texts *2.2 De Iphigenia* and *3.2 De Aeneae fuga* are on the exam but not in `bronnen.md`; the start card says so. `tools/validate.js` checks the composition for 40 exams, with and without Caput 3.
 - **Examenteller:** first run asks her name and the exam date; the home screen shows days left and a daily goal.
 
 ## 12. Adaptivity

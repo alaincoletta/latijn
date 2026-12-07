@@ -308,6 +308,48 @@ if (TARGETS) {
         if (items.length < 10) err("targets", `node ${n.id} lesson ${k + 1}: only ${items.length} items`);
       }
     });
+    // Proefexamen: 20 different questions with the weights of the real exam (4 tekst, 2 cultuur,
+    // 10 woordenlijst en grammatica, 4 niet-behandelde tekst); every question can be made; a class text
+    // is never in the unseen part; without Caput 3 nothing from Caput 3 comes up.
+    if (VL.lessons.exam && VL.store && VL.store.state) {
+      const set = VL.store.state.settings;
+      const was = set.caput3;
+      const seen = VL.lessons.EXAM_TEXTS.flatMap((g) => g.texts);
+      [true, false].forEach((c3) => {
+        set.caput3 = c3;
+        VL.lessons.reset();
+        for (let k = 0; k < 40; k++) {
+          const w = `exam seed ${k}${c3 ? "" : " (caput3 off)"}`;
+          const ex = VL.lessons.exam("v" + k);
+          if (ex.ids.length !== 20 || new Set(ex.ids).size !== 20) err("exam", `${w}: ${new Set(ex.ids).size} different questions, need 20`);
+          VL.lessons.EXAM_PARTS.forEach((p, i) => { if (!ex.parts[i] || ex.parts[i].key !== p.key || ex.parts[i].ids.length !== p.n) err("exam", `${w}: part ${p.key} has ${ex.parts[i] ? ex.parts[i].ids.length : 0} questions, need ${p.n}`); });
+          ex.ids.forEach((id) => {
+            const it = VL.ex.fromId(id);
+            if (!it) return err("exam", `${w}: ${id} cannot be made`);
+            const s = it.type === "T1" ? VL.bank.get(it.key) : it.s || null;
+            const e = it.word ? M.byId(it.word) : null;
+            if (!c3 && ((s && s.cap === 3) || (e && /^3\./.test(e.sec)) || (it.c && it.c.topic === "reizen"))) err("exam", `${w}: ${id} is Caput 3`);
+          });
+          const part = (key) => ex.parts.find((p) => p.key === key).ids;
+          part("cultuur").forEach((id) => { const c = VL.ex.fromId(id).c; if (!c || c.topic === "grammatica" || c.topic === "odysseus") err("exam", `${w}: ${id} is not culture of the exam`); });
+          part("nieuw").forEach((id) => {
+            const it = VL.ex.fromId(id);
+            const s = it.type === "T1" ? VL.bank.get(it.key) : it.s || null;
+            if ((s && seen.includes(s.text)) || (it.tx && seen.includes(it.tx.id))) err("exam", `${w}: ${id} is a class text in the unseen part`);
+          });
+          part("tekst").forEach((id) => {
+            const it = VL.ex.fromId(id);
+            const tid = it.tx ? it.tx.id : ((it.type === "T1" ? VL.bank.get(it.key) : it.s) || {}).text;
+            if (!seen.includes(tid)) err("exam", `${w}: ${id} is not on a class text`);
+          });
+          Object.keys(ex.modes).forEach((id) => { if (!ex.ids.includes(id) || !id.startsWith("T1:")) err("exam", `${w}: mode for ${id}`); });
+        }
+      });
+      set.caput3 = was;
+      VL.lessons.reset();
+    }
+    // Every "Weet ik niet" has a tip: each exercise type and each step of the ontleding.
+    Object.keys(VL.ex.types).filter((t) => t !== "T1").concat(["s1", "s2", "s3", "s4", "s5", "s6", "ref", "snel", "fn"]).forEach((k) => { if (!VL.teach.tip(k)) err("pass", `no tip for ${k}`); });
     // Without Caput 3 nothing from Caput 3 may come up (sentences, word slots, Caput 1 and 2 nodes).
     const st = VL.store && VL.store.state;
     if (st) {
