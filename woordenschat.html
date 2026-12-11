@@ -33,20 +33,20 @@
 </script>
 <style>
   :root {
-    --bg: #faf8f5;
-    --card: #ffffff;
-    --ink: #1e2430;
-    --muted: #5f697a;
-    --border: #e5e0d8;
-    --accent: #7c5832;
-    --accent-soft: #f3ece2;
-    --m-bg: #e8f1fb; --m-tx: #174ea6;
-    --v-bg: #fce8f0; --v-tx: #9c1d56;
-    --o-bg: #eaf7ee; --o-tx: #196b38;
-    --acc-bg: #fff3dc; --acc-tx: #8c5300;
-    --abl-bg: #ede8fc; --abl-tx: #4f28a8;
-    --dat-bg: #dff5f2; --dat-tx: #0d655d;
-    --warn-bg: #fff8e1; --warn-border: #f0c36d;
+    --bg: #fbf8f0;
+    --card: #fefdfa;
+    --ink: #21201c;
+    --muted: #635438;
+    --border: #e4dac2;
+    --accent: #775c47;
+    --accent-soft: #f4eee1;
+    --m-bg: #e6f4fe; --m-tx: #0d5bb5;
+    --v-bg: #feecee; --v-tx: #b01759;
+    --o-bg: #e6f6eb; --o-tx: #206b30;
+    --acc-bg: #ffefd6; --acc-tx: #9e4400;
+    --abl-bg: #f2e6ff; --abl-tx: #6f32a3;
+    --dat-bg: #dff8ef; --dat-tx: #066e64;
+    --warn-bg: #fff7c2; --warn-border: #e9c162;
   }
   * { box-sizing: border-box; }
   body {
@@ -302,7 +302,7 @@
   tr:hover td { background: rgba(248, 220, 76, .22); }
   .badge { border: 1.5px solid var(--ll-ink); border-radius: var(--ll-r2); font-family: var(--ll-hand); font-size: .85rem; color: var(--ll-ink); }
   .b-m { background: var(--ll-sticky-blue); color: var(--ll-ink); } .b-v { background: var(--ll-sticky-pink); color: var(--ll-ink); } .b-o { background: var(--ll-sticky-green); color: var(--ll-ink); }
-  .b-mv { background: #dccdf3; color: var(--ll-ink); } .b-acc { background: var(--ll-sticky-orange); color: var(--ll-ink); } .b-abl { background: #cfc6f3; color: var(--ll-ink); } .b-dat { background: #bfe7df; color: var(--ll-ink); }
+  .b-mv { background: #e9d5ff; color: var(--ll-ink); } .b-acc { background: var(--ll-sticky-orange); color: var(--ll-ink); } .b-abl { background: #e1e9ff; color: var(--ll-ink); } .b-dat { background: #cdf3e5; color: var(--ll-ink); }
   body.hide-vert td.vert-cell, body.hide-mid td.mid-cell { background: repeating-linear-gradient(-45deg, var(--ll-paper-shade) 0 6px, #e2dccf 6px 8px); border-radius: var(--ll-r2); }
   body.hide-vert td.vert-cell.revealed, body.hide-mid td.mid-cell.revealed { background: rgba(207, 230, 168, .55); }
   .decl-box { background: var(--ll-card); border: 2px solid var(--ll-ink); border-radius: var(--ll-r2); }
@@ -350,17 +350,17 @@
       <a class="ll-note ll-pink ll-tilt-2" href="Studieplan/samenvatting.html"><b>📄 Samenvatting</b><small>om te printen</small><span class="ll-go" aria-hidden="true">&rarr;</span></a>
       <a class="ll-note ll-blue ll-tilt-3" href="Studieplan/werkboek.html"><b>📝 Werkboek</b><small>oefenen met sleutel</small><span class="ll-go" aria-hidden="true">&rarr;</span></a>
     </nav>
-    <div class="no-print" style="width:100%;font-size:0.86rem;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.16);line-height:1.5;">
+    <div class="no-print" style="width:100%;font-size:0.88rem;padding:9px 14px;border-radius:10px 14px 9px 13px;background:var(--ll-sticky-pink);border:2px solid var(--ll-ink);box-shadow:3px 4px 0 var(--ll-shadow);color:var(--ll-ink);line-height:1.55;">
       <strong>👪 Ouderdashboard in 9 talen:</strong>
-      <a href="ViaLatina/app/index.html#/ouders/nl" lang="nl" style="color:#fff;text-decoration:underline">Nederlands</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/fr" lang="fr" style="color:#fff;text-decoration:underline">Français</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/en" lang="en" style="color:#fff;text-decoration:underline">English</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/es" lang="es" style="color:#fff;text-decoration:underline">Español</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/ar" lang="ar" dir="rtl" style="color:#fff;text-decoration:underline">العربية</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/tr" lang="tr" style="color:#fff;text-decoration:underline">Türkçe</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/pl" lang="pl" style="color:#fff;text-decoration:underline">Polski</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/ro" lang="ro" style="color:#fff;text-decoration:underline">Română</a> ·
-      <a href="ViaLatina/app/index.html#/ouders/uk" lang="uk" style="color:#fff;text-decoration:underline">Українська</a>
+      <a href="ViaLatina/app/index.html#/ouders/nl" lang="nl" style="color:var(--ll-ink-you);font-weight:700">Nederlands</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/fr" lang="fr" style="color:var(--ll-ink-you);font-weight:700">Français</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/en" lang="en" style="color:var(--ll-ink-you);font-weight:700">English</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/es" lang="es" style="color:var(--ll-ink-you);font-weight:700">Español</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/ar" lang="ar" dir="rtl" style="color:var(--ll-ink-you);font-weight:700">العربية</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/tr" lang="tr" style="color:var(--ll-ink-you);font-weight:700">Türkçe</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/pl" lang="pl" style="color:var(--ll-ink-you);font-weight:700">Polski</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/ro" lang="ro" style="color:var(--ll-ink-you);font-weight:700">Română</a> ·
+      <a href="ViaLatina/app/index.html#/ouders/uk" lang="uk" style="color:var(--ll-ink-you);font-weight:700">Українська</a>
     </div>
   </div>
 </header>

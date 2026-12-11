@@ -29,28 +29,28 @@ HTML = """<!doctype html>
 * {{ box-sizing: border-box; }}
 html, body {{
   margin: 0; width: 1200px; height: 630px; overflow: hidden;
-  background: #a8c8bb;
+  background: #c7d9cc;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: #2a2420;
+  color: #21201c;
 }}
 .canvas {{
   width: 1200px; height: 630px; padding: 34px 42px;
   display: flex; align-items: stretch; justify-content: center;
 }}
 .sheet {{
-  width: 100%; border: 3.5px solid #2a2420;
+  width: 100%; border: 3.5px solid #21201c;
   border-radius: 16px 22px 15px 20px / 20px 15px 22px 16px;
   background:
-    repeating-linear-gradient(#fbf6e9 0 37px, rgba(143, 176, 212, .45) 37px 38px);
-  box-shadow: 9px 11px 0 rgba(42, 36, 32, .26);
+    repeating-linear-gradient(#fbf8f0 0 37px, rgba(145, 200, 255, .42) 37px 38px);
+  box-shadow: 9px 11px 0 rgba(33, 32, 28, .26);
   padding: 30px 38px 26px;
   display: flex; flex-direction: column; justify-content: space-between;
 }}
 .top {{ display: flex; gap: 28px; align-items: center; }}
 .lupa-box {{
   flex: 0 0 158px; width: 158px; height: 158px;
-  background: #dfe6f5; border: 3px solid #2a2420;
-  border-radius: 28px; box-shadow: 4px 5px 0 #2a2420;
+  background: #edf2fe; border: 3px solid #21201c;
+  border-radius: 28px; box-shadow: 4px 5px 0 #21201c;
   display: grid; place-items: center; padding: 8px;
 }}
 .lupa-box svg {{ width: 138px; height: 138px; display: block; }}
@@ -59,39 +59,39 @@ h1 {{
   margin: 0 0 6px; letter-spacing: -0.01em;
 }}
 .hi {{
-  background: linear-gradient(transparent 56%, #f8dc4c 56% 92%, transparent 92%);
+  background: linear-gradient(transparent 56%, #fbe577 56% 92%, transparent 92%);
   padding: 0 6px;
 }}
-.sub {{ font-size: 24px; font-weight: 700; color: #3d352e; margin: 0 0 10px; }}
+.sub {{ font-size: 24px; font-weight: 700; color: #3b352b; margin: 0 0 10px; }}
 .features {{
-  font-size: 19.5px; color: #3d352e; margin: 0; line-height: 1.4;
+  font-size: 19.5px; color: #3b352b; margin: 0; line-height: 1.4;
 }}
 .badges {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0; }}
 .badge {{
   text-align: center;
   font-family: "Kevin Sans", sans-serif; font-size: 16px; font-weight: 700;
-  padding: 10px 8px; border: 2.5px solid #2a2420;
-  border-radius: 8px 12px 14px 9px; box-shadow: 3px 4px 0 rgba(42, 36, 32, .22);
+  padding: 10px 8px; border: 2.5px solid #21201c;
+  border-radius: 8px 12px 14px 9px; box-shadow: 3px 4px 0 rgba(33, 32, 28, .22);
 }}
-.b-green {{ background: #d8efcf; transform: rotate(-0.6deg); }}
-.b-blue  {{ background: #d9eafb; transform: rotate(0.5deg); }}
-.b-yellow {{ background: #fef1b8; transform: rotate(-0.4deg); }}
+.b-green {{ background: #d6efe1; transform: rotate(-0.6deg); }}
+.b-blue  {{ background: #d5efff; transform: rotate(0.5deg); }}
+.b-yellow {{ background: #ffee9c; transform: rotate(-0.4deg); }}
 .parents {{
-  background: #fce4ec; border: 2.5px solid #2a2420;
+  background: #fce2e5; border: 2.5px solid #21201c;
   border-radius: 12px 15px 11px 14px;
-  box-shadow: 4px 5px 0 rgba(42, 36, 32, .2);
+  box-shadow: 4px 5px 0 rgba(33, 32, 28, .2);
   padding: 13px 18px;
 }}
 .p-title {{
   font-family: "Kevin Sans", sans-serif; font-size: 23px; font-weight: 700;
   margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px;
 }}
-.p-title span {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16.5px; font-weight: 600; color: #5c4b43; }}
+.p-title span {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16.5px; font-weight: 600; color: #5c1337; }}
 .chips {{ display: flex; flex-wrap: wrap; gap: 8px; }}
 .chip {{
-  background: #fffdf8; border: 2px solid #2a2420; border-radius: 999px;
+  background: #fefdfa; border: 2px solid #21201c; border-radius: 999px;
   padding: 4px 13px; font-size: 17.5px; font-weight: 700;
-  box-shadow: 1.5px 2px 0 #2a2420;
+  box-shadow: 1.5px 2px 0 #21201c;
 }}
 </style>
 </head>

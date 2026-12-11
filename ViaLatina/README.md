@@ -36,6 +36,7 @@ Latin trainer for a second-year student (see `SPEC.md`). Open `app/index.html` b
 | `python3 tools/fetch-cultuur-images.py` | Downloads the Cultuur artworks (Wikimedia Commons, public domain only) into `app/img/cultuur/` and writes their credits to `js/data/cultuur-img.js` |
 | `uv run --with playwright python tools/build-icons.py` | Favicon and home-screen icons with Lupa (`app/img/lupa-icon.svg`, `icon-32/180/192/512.png`) |
 | `uv run --with playwright python tools/build-og.py` | 1200×630 Open Graph preview card (`app/img/og-image.png`) with Lupa and the 9-language parent banner |
+| `uv run --with playwright python tools/qa_a11y.py` | Radix UI colour & WCAG 2.1 AA contrast check across all 4 skins (`looseleaf`, `classic`, `marmer`, `nacht`) and the 3 standalone pages |
 | `uv run --with playwright python tools/qa_overhoor.py` | Overhoor: tab fits on a 360 px phone, wrong cards return in the session, right cards come back later, back-up carries the memory |
 | `node tools/flash.test.js` | Flashcard memory: 1, 3, 5, 14, 30, 60, 120 days; a wrong answer starts again |
 | `uv run --with playwright python tools/qa_refs.py` | Hint references: every generated hint line opens its passage with a highlight; panel behaviour and routes |
