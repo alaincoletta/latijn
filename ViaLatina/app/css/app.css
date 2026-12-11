@@ -547,3 +547,17 @@ body.ll table.t td { border: 0; border-bottom: 1px solid rgba(143, 176, 212, .7)
 /* Multiple choice has no main button: the bar with only "Weet ik niet" stays in the page, under the
    options, and does not float over them (after the skins, which set the background of the bar). */
 body .actions.solo { position: static; background: none; }
+
+/* Multilingual parent dashboard callout & direct language pills (9 home languages in Flanders) */
+.parent-callout { margin: 10px 0 6px; padding: 10px 12px; border-radius: 8px 10px 12px 9px; background: var(--ll-sticky-pink, #fce8ef); border: 1.5px dashed rgba(43, 33, 24, .32); }
+.card > .parent-callout { margin: 0; }
+body[data-skin="nacht"] .parent-callout { background: #262c3a; border-color: var(--line); }
+.pc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 7px; }
+.pc-title { font-weight: 700; text-decoration: none; color: var(--ink); }
+.pc-title:hover, .pc-title:focus-visible { text-decoration: underline; }
+.langchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.langchip { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 10px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--ll-ink, var(--line)); color: var(--ink); text-decoration: none; font-size: .84rem; font-weight: 600; box-shadow: 1px 2px 0 rgba(43, 33, 24, .18); }
+.langchip:hover, .langchip:focus-visible { background: var(--ll-hi, var(--gold-l)); }
+.langchip.on { background: var(--ll-sticky-green, var(--olive-l)); font-weight: 700; }
+.shareline { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 4px; }
+.sharelink { font-size: .78rem; padding: 4px 2px; min-height: 30px; word-break: break-all; text-align: left; }

@@ -26,7 +26,8 @@ SCRIPT = pathlib.Path("/tmp/umami-script.js")
 
 def tracker():
     if not SCRIPT.exists():
-        SCRIPT.write_bytes(urllib.request.urlopen("https://cloud.umami.is/script.js", timeout=30).read())
+        req = urllib.request.Request("https://cloud.umami.is/script.js", headers={"User-Agent": "Mozilla/5.0"})
+        SCRIPT.write_bytes(urllib.request.urlopen(req, timeout=30).read())
     return SCRIPT.read_bytes()
 
 
@@ -70,6 +71,23 @@ def main():
             errors.append("a page view without the right website id")
         if "Zoë-Testnaam" in json.dumps(sent, ensure_ascii=False):
             errors.append("the name was sent to Umami")
+
+        # Redirect from root index.html preserves external referrer on the first Umami page view
+        sent_ref = []
+        ctx2 = browser.new_context(
+            viewport={"width": 390, "height": 844},
+            extra_http_headers={"Referer": "https://www.google.be/"},
+        )
+        ctx2.route(SITE + "**", serve)
+        ctx2.route("https://cloud.umami.is/script.js", lambda r: r.fulfill(status=200, body=script, content_type="application/javascript"))
+        ctx2.route("https://*.umami.is/api/send", lambda r: (sent_ref.append(json.loads(r.request.post_data or "{}")), r.fulfill(status=200, body="{}", content_type="application/json")))
+        p2 = ctx2.new_page()
+        p2.goto(SITE + "index.html")
+        p2.wait_for_timeout(1500)
+        first_ref = sent_ref[0]["payload"].get("referrer") if sent_ref else None
+        if first_ref != "https://www.google.be/":
+            errors.append(f"root redirect lost external referrer: got {first_ref!r}")
+        ctx2.close()
 
         # Opt out in Voor ouders: nothing more is sent, and after a reload the script is not loaded
         page.evaluate("location.hash = '#/ouders'")

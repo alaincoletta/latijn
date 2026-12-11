@@ -53,6 +53,12 @@ def main():
         for href in icons:
             if not (ROOT / "app" / href).exists():
                 errors.append(f"icon file missing: {href}")
+        # SEO / Open Graph image and 9-language parent callout chips on the start page
+        if not (ROOT / "app" / "img" / "og-image.png").exists():
+            errors.append("og-image.png missing")
+        chips = page.locator(".home-intro .parent-callout .langchip")
+        if chips.count() != 9:
+            errors.append(f"expected 9 language chips in home parent callout, got {chips.count()}")
         page.locator("#home-parents").click()
         page.wait_for_timeout(300)
         if "#/ouders" not in page.url:
@@ -101,6 +107,12 @@ def main():
         page.wait_for_timeout(300)
         if page.inner_text(".pagehead .title") != "Oefenen":
             errors.append("the rest of the app is no longer in Dutch")
+        # Direct deep links (#/ouders/<lang>) switch directly to that language
+        for dl, want_t in (("ar", "للوالدين"), ("tr", "Veliler için"), ("uk", "Для батьків")):
+            page.evaluate(f"location.hash = '#/ouders/{dl}'")
+            page.wait_for_timeout(250)
+            if page.inner_text(".pagehead .title") != want_t:
+                errors.append(f"deep link #/ouders/{dl} did not open {want_t!r}")
         browser.close()
     if errors:
         print("FAIL")

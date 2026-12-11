@@ -35,9 +35,20 @@
     for (const a of args || []) { if (a === "hl" || keep.length >= 3) break; keep.push(a); }
     return "/latijn/app/" + [name].concat(keep).filter(Boolean).join("/");
   }
+  function takeRef() {
+    try {
+      const r = sessionStorage.getItem("vl-ref");
+      if (r === null) return null;
+      sessionStorage.removeItem("vl-ref");
+      return r;
+    } catch (e) { return null; }
+  }
   function send(p) {
     pending = null;
-    try { window.umami.track((props) => Object.assign({}, props, { url: p.url, title: p.title })); } catch (e) { /* never break the app */ }
+    const ref = takeRef();
+    try {
+      window.umami.track((props) => Object.assign({}, props, { url: p.url, title: p.title }, ref !== null ? { referrer: ref } : {}));
+    } catch (e) { /* never break the app */ }
   }
   function page(name, args, title) {
     if (!live() || optedOut()) return;
