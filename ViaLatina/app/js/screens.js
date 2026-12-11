@@ -15,8 +15,28 @@
   // #/welkom is the old address of the name form and shows the same page.
   // ---------------------------------------------------------------------------
   // The home page speaks the language chosen there (or in Voor ouders): VL.homeI18n, settings.parentLang.
+  const PARENT_LANGS = ["nl", "fr", "en", "es", "ar", "tr", "pl", "ro", "uk"];
+  const parentLang = () => { const l = S().settings.parentLang; return VL.parentI18n && VL.parentI18n[l] ? l : "nl"; };
   const homeLang = () => { const l = S().settings.parentLang; return VL.homeI18n && VL.homeI18n[l] ? l : "nl"; };
   const homeT = () => VL.homeI18n ? VL.homeI18n[homeLang()] : null;
+  function parentLangChips(active) {
+    if (!VL.parentI18n) return null;
+    return el("div", { class: "langchips", role: "navigation", "aria-label": "Voor ouders / For parents" },
+      PARENT_LANGS.map((l) => {
+        const p = VL.parentI18n[l];
+        return p ? el("a", { class: "langchip" + (l === active ? " on" : ""), href: "#/ouders/" + l, lang: l, dir: p.dir || "ltr", title: p.title + " (" + p.name + ")" }, p.name) : null;
+      }));
+  }
+  function parentCallout(active) {
+    if (!VL.parentI18n) return null;
+    const L = active || parentLang();
+    const P = VL.parentI18n[L] || VL.parentI18n.nl;
+    return el("div", { class: "parent-callout", dir: "ltr" },
+      el("div", { class: "pc-head" },
+        el("a", { href: "#/ouders/" + L, class: "pc-title", lang: L, dir: P.dir || "ltr" }, "👪 ", P.title),
+        el("span", { class: "pc-sub small muted" }, "Pour les parents · For parents · Para los padres · للوالدين · Veliler için")),
+      parentLangChips(L));
+  }
   function langSelect() {
     const L = homeLang();
     const sel = el("select", { id: "home-lang", "aria-label": "Taal / Language" },
@@ -40,6 +60,7 @@
           el("li", { class: "ll-blue" }, "🔒 ", t.browser),
           el("li", { class: "ll-yellow" }, t.save),
           el("li", { class: "ll-pink" }, el("a", { href: "#/ouders", id: "home-parents" }, "👪 ", t.parents))),
+        parentCallout(L),
         t.appDutch ? el("p", { class: "small" }, t.appDutch) : null,
         L !== "nl" && P ? el("p", { class: "small muted warn-ai" }, "🤖 ", P.aiNote) : null));
   }
@@ -107,7 +128,8 @@
         el("div", { class: "card small" },
           days != null && days >= 0 ? el("p", null, days > 1 ? `Nog ${days} dagen tot je examen.` : days === 1 ? "Morgen is je examen!" : "Vandaag is je examen. Succes!") : null,
           el("p", null, el("a", { href: "#/overhoor" }, "🃏 Overhoor"), fc ? `: ${fc} kaart${fc === 1 ? "" : "en"} om te herhalen.` : ": flashcards met geheugen."),
-          st.settings && !st.settings.caput3 ? el("p", { class: "muted" }, "Caput 3 staat uit (Instellingen).") : null));
+          st.settings && !st.settings.caput3 ? el("p", { class: "muted" }, "Caput 3 staat uit (Instellingen).") : null),
+        el("div", { class: "card" }, parentCallout(parentLang())));
     },
   };
   // Short addresses for the two parts.
@@ -164,6 +186,7 @@
         body.append(box);
       });
       body.append(el("section", { class: "region arena" }, el("h2", null, "⚔️ Arena"), el("p", null, "Gemengd oefenen, het Proefexamen en de eindbaas Scylla."), el("a", { class: "btn", href: "#/arena" }, "Naar de Arena")));
+      body.append(el("div", { class: "card" }, parentCallout(parentLang())));
     },
   };
 
@@ -581,23 +604,40 @@
   // ---------------------------------------------------------------------------
   // "Voor ouders", in the parent's language (js/data/ouders-i18n.js). Only this page is translated;
   // the student's app stays in Dutch. The choice is kept in the settings (also in the 💾 file).
-  const PARENT_LANGS = ["nl", "fr", "en", "es", "ar", "tr", "pl", "ro", "uk"];
-  const parentLang = () => { const l = S().settings.parentLang; return VL.parentI18n && VL.parentI18n[l] ? l : "nl"; };
+  // Direct deep links (#/ouders/fr, #/ouders/ar, …) open immediately in that language.
   const fill = (str, vals) => String(str).replace(/\{(\w+)\}/g, (m, k) => (vals[k] != null ? vals[k] : m));
   VL.screens.ouders = {
-    chrome: () => ({ title: (VL.parentI18n ? VL.parentI18n[parentLang()].title : "Voor ouders"), back: S().profile ? "#/instellingen" : "#/" }),
-    render(body) {
+    chrome(args) {
+      const argL = args && args[0] && VL.parentI18n && VL.parentI18n[args[0]] ? args[0] : null;
+      const L = argL || parentLang();
+      return { title: (VL.parentI18n ? VL.parentI18n[L].title : "Voor ouders"), back: S().profile ? "#/instellingen" : "#/" };
+    },
+    render(body, args) {
       const st = S();
+      if (args && args[0] && VL.parentI18n && VL.parentI18n[args[0]] && st.settings.parentLang !== args[0]) {
+        st.settings.parentLang = args[0];
+        VL.store.save(true);
+      }
       const L = parentLang();
       const t = VL.parentI18n[L];
       body.setAttribute("lang", L);
       body.setAttribute("dir", t.dir || "ltr");
       const pageTitle = document.querySelector(".pagehead .title");
       if (pageTitle) { pageTitle.textContent = t.title; pageTitle.setAttribute("lang", L); pageTitle.setAttribute("dir", t.dir || "ltr"); }
-      // Language choice: every language in its own name.
-      body.append(el("div", { class: "card langpick", role: "group", "aria-label": t.lang }, el("span", { class: "small muted" }, "🌐 " + t.lang + ":"),
-        PARENT_LANGS.map((l) => el("button", { class: "btn small " + (l === L ? "" : "ghost"), type: "button", lang: l, dir: VL.parentI18n[l].dir || "ltr", "aria-pressed": String(l === L), "data-lang": l,
-          onclick: () => { st.settings.parentLang = l; VL.store.save(true); VL.app.render(); } }, VL.parentI18n[l].name))));
+      // Language choice: every language in its own name, plus a direct shareable link for this language.
+      const shareUrl = "https://alaincoletta.github.io/latijn/#/ouders/" + L;
+      const copyBtn = el("button", {
+        class: "flag sharelink", type: "button", dir: "ltr",
+        onclick: () => {
+          try { navigator.clipboard.writeText(shareUrl); VL.ui.toast("🔗 " + shareUrl); }
+          catch (e) { VL.ui.toast(shareUrl); }
+        },
+      }, "🔗 alaincoletta.github.io/latijn/#/ouders/" + L);
+      body.append(el("div", { class: "card langpick-wrap" },
+        el("div", { class: "langpick", role: "group", "aria-label": t.lang }, el("span", { class: "small muted" }, "🌐 " + t.lang + ":"),
+          PARENT_LANGS.map((l) => el("button", { class: "btn small " + (l === L ? "" : "ghost"), type: "button", lang: l, dir: VL.parentI18n[l].dir || "ltr", "aria-pressed": String(l === L), "data-lang": l,
+            onclick: () => { st.settings.parentLang = l; VL.store.save(true); if (/^#\/ouders\/.+/.test(location.hash)) location.hash = "#/ouders/" + l; else VL.app.render(); } }, VL.parentI18n[l].name))),
+        el("div", { class: "shareline", dir: "ltr" }, copyBtn)));
       if (L !== "nl") body.append(el("div", { class: "card warn-ai small", role: "note" }, "🤖 ", t.aiNote));
       const name = st.profile ? st.profile.name : "…";
       const totalMin = Math.round(Object.values(st.minutes).reduce((a, b) => a + b, 0));

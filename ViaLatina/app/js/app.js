@@ -47,7 +47,7 @@
     const menu = el("div", { class: "usermenu", role: "menu" },
       el("a", { href: "#/vragen", role: "menuitem" }, `❓ Mijn vragen (${VL.studie ? VL.studie.questions().length : 0})`),
       el("a", { href: "#/instellingen", role: "menuitem" }, "⚙️ Instellingen"),
-      el("a", { href: "#/ouders", role: "menuitem" }, "👪 Voor ouders"));
+      el("a", { href: "#/ouders", role: "menuitem" }, "👪 Voor ouders (9 talen)"));
     btn.after(menu);
     btn.setAttribute("aria-expanded", "true");
     const close = (e) => {
@@ -126,6 +126,8 @@
     chrome(main, r, opts);
     main.append(body);
     current = screen.render(body, r.args) || null;
+    const DEFAULT_TITLE = "Latijn met Lupa — Gratis Latijn oefenen (2e middelbaar · Pegasus)";
+    document.title = opts.title ? "Latijn met Lupa · " + opts.title : DEFAULT_TITLE;
     topbarHeight();
     if (VL.analytics) VL.analytics.page(VL.screens[r.name] ? r.name : "start", r.args, opts.title); // anonymous, live site only
     window.scrollTo(0, 0);
@@ -214,6 +216,13 @@
   window.addEventListener("hashchange", render);
   window.addEventListener("DOMContentLoaded", () => {
     VL.store.load();
+    try {
+      const ql = new URLSearchParams(location.search).get("lang");
+      if (ql && VL.parentI18n && VL.parentI18n[ql]) {
+        VL.store.state.settings.parentLang = ql;
+        VL.store.save(true);
+      }
+    } catch (e) { /* ignore */ }
     if (VL.game && VL.game.onStart) VL.game.onStart();
     render();
   });
