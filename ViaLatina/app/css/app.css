@@ -521,6 +521,20 @@ body[data-screen="kaarten"]:not([data-skin="nacht"]) .stickybar { background: va
 .home-badges a { color: inherit; text-decoration: underline; }
 @media (max-width: 420px) { .home-badges { grid-template-columns: 1fr; } }
 .screen[dir="rtl"] .home-steps { padding-right: 1.3em; padding-left: 0; }
+/* Home: news card; in the Saturnalia season with a tree whose lights twinkle (they stay lit with reduced motion) */
+.home-news { display: flex; align-items: center; gap: 14px; }
+.home-news h2 { margin: 0 0 2px; }
+.home-news h2 small { font-size: .95rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.home-news p { margin: 4px 0 0; }
+.xtree { flex: 0 0 72px; width: 72px; }
+.xtree svg { display: block; width: 100%; height: auto; overflow: visible; }
+.xtree .lt, .xtree .star { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 2px currentColor); }
+.xtree .star { color: #ffca16; animation: starglow 2.4s ease-in-out infinite; }
+.xtree .lt { animation: twinkle 1.8s ease-in-out infinite; }
+.xtree .lt:nth-of-type(4n + 1) { animation-delay: -.45s; } .xtree .lt:nth-of-type(4n + 2) { animation-delay: -.9s; animation-duration: 2.3s; }
+.xtree .lt:nth-of-type(4n + 3) { animation-delay: -1.35s; } .xtree .lt:nth-of-type(4n) { animation-delay: -.2s; animation-duration: 1.4s; }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1.15); } 50% { opacity: .3; transform: scale(.8); } }
+@keyframes starglow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14) rotate(8deg); } }
 
 /* ===========================================================================
    The standard look everywhere: looseleaf, like the start page (assets/looseleaf-lite.css).
