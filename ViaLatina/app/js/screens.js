@@ -44,12 +44,34 @@
     sel.addEventListener("change", () => { S().settings.parentLang = sel.value; VL.store.save(true); VL.app.render(); });
     return el("div", { class: "home-lang" }, el("span", { "aria-hidden": "true" }, "🌐"), sel);
   }
+  // News card on top of the home page. From 1 December to 6 January it also wishes "Io Saturnalia!"
+  // (the Roman midwinter festival, 17-23 December) next to a tree with twinkling lights.
+  const TREE = '<svg viewBox="0 0 64 84" role="presentation">' +
+    '<rect x="27" y="68" width="10" height="12" rx="2" fill="#8a5a2b"/>' +
+    '<path d="M32 10 L46 32 H18Z" fill="#2f8f4e"/><path d="M32 24 L52 52 H12Z" fill="#278044"/><path d="M32 40 L58 70 H6Z" fill="#1f6f3a"/>' +
+    '<path class="star" d="M32 1 L34.6 7.6 L41.5 8 L36.2 12.5 L37.9 19.3 L32 15.5 L26.1 19.3 L27.8 12.5 L22.5 8 L29.4 7.6Z" fill="#ffca16" stroke="#c98f00" stroke-width=".8"/>' +
+    [[28, 26, "#ff5d5d"], [37, 30, "#ffd94a"], [24, 42, "#5db7ff"], [33, 38, "#ff8ad1"], [42, 46, "#ff5d5d"], [17, 60, "#ffd94a"],
+      [27, 54, "#ff5d5d"], [37, 62, "#5db7ff"], [47, 58, "#ff8ad1"], [22, 66, "#5db7ff"], [50, 66, "#ffd94a"]]
+      .map(([x, y, c]) => `<circle class="lt" cx="${x}" cy="${y}" r="3" fill="${c}" style="color:${c}"/>`).join("") + "</svg>";
+  function news() {
+    const t = homeT();
+    const md = VL.u.today().slice(5);
+    const festive = md >= "12-01" || md <= "01-06";
+    let tree = null;
+    if (festive) { tree = el("span", { class: "xtree", "aria-hidden": "true" }); tree.innerHTML = TREE; }
+    return el("div", { class: "card home-news", id: "home-news" }, tree,
+      el("div", { class: "grow" },
+        festive ? el("h2", null, el("span", { class: "lat", lang: "la", dir: "ltr" }, "Io Saturnalia!"), " ", el("small", null, t.saturnalia)) : null,
+        festive ? el("p", { class: "small muted" }, t.saturnaliaNote) : null,
+        el("p", null, "📣 ", t.news)));
+  }
   function intro() {
     const t = homeT();
     const L = homeLang();
     const P = VL.parentI18n && VL.parentI18n[L];
     return el("div", null,
       langSelect(),
+      news(),
       el("div", { class: "card home-intro" },
         el("div", { class: "row", style: "align-items:center;gap:14px" }, VL.ui.lupa("happy", 84),
           el("div", { class: "grow" }, el("h1", null, "Latijn met Lupa ", el("span", { class: "audience" }, `(${t.audience})`)), el("p", null, t.tagline))),

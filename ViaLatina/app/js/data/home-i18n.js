@@ -12,6 +12,8 @@ window.VL.homeI18n = {
     free: "100% gratis, zonder reclame", browser: "Geen account: je voortgang blijft in je browser, op dit toestel", save: "Met 💾 neem je je voortgang mee naar een ander toestel", parents: "Uitleg voor ouders in 9 talen",
     appDutch: "", formTitle: "Eerst even kennismaken", nameQ: "Hoe heet je?", namePh: "Je voornaam", examQ: "Wanneer is je examen Latijn?", caput3: "Caput 3 hoort bij mijn examen",
     go: "Ave! We beginnen", loadQ: "Heb je al een bestand van een ander toestel?", load: "Laad je voortgang", start: "Start hier, {name} →", lang: "Taal",
+    saturnalia: "Vrolijke Saturnalia!", saturnaliaNote: "Zo wensten de Romeinen elkaar een fijn feest, van 17 tot 23 december: met kaarsen, cadeautjes en een groot feestmaal.",
+    news: "Nieuw: we werken deze site vanaf nu regelmatig bij, zodat je je elke week goed kunt voorbereiden op je toets Latijn.",
   },
   fr: {
     audience: "pour les élèves néerlandophones de 2e secondaire en Belgique",
@@ -22,6 +24,8 @@ window.VL.homeI18n = {
     free: "100 % gratuit, sans publicité", browser: "Pas de compte : ta progression reste dans ton navigateur, sur cet appareil", save: "Avec 💾 tu emportes ta progression sur un autre appareil", parents: "Explications pour les parents en 9 langues",
     appDutch: "L’application elle-même est en néerlandais, comme les cours de latin.", formTitle: "Faisons connaissance", nameQ: "Comment t’appelles-tu ?", namePh: "Ton prénom", examQ: "Quand a lieu ton examen de latin ?", caput3: "Le Caput 3 fait partie de mon examen",
     go: "Ave ! On commence", loadQ: "Tu as déjà un fichier d’un autre appareil ?", load: "Charger ta progression", start: "Commence ici, {name} →", lang: "Langue",
+    saturnalia: "Joyeuses Saturnales !", saturnaliaNote: "C’est ainsi que les Romains se souhaitaient une bonne fête, du 17 au 23 décembre : avec des bougies, des cadeaux et un grand banquet.",
+    news: "Nouveau : nous mettons désormais ce site à jour régulièrement, pour t’aider à préparer chaque semaine ton interro de latin.",
   },
   en: {
     audience: "for Dutch-speaking students in the 2nd year of secondary school in Belgium",
@@ -32,6 +36,8 @@ window.VL.homeI18n = {
     free: "100% free, no ads", browser: "No account: your progress stays in your browser, on this device", save: "With 💾 you take your progress to another device", parents: "Explanation for parents in 9 languages",
     appDutch: "The app itself is in Dutch, like the Latin lessons.", formTitle: "Let’s get to know each other", nameQ: "What is your name?", namePh: "Your first name", examQ: "When is your Latin exam?", caput3: "Caput 3 is part of my exam",
     go: "Ave! Let’s start", loadQ: "Do you already have a file from another device?", load: "Load your progress", start: "Start here, {name} →", lang: "Language",
+    saturnalia: "Happy Saturnalia!", saturnaliaNote: "This is how the Romans wished each other a happy festival, from 17 to 23 December: with candles, gifts and a big feast.",
+    news: "New: from now on we update this site regularly, to help you prepare for your weekly Latin test.",
   },
   es: {
     audience: "para alumnos de habla neerlandesa de 2.º de secundaria en Bélgica",
@@ -42,6 +48,8 @@ window.VL.homeI18n = {
     free: "100 % gratis, sin publicidad", browser: "Sin cuenta: tu progreso se queda en tu navegador, en este dispositivo", save: "Con 💾 te llevas tu progreso a otro dispositivo", parents: "Explicación para los padres en 9 idiomas",
     appDutch: "La aplicación en sí está en neerlandés, como las clases de latín.", formTitle: "Vamos a conocernos", nameQ: "¿Cómo te llamas?", namePh: "Tu nombre", examQ: "¿Cuándo es tu examen de latín?", caput3: "El Caput 3 forma parte de mi examen",
     go: "¡Ave! Empezamos", loadQ: "¿Ya tienes un archivo de otro dispositivo?", load: "Cargar tu progreso", start: "Empieza aquí, {name} →", lang: "Idioma",
+    saturnalia: "¡Felices Saturnales!", saturnaliaNote: "Así se deseaban los romanos una feliz fiesta, del 17 al 23 de diciembre: con velas, regalos y un gran banquete.",
+    news: "Novedad: a partir de ahora actualizamos este sitio con regularidad, para ayudarte a preparar cada semana tu control de latín.",
   },
   ar: {
     audience: "لتلاميذ السنة الثانية من التعليم الثانوي الناطقين بالهولندية في بلجيكا",
@@ -52,6 +60,8 @@ window.VL.homeI18n = {
     free: "مجاني 100%، بدون إعلانات", browser: "بدون حساب: يبقى تقدّمك في متصفحك على هذا الجهاز", save: "بالزر 💾 تنقل تقدّمك إلى جهاز آخر", parents: "شرح للوالدين بـ9 لغات",
     appDutch: "التطبيق نفسه باللغة الهولندية، مثل دروس اللاتينية.", formTitle: "لنتعارف أولًا", nameQ: "ما اسمك؟", namePh: "اسمك الأول", examQ: "متى امتحانك في اللاتينية؟", caput3: "Caput 3 جزء من امتحاني",
     go: "Ave! لنبدأ", loadQ: "هل لديك ملف من جهاز آخر؟", load: "حمّل تقدّمك", start: "ابدأ هنا يا {name} ←", lang: "اللغة",
+    saturnalia: "عيد ساتورناليا سعيد!", saturnaliaNote: "هكذا كان الرومان يهنّئون بعضهم بالعيد، من 17 إلى 23 ديسمبر: بالشموع والهدايا ووليمة كبيرة.",
+    news: "جديد: سنحدّث هذا الموقع بانتظام من الآن فصاعدًا، لنساعدك على التحضير لاختبار اللاتينية كل أسبوع.",
   },
   tr: {
     audience: "Belçika'da ortaöğretim 2. yıldaki Felemenkçe konuşan öğrenciler için",
@@ -62,6 +72,8 @@ window.VL.homeI18n = {
     free: "%100 ücretsiz, reklamsız", browser: "Hesap yok: ilerlemen bu cihazda, tarayıcında kalır", save: "💾 ile ilerlemeni başka bir cihaza taşırsın", parents: "Veliler için 9 dilde açıklama",
     appDutch: "Uygulamanın kendisi, Latince dersleri gibi Felemenkçedir.", formTitle: "Önce tanışalım", nameQ: "Adın ne?", namePh: "Adın", examQ: "Latince sınavın ne zaman?", caput3: "Caput 3 sınavıma dahil",
     go: "Ave! Başlayalım", loadQ: "Başka bir cihazdan bir dosyan var mı?", load: "İlerlemeni yükle", start: "Buradan başla, {name} →", lang: "Dil",
+    saturnalia: "Mutlu Saturnalia!", saturnaliaNote: "Romalılar 17–23 Aralık arasındaki bayramda birbirlerini böyle kutlardı: mumlar, hediyeler ve büyük bir şölenle.",
+    news: "Yeni: bundan sonra bu siteyi düzenli olarak güncelliyoruz; böylece her hafta Latince sınavına hazırlanabilirsin.",
   },
   pl: {
     audience: "dla niderlandzkojęzycznych uczniów 2. klasy szkoły średniej w Belgii",
@@ -72,6 +84,8 @@ window.VL.homeI18n = {
     free: "100% za darmo, bez reklam", browser: "Bez konta: twoje postępy zostają w przeglądarce, na tym urządzeniu", save: "Dzięki 💾 przeniesiesz postępy na inne urządzenie", parents: "Wyjaśnienia dla rodziców w 9 językach",
     appDutch: "Sama aplikacja jest po niderlandzku, tak jak lekcje łaciny.", formTitle: "Najpierw się poznajmy", nameQ: "Jak masz na imię?", namePh: "Twoje imię", examQ: "Kiedy masz egzamin z łaciny?", caput3: "Caput 3 jest częścią mojego egzaminu",
     go: "Ave! Zaczynamy", loadQ: "Masz już plik z innego urządzenia?", load: "Wczytaj postępy", start: "Zacznij tutaj, {name} →", lang: "Język",
+    saturnalia: "Wesołych Saturnaliów!", saturnaliaNote: "Tak Rzymianie składali sobie życzenia w święto trwające od 17 do 23 grudnia: ze świecami, prezentami i wielką ucztą.",
+    news: "Nowość: od teraz regularnie aktualizujemy tę stronę, żeby pomóc ci co tydzień przygotować się do sprawdzianu z łaciny.",
   },
   ro: {
     audience: "pentru elevii vorbitori de neerlandeză din anul 2 de învățământ secundar din Belgia",
@@ -82,6 +96,8 @@ window.VL.homeI18n = {
     free: "100% gratuit, fără reclame", browser: "Fără cont: progresul tău rămâne în browser, pe acest dispozitiv", save: "Cu 💾 îți iei progresul pe alt dispozitiv", parents: "Explicații pentru părinți în 9 limbi",
     appDutch: "Aplicația în sine este în neerlandeză, ca lecțiile de latină.", formTitle: "Mai întâi să ne cunoaștem", nameQ: "Cum te cheamă?", namePh: "Prenumele tău", examQ: "Când este examenul tău de latină?", caput3: "Caput 3 face parte din examenul meu",
     go: "Ave! Începem", loadQ: "Ai deja un fișier de pe alt dispozitiv?", load: "Încarcă-ți progresul", start: "Începe aici, {name} →", lang: "Limba",
+    saturnalia: "Saturnalii fericite!", saturnaliaNote: "Așa își urau romanii sărbătoare fericită, între 17 și 23 decembrie: cu lumânări, daruri și un mare ospăț.",
+    news: "Noutate: de acum actualizăm acest site în mod regulat, ca să te ajutăm să te pregătești în fiecare săptămână pentru testul de latină.",
   },
   uk: {
     audience: "для нідерландськомовних учнів 2-го року середньої школи в Бельгії",
@@ -92,5 +108,7 @@ window.VL.homeI18n = {
     free: "100% безкоштовно, без реклами", browser: "Без облікового запису: твій прогрес залишається в браузері, на цьому пристрої", save: "Кнопкою 💾 ти перенесеш прогрес на інший пристрій", parents: "Пояснення для батьків 9 мовами",
     appDutch: "Сам застосунок — нідерландською, як і уроки латини.", formTitle: "Спершу познайомимося", nameQ: "Як тебе звати?", namePh: "Твоє ім’я", examQ: "Коли в тебе іспит з латини?", caput3: "Caput 3 входить до мого іспиту",
     go: "Ave! Починаємо", loadQ: "У тебе вже є файл з іншого пристрою?", load: "Завантажити прогрес", start: "Почни тут, {name} →", lang: "Мова",
+    saturnalia: "Щасливих Сатурналій!", saturnaliaNote: "Так римляни вітали одне одного зі святом, що тривало з 17 до 23 грудня: зі свічками, подарунками та великим бенкетом.",
+    news: "Новина: відтепер ми регулярно оновлюємо цей сайт, щоб допомогти тобі щотижня готуватися до контрольної з латини.",
   },
 };
