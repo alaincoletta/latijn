@@ -14,6 +14,8 @@ window.VL.homeI18n = {
     go: "Ave! We beginnen", loadQ: "Heb je al een bestand van een ander toestel?", load: "Laad je voortgang", start: "Start hier, {name} →", lang: "Taal",
     saturnalia: "Vrolijke Saturnalia!", saturnaliaNote: "Zo wensten de Romeinen elkaar een fijn feest, van 17 tot 23 december: met kaarsen, cadeautjes en een groot feestmaal.",
     news: "Nieuw: we werken deze site vanaf nu regelmatig bij, zodat je je elke week goed kunt voorbereiden op je toets Latijn.",
+    newYear: "Gelukkig nieuwjaar!", janusNote: "Januari is genoemd naar Janus, de Romeinse god met twee gezichten: hij kijkt terug naar het oude jaar en vooruit naar het nieuwe. Deze wens schreven de Romeinen op 1 januari op olielampjes die ze elkaar cadeau gaven.",
+    firstToets: "Op naar je eerste toets van {year}, {name} →",
   },
   fr: {
     audience: "pour les élèves néerlandophones de 2e secondaire en Belgique",
@@ -26,6 +28,8 @@ window.VL.homeI18n = {
     go: "Ave ! On commence", loadQ: "Tu as déjà un fichier d’un autre appareil ?", load: "Charger ta progression", start: "Commence ici, {name} →", lang: "Langue",
     saturnalia: "Joyeuses Saturnales !", saturnaliaNote: "C’est ainsi que les Romains se souhaitaient une bonne fête, du 17 au 23 décembre : avec des bougies, des cadeaux et un grand banquet.",
     news: "Nouveau : nous mettons désormais ce site à jour régulièrement, pour t’aider à préparer chaque semaine ton interro de latin.",
+    newYear: "Bonne année !", janusNote: "Janvier doit son nom à Janus, le dieu romain à deux visages : il regarde en arrière vers l’année passée et en avant vers la nouvelle. Le 1er janvier, les Romains écrivaient ce vœu sur de petites lampes à huile qu’ils s’offraient.",
+    firstToets: "En route pour ta première interro de {year}, {name} →",
   },
   en: {
     audience: "for Dutch-speaking students in the 2nd year of secondary school in Belgium",
@@ -38,6 +42,8 @@ window.VL.homeI18n = {
     go: "Ave! Let’s start", loadQ: "Do you already have a file from another device?", load: "Load your progress", start: "Start here, {name} →", lang: "Language",
     saturnalia: "Happy Saturnalia!", saturnaliaNote: "This is how the Romans wished each other a happy festival, from 17 to 23 December: with candles, gifts and a big feast.",
     news: "New: from now on we update this site regularly, to help you prepare for your weekly Latin test.",
+    newYear: "Happy New Year!", janusNote: "January is named after Janus, the Roman god with two faces: he looks back at the old year and forward to the new one. On 1 January the Romans wrote this wish on small oil lamps they gave each other.",
+    firstToets: "On to your first test of {year}, {name} →",
   },
   es: {
     audience: "para alumnos de habla neerlandesa de 2.º de secundaria en Bélgica",
@@ -50,6 +56,8 @@ window.VL.homeI18n = {
     go: "¡Ave! Empezamos", loadQ: "¿Ya tienes un archivo de otro dispositivo?", load: "Cargar tu progreso", start: "Empieza aquí, {name} →", lang: "Idioma",
     saturnalia: "¡Felices Saturnales!", saturnaliaNote: "Así se deseaban los romanos una feliz fiesta, del 17 al 23 de diciembre: con velas, regalos y un gran banquete.",
     news: "Novedad: a partir de ahora actualizamos este sitio con regularidad, para ayudarte a preparar cada semana tu control de latín.",
+    newYear: "¡Feliz año nuevo!", janusNote: "Enero debe su nombre a Jano, el dios romano de dos caras: mira hacia atrás, al año viejo, y hacia delante, al nuevo. El 1 de enero los romanos escribían este deseo en pequeñas lámparas de aceite que se regalaban.",
+    firstToets: "¡A por tu primer control de {year}, {name}! →",
   },
   ar: {
     audience: "لتلاميذ السنة الثانية من التعليم الثانوي الناطقين بالهولندية في بلجيكا",
@@ -62,6 +70,8 @@ window.VL.homeI18n = {
     go: "Ave! لنبدأ", loadQ: "هل لديك ملف من جهاز آخر؟", load: "حمّل تقدّمك", start: "ابدأ هنا يا {name} ←", lang: "اللغة",
     saturnalia: "عيد ساتورناليا سعيد!", saturnaliaNote: "هكذا كان الرومان يهنّئون بعضهم بالعيد، من 17 إلى 23 ديسمبر: بالشموع والهدايا ووليمة كبيرة.",
     news: "جديد: سنحدّث هذا الموقع بانتظام من الآن فصاعدًا، لنساعدك على التحضير لاختبار اللاتينية كل أسبوع.",
+    newYear: "سنة جديدة سعيدة!", janusNote: "سُمّي شهر يناير على اسم يانوس، الإله الروماني ذي الوجهين: ينظر إلى الوراء نحو السنة الماضية وإلى الأمام نحو السنة الجديدة. في 1 يناير كان الرومان يكتبون هذه التهنئة على مصابيح زيت صغيرة يتبادلونها هدايا.",
+    firstToets: "إلى أول اختبار لك في {year} يا {name} ←",
   },
   tr: {
     audience: "Belçika'da ortaöğretim 2. yıldaki Felemenkçe konuşan öğrenciler için",
@@ -74,6 +84,8 @@ window.VL.homeI18n = {
     go: "Ave! Başlayalım", loadQ: "Başka bir cihazdan bir dosyan var mı?", load: "İlerlemeni yükle", start: "Buradan başla, {name} →", lang: "Dil",
     saturnalia: "Mutlu Saturnalia!", saturnaliaNote: "Romalılar 17–23 Aralık arasındaki bayramda birbirlerini böyle kutlardı: mumlar, hediyeler ve büyük bir şölenle.",
     news: "Yeni: bundan sonra bu siteyi düzenli olarak güncelliyoruz; böylece her hafta Latince sınavına hazırlanabilirsin.",
+    newYear: "Mutlu yıllar!", janusNote: "Ocak ayının adı (Latince Ianuarius), iki yüzlü Roma tanrısı Ianus'tan gelir: geride kalan yıla ve yeni yıla aynı anda bakar. Romalılar 1 Ocak'ta bu dileği, birbirlerine hediye ettikleri küçük kandillerin üzerine yazarlardı.",
+    firstToets: "{year} yılının ilk sınavına, {name} →",
   },
   pl: {
     audience: "dla niderlandzkojęzycznych uczniów 2. klasy szkoły średniej w Belgii",
@@ -86,6 +98,8 @@ window.VL.homeI18n = {
     go: "Ave! Zaczynamy", loadQ: "Masz już plik z innego urządzenia?", load: "Wczytaj postępy", start: "Zacznij tutaj, {name} →", lang: "Język",
     saturnalia: "Wesołych Saturnaliów!", saturnaliaNote: "Tak Rzymianie składali sobie życzenia w święto trwające od 17 do 23 grudnia: ze świecami, prezentami i wielką ucztą.",
     news: "Nowość: od teraz regularnie aktualizujemy tę stronę, żeby pomóc ci co tydzień przygotować się do sprawdzianu z łaciny.",
+    newYear: "Szczęśliwego Nowego Roku!", janusNote: "Styczeń po łacinie (Ianuarius) zawdzięcza nazwę Janusowi, rzymskiemu bogu o dwóch twarzach: patrzy wstecz na stary rok i naprzód na nowy. 1 stycznia Rzymianie pisali to życzenie na małych lampkach oliwnych, które sobie dawali.",
+    firstToets: "Czas na pierwszy sprawdzian w {year}, {name} →",
   },
   ro: {
     audience: "pentru elevii vorbitori de neerlandeză din anul 2 de învățământ secundar din Belgia",
@@ -98,6 +112,8 @@ window.VL.homeI18n = {
     go: "Ave! Începem", loadQ: "Ai deja un fișier de pe alt dispozitiv?", load: "Încarcă-ți progresul", start: "Începe aici, {name} →", lang: "Limba",
     saturnalia: "Saturnalii fericite!", saturnaliaNote: "Așa își urau romanii sărbătoare fericită, între 17 și 23 decembrie: cu lumânări, daruri și un mare ospăț.",
     news: "Noutate: de acum actualizăm acest site în mod regulat, ca să te ajutăm să te pregătești în fiecare săptămână pentru testul de latină.",
+    newYear: "La mulți ani!", janusNote: "Ianuarie își are numele de la Ianus, zeul roman cu două fețe: privește înapoi spre anul vechi și înainte spre cel nou. Pe 1 ianuarie, romanii scriau această urare pe mici lămpi cu ulei pe care și le dăruiau.",
+    firstToets: "Spre primul tău test din {year}, {name} →",
   },
   uk: {
     audience: "для нідерландськомовних учнів 2-го року середньої школи в Бельгії",
@@ -110,5 +126,7 @@ window.VL.homeI18n = {
     go: "Ave! Починаємо", loadQ: "У тебе вже є файл з іншого пристрою?", load: "Завантажити прогрес", start: "Почни тут, {name} →", lang: "Мова",
     saturnalia: "Щасливих Сатурналій!", saturnaliaNote: "Так римляни вітали одне одного зі святом, що тривало з 17 до 23 грудня: зі свічками, подарунками та великим бенкетом.",
     news: "Новина: відтепер ми регулярно оновлюємо цей сайт, щоб допомогти тобі щотижня готуватися до контрольної з латини.",
+    newYear: "З Новим роком!", janusNote: "Січень латиною (Ianuarius) названо на честь Януса, римського бога з двома обличчями: він дивиться назад, на старий рік, і вперед, на новий. 1 січня римляни писали це побажання на маленьких олійних лампах, які дарували одне одному.",
+    firstToets: "Уперед до першої контрольної {year} року, {name} →",
   },
 };
