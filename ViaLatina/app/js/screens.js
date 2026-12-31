@@ -44,8 +44,9 @@
     sel.addEventListener("change", () => { S().settings.parentLang = sel.value; VL.store.save(true); VL.app.render(); });
     return el("div", { class: "home-lang" }, el("span", { "aria-hidden": "true" }, "🌐"), sel);
   }
-  // News card on top of the home page. From 1 December to 6 January it also wishes "Io Saturnalia!"
-  // (the Roman midwinter festival, 17-23 December) next to a tree with twinkling lights.
+  // News card on top of the home page, with a seasonal greeting:
+  //   1-26 December: "Io Saturnalia!" (the Roman midwinter festival, 17-23 December) and a tree with twinkling lights;
+  //   27 December - 10 January: "Annum novum faustum felicem!" (the wish Romans wrote on New Year lamps) and Janus.
   const TREE = '<svg viewBox="0 0 64 84" role="presentation">' +
     '<rect x="27" y="68" width="10" height="12" rx="2" fill="#8a5a2b"/>' +
     '<path d="M32 10 L46 32 H18Z" fill="#2f8f4e"/><path d="M32 24 L52 52 H12Z" fill="#278044"/><path d="M32 40 L58 70 H6Z" fill="#1f6f3a"/>' +
@@ -53,17 +54,50 @@
     [[28, 26, "#ff5d5d"], [37, 30, "#ffd94a"], [24, 42, "#5db7ff"], [33, 38, "#ff8ad1"], [42, 46, "#ff5d5d"], [17, 60, "#ffd94a"],
       [27, 54, "#ff5d5d"], [37, 62, "#5db7ff"], [47, 58, "#ff8ad1"], [22, 66, "#5db7ff"], [50, 66, "#ffd94a"]]
       .map(([x, y, c]) => `<circle class="lt" cx="${x}" cy="${y}" r="3" fill="${c}" style="color:${c}"/>`).join("") + "</svg>";
+  // Janus: one stone head with two faces. The left half is drawn once and mirrored; its outline is an open
+  // path so that no seam is drawn down the middle. The sparkles twinkle like the tree lights.
+  const JANUS_HALF_FILL = "M40 9 C28 9 19 15 17 25 L15 31 L8 38 L14 41 L14 45 L11 47 L15 49 L14 55 C14 62 21 66 28 66 L30 72 L40 72 Z";
+  const JANUS_HALF_LINE = "M40 9 C28 9 19 15 17 25 L15 31 L8 38 L14 41 L14 45 L11 47 L15 49 L14 55 C14 62 21 66 28 66 L30 72";
+  const JANUS_HALF_FACE = '<path d="' + JANUS_HALF_FILL + '" fill="#e6dccb"/>' +
+    '<path d="' + JANUS_HALF_LINE + '" fill="none" stroke="#6b5f4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="M17 28 Q21 25 25 27" fill="none" stroke="#6b5f4e" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<ellipse cx="21" cy="31" rx="1.8" ry="1.4" fill="#4a3f31"/>' +
+    '<path d="M16 54 Q20 58 19 62 M21 53 Q24 58 23 63 M26 52 Q28 57 28 62" fill="none" stroke="#a89a82" stroke-width="1.3" stroke-linecap="round"/>' +
+    [[19, 14, -40], [25, 11, -25], [32, 9.5, -10]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="2.2" fill="#7da142" transform="rotate(${r} ${x} ${y})"/>`).join("");
+  const JANUS = '<svg viewBox="0 0 80 88" role="presentation">' +
+    JANUS_HALF_FACE + '<g transform="translate(80 0) scale(-1 1)">' + JANUS_HALF_FACE + "</g>" +
+    '<ellipse cx="40" cy="8.5" rx="3.2" ry="2" fill="#7da142"/>' +
+    '<rect x="26" y="72" width="28" height="7" rx="1.5" fill="#d3c6af" stroke="#6b5f4e" stroke-width="2"/>' +
+    '<rect x="18" y="79" width="44" height="7" rx="1.5" fill="#c2b398" stroke="#6b5f4e" stroke-width="2"/>' +
+    [[5, 14, "#ffca16"], [74, 18, "#ff8ad1"], [3, 62, "#5db7ff"], [76, 58, "#ffca16"], [40, 1, "#ff5d5d"]]
+      .map(([x, y, c]) => `<path class="lt" d="M${x} ${y - 4} L${x + 1.2} ${y - 1.2} L${x + 4} ${y} L${x + 1.2} ${y + 1.2} L${x} ${y + 4} L${x - 1.2} ${y + 1.2} L${x - 4} ${y} L${x - 1.2} ${y - 1.2}Z" fill="${c}" style="color:${c}"/>`).join("") + "</svg>";
+  // Which greeting today: "saturnalia", "newyear" or null.
+  function season(day) {
+    const md = day.slice(5);
+    if (md >= "12-01" && md <= "12-26") return "saturnalia";
+    if (md >= "12-27" || md <= "01-10") return "newyear";
+    return null;
+  }
   function news() {
     const t = homeT();
-    const md = VL.u.today().slice(5);
-    const festive = md >= "12-01" || md <= "01-06";
-    let tree = null;
-    if (festive) { tree = el("span", { class: "xtree", "aria-hidden": "true" }); tree.innerHTML = TREE; }
-    return el("div", { class: "card home-news", id: "home-news" }, tree,
-      el("div", { class: "grow" },
-        festive ? el("h2", null, el("span", { class: "lat", lang: "la", dir: "ltr" }, "Io Saturnalia!"), " ", el("small", null, t.saturnalia)) : null,
-        festive ? el("p", { class: "small muted" }, t.saturnaliaNote) : null,
-        el("p", null, "📣 ", t.news)));
+    const day = VL.u.today();
+    const when = season(day);
+    const prof = S().profile;
+    let pic = null;
+    if (when) { pic = el("span", { class: "xtree" + (when === "newyear" ? " janus" : ""), "aria-hidden": "true" }); pic.innerHTML = when === "newyear" ? JANUS : TREE; }
+    const year = Number(day.slice(0, 4)) + (day.slice(5, 7) === "12" ? 1 : 0);
+    const greet = when === "saturnalia"
+      ? [el("h2", null, el("span", { class: "lat", lang: "la", dir: "ltr" }, "Io Saturnalia!"), " ", el("small", null, t.saturnalia)),
+        el("p", { class: "small muted" }, t.saturnaliaNote)]
+      : when === "newyear"
+        ? [el("h2", null, el("span", { class: "lat", lang: "la", dir: "ltr" }, "Annum novum faustum felicem!"), " ", el("small", null, t.newYear)),
+          el("p", { class: "small muted" }, t.janusNote)]
+        : [];
+    return el("div", { class: "card home-news", id: "home-news", "data-season": when || "" }, pic,
+      el("div", { class: "grow" }, ...greet,
+        el("p", null, "📣 ", t.news),
+        when === "newyear" && prof ? el("p", null, el("a", { href: "#/app", id: "home-first-toets", class: "firsttoets" },
+          t.firstToets.replace("{year}", year).replace("{name}", prof.name))) : null));
   }
   function intro() {
     const t = homeT();
